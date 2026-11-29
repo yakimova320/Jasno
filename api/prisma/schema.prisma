@@ -324,9 +324,38 @@ model Deadline {
   remindDaysBefore Int          @default(3)
   // K12: когда ушло напоминание по e-mail. Одно напоминание на срок, без повторов.
   reminderSentAt   DateTime?
+  // L02: три попытки через n8n без подтверждения — «Отправка не подтверждена», новых попыток нет.
+  reminderUnconfirmedAt DateTime?
+  reminderAttempts ReminderAttempt[]
 
   @@index([letterId])
   @@index([caseId])
+}
+
+/// L02 (#78): попытка отправить напоминание через n8n. Новая попытка — новый id (attemptId).
+/// Удаляется вместе со сроком (а значит, с письмом и кабинетом). Адреса и текста письма здесь нет.
+enum ReminderAttemptStatus {
+  ISSUED // выдана n8n, резервация до leaseUntil
+  SENT // n8n подтвердил: SMTP принял письмо
+  FAILED // n8n сообщил об ошибке отправки
+  EXPIRED // резервация истекла без ответа: письмо могло уйти
+  CANCELLED // срок больше не актуален (выполнен, дело закрыто, напоминания выключены, удаление)
+}
+
+model ReminderAttempt {
+  id          String                @id @default(cuid())
+  deadlineId  String
+  deadline    Deadline              @relation(fields: [deadlineId], references: [id], onDelete: Cascade)
+  status      ReminderAttemptStatus @default(ISSUED)
+  issuedAt    DateTime              @default(now())
+  leaseUntil  DateTime
+  finishedAt  DateTime?
+  // безопасный код ошибки от n8n (EAUTH, ECONNECTION, ...), без текста ответа провайдера
+  error       String?
+  // ответ пришёл после истечения или отмены: для сверки, на текущую попытку не влияет
+  lateOutcome String?
+
+  @@index([deadlineId, status])
 }
 
 model Event {

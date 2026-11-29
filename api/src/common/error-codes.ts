@@ -155,6 +155,10 @@ export const ERROR_CODES = {
     status: 429,
     message: 'Слишком много попыток. Подождите немного',
   },
+  STALE_ATTEMPT: {
+    status: 409,
+    message: 'Эта попытка напоминания уже не действует',
+  },
   INTERNAL_ERROR: {
     status: 500,
     message: 'Что-то пошло не так. Попробуйте ещё раз',

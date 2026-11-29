@@ -5,37 +5,20 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from '@nestjs/common';
-import { berlinToday, toIsoDate } from '../common/berlin-date.js';
+import { berlinToday } from '../common/berlin-date.js';
 import { APP_CONFIG } from '../config/config.module.js';
 import type { Env } from '../config/env.schema.js';
-import { toLanguage } from '../common/language.js';
-import { deadlineLink, deadlineSummary, plainOrNull } from '../deadlines/deadline-text.js';
 import { StorageService } from '../documents/storage.service.js';
 import { lockActiveCabinet } from '../erasure/cabinet-lock.js';
-import { MailTransport, mailErrorCode } from '../mail/mail-transport.js';
+import { MailTransport, mailErrorCode, type MailMessage } from '../mail/mail-transport.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { ACTIVE_DEADLINE, DEADLINE_FOR_TEXT } from './calendar.service.js';
-import { reminderMail } from './reminder-mail.template.js';
+import { buildReminder, DUE_INCLUDE, dueWhere, inSendHours } from './reminder-rules.js';
+
+export { berlinHour } from './reminder-rules.js';
 
 /** Проход раз в 15 минут. Первый проход не сразу после старта: тестам не мешает. */
 const TICK_MS = 15 * 60 * 1000;
-/** Письма уходят только днём по берлинскому времени. */
-const SEND_FROM_HOUR = 8;
-const SEND_UNTIL_HOUR = 21;
-/** Кандидаты: сроки на ближайшие 14 дней (remindDaysBefore по умолчанию 3). */
-const LOOKAHEAD_DAYS = 14;
 const BATCH = 50;
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-export function berlinHour(now: Date): number {
-  return Number(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Europe/Berlin',
-      hour: '2-digit',
-      hourCycle: 'h23',
-    }).format(now),
-  );
-}
 
 export interface ReminderRunResult {
   sent: number;
@@ -65,8 +48,13 @@ export class DeadlineReminders implements OnApplicationBootstrap, OnApplicationS
     @Inject(APP_CONFIG) private readonly config: Env,
   ) {}
 
+  /** L02: при REMINDER_DELIVERY=n8n сервер сам не отправляет — ни таймером, ни вызовом runDue. */
+  private get active(): boolean {
+    return this.config.REMINDERS_ENABLED && this.config.REMINDER_DELIVERY === 'internal';
+  }
+
   onApplicationBootstrap(): void {
-    if (!this.config.REMINDERS_ENABLED) return;
+    if (!this.active) return;
     this.timer = setInterval(() => this.kick(), TICK_MS);
     this.timer.unref();
   }
@@ -88,43 +76,22 @@ export class DeadlineReminders implements OnApplicationBootstrap, OnApplicationS
   async runDue(options?: { ignoreHours?: boolean }): Promise<ReminderRunResult> {
     const now = this.now();
     const result = { sent: 0, failed: 0 };
-    const hour = berlinHour(now);
-    if (!options?.ignoreHours && (hour < SEND_FROM_HOUR || hour >= SEND_UNTIL_HOUR))
-      return result;
+    if (this.config.REMINDER_DELIVERY !== 'internal') return result;
+    if (!options?.ignoreHours && !inSendHours(now)) return result;
     const today = berlinToday(now);
-    const until = new Date(today.getTime() + LOOKAHEAD_DAYS * DAY_MS);
     const rows = await this.db.deadline.findMany({
+      // L02: срок, по которому n8n ещё держит попытку, сервер не трогает (смена режима)
       where: {
-        ...ACTIVE_DEADLINE,
-        reminderSentAt: null,
-        date: { gte: today, lte: until },
-        letter: { cabinet: { reminderEmail: true, deletingAt: null } },
+        ...dueWhere(today),
+        reminderAttempts: { none: { status: 'ISSUED' } },
       },
-      include: {
-        ...DEADLINE_FOR_TEXT,
-        letter: {
-          select: {
-            ...DEADLINE_FOR_TEXT.letter.select,
-            cabinet: { select: { email: true, language: true } },
-          },
-        },
-      },
+      include: DUE_INCLUDE,
       orderBy: { date: 'asc' },
       take: BATCH,
     });
     for (const d of rows) {
-      const daysLeft = Math.round((d.date.getTime() - today.getTime()) / DAY_MS);
-      if (daysLeft > d.remindDaysBefore) continue;
-      const message = reminderMail({
-        to: d.letter.cabinet.email,
-        appUrl: this.config.APP_PUBLIC_URL,
-        date: toIsoDate(d.date),
-        daysLeft,
-        summary: deadlineSummary(d.kind, d.letter.claims[0]?.value, toLanguage(d.letter.cabinet.language)),
-        lang: toLanguage(d.letter.cabinet.language),
-        caseTitle: plainOrNull(d.case?.title),
-        link: deadlineLink(this.config.APP_PUBLIC_URL, d),
-      });
+      const message = buildReminder(d, today, this.config.APP_PUBLIC_URL);
+      if (!message) continue;
       const ok = await this.send(d.id, d.letter.cabinetId, message, now);
       if (ok === true) result.sent++;
       else if (ok === false) result.failed++;
@@ -136,7 +103,7 @@ export class DeadlineReminders implements OnApplicationBootstrap, OnApplicationS
   private async send(
     deadlineId: string,
     cabinetId: string,
-    message: ReturnType<typeof reminderMail>,
+    message: MailMessage,
     now: Date,
   ): Promise<boolean | null> {
     if (this.transport.mode === 'file') {

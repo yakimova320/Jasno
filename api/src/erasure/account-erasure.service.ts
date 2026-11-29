@@ -11,6 +11,7 @@ import type {
   AccountErasure,
   ErasureStatus,
 } from '../generated/prisma/client.js';
+import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 /** Сколько живёт аренда задания без продления (обработчик умер — другой подхватит). */
@@ -129,6 +130,9 @@ export class AccountErasureService
         where: { id: cabinetId, deletingAt: null },
         data: { deletingAt: this.now() },
       });
+      // L02: n8n больше не получит и не отправит напоминания этого кабинета
+      if (count === 1)
+        await cancelReminderAttempts(tx, { letter: { cabinetId } });
       const existing = await tx.accountErasure.findUnique({
         where: { cabinetId },
       });

@@ -5999,6 +5999,354 @@
           ]
         }
       ]
+    },
+    {
+      "name": "17 Напоминания через n8n (L02)",
+      "description": "Внутренний API для workflow n8n (automation/n8n/README.md). Работает только при REMINDER_DELIVERY=n8n, иначе 404. Токен n8nToken задайте в окружении Postman (тот же, что N8N_REMINDER_TOKEN), в коллекцию его не сохраняйте. Выдача — только с 8 до 21 по Берлину и за 3 дня до подтверждённого срока.",
+      "item": [
+        {
+          "name": "POST /internal/reminders/claim без токена: 401 (404 при internal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/reminders/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "reminders",
+                "claim"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 или 404', () => pm.expect([401, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /internal/reminders/claim с сессией пользователя: 401 (404 при internal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/reminders/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "reminders",
+                "claim"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('сессия пользователя не подходит', () => pm.expect([401, 404]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /internal/reminders/claim: выдать напоминания",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{n8nToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/reminders/claim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "reminders",
+                "claim"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"limit\": 5}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('items — список', () => pm.expect(b.items).to.be.an('array'));",
+                  "if (b.items.length) {",
+                  "  pm.test('попытка: id, срок, адрес, тема, текст', () => pm.expect(b.items[0]).to.have.all.keys('attemptId', 'deadlineId', 'leaseUntil', 'date', 'to', 'subject', 'text'));",
+                  "  pm.collectionVariables.set('attemptId', b.items[0].attemptId);",
+                  "} else pm.collectionVariables.unset('attemptId');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /internal/reminders/attempts/:id/check: перед отправкой",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{n8nToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/reminders/attempts/{{attemptId}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "reminders",
+                "attempts",
+                "{{attemptId}}",
+                "check"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('attemptId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 200', () => pm.response.to.have.status(200));",
+                  "pm.test('send и reason', () => pm.expect(pm.response.json()).to.have.all.keys('send', 'reason'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /internal/reminders/attempts/:id/result: SENT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{n8nToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/reminders/attempts/{{attemptId}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "reminders",
+                "attempts",
+                "{{attemptId}}",
+                "result"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"SENT\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('attemptId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 или 409 (попытка уже не действует)', () => pm.expect([200, 409]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /internal/reminders/attempts/:id/result: тот же ответ ещё раз — безопасно",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{n8nToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/reminders/attempts/{{attemptId}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "reminders",
+                "attempts",
+                "{{attemptId}}",
+                "result"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"SENT\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('attemptId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) pm.test('повтор', () => pm.expect(pm.response.json()).to.eql({ status: 'SENT', repeated: true }));",
+                  "else pm.test('409 STALE_ATTEMPT', () => pm.expect(pm.response.json().code).to.eql('STALE_ATTEMPT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /internal/reminders/attempts/:id/result: другой ответ — 409",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{n8nToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/internal/reminders/attempts/{{attemptId}}/result",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "internal",
+                "reminders",
+                "attempts",
+                "{{attemptId}}",
+                "result"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"outcome\": \"FAILED\", \"error\": \"ECONNECTION\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('attemptId')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 STALE_ATTEMPT', () => { pm.response.to.have.status(409); pm.expect(pm.response.json().code).to.eql('STALE_ATTEMPT'); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -6056,6 +6404,14 @@
     },
     {
       "key": "calendarOldPath",
+      "value": ""
+    },
+    {
+      "key": "n8nToken",
+      "value": ""
+    },
+    {
+      "key": "attemptId",
       "value": ""
     }
   ]

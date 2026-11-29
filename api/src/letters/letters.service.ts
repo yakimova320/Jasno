@@ -13,6 +13,7 @@ import { ArchiveRepository } from '../archive/archive.repository.js';
 import { checkSummary, summaryForEmbedding } from '../archive/summary-check.js';
 import { sealClaim } from '../crypto/claim-fields.js';
 import { VaultService } from '../crypto/vault.service.js';
+import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { assertAiConsent } from '../cabinet/ai-consent.js';
 import { cabinetLanguage, languageVariables } from '../common/language.js';
@@ -29,6 +30,7 @@ import type {
   RenameLetterInput,
   UploadLetterResponse,
 } from './letters.dto.js';
+import { reminderState } from './letters.dto.js';
 
 interface StoredFile {
   n: number;
@@ -295,6 +297,7 @@ export class LettersService {
         kind: c.deadline!.kind,
         active: c.status === 'CONFIRMED',
         done: c.deadline!.doneAt !== null,
+        reminder: reminderState(c.deadline!),
       }))
       .sort((a, b) => a.date.localeCompare(b.date));
     return {
@@ -683,6 +686,8 @@ export class LettersService {
       where: { id: letter.id },
       data: { explanation: Prisma.DbNull },
     });
+    // L02: факты или дело письма изменились — выданные n8n напоминания по его срокам недействительны
+    await cancelReminderAttempts(tx, { letterId: letter.id });
     if (!letter.caseId) return;
     const ids =
       claimIds === 'all'
