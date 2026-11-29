@@ -102,6 +102,11 @@ export const envSchema = z
     RESET_TOKEN_TTL_MIN: int(60),
     // K12: фоновые напоминания о сроках по e-mail (раз в 15 минут, с 8 до 21 по Берлину). false — выключены.
     REMINDERS_ENABLED: bool.default(true),
+    // L02 (#78): кто отправляет напоминания. internal — сам сервер (K12); n8n — workflow n8n через
+    // /internal/reminders, сервер сам не отправляет. Правила (время, условия, текст) в обоих режимах одни.
+    REMINDER_DELIVERY: z.enum(['internal', 'n8n']).default('internal'),
+    // Служебный токен n8n: только для /internal/reminders. Не меньше 32 символов, в лог не пишется.
+    N8N_REMINDER_TOKEN: z.string().optional(),
     SUPPORT_EMAIL: z.string().optional(),
 
     // B18: операций с моделью (загрузка письма, объяснение) на кабинет за скользящие 24 часа. 0 — без лимита.
@@ -151,6 +156,16 @@ export const envSchema = z
         code: 'custom',
         path: ['SMTP_HOST'],
         message: 'нужно при MAIL_MODE=smtp',
+      });
+    }
+    if (
+      env.REMINDER_DELIVERY === 'n8n' &&
+      (!env.N8N_REMINDER_TOKEN || env.N8N_REMINDER_TOKEN.length < 32)
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['N8N_REMINDER_TOKEN'],
+        message: 'нужно при REMINDER_DELIVERY=n8n, не меньше 32 символов',
       });
     }
     if (env.NODE_ENV === 'production' && !env.RATE_LIMIT_IP) {

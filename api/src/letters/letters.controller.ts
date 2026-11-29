@@ -101,6 +101,7 @@ const EXAMPLE: UploadLetterResponse = {
       kind: 'DOCUMENTS',
       active: false,
       done: false,
+      reminder: null,
     },
   ],
   suggestions: [],

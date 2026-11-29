@@ -208,6 +208,8 @@ export interface LetterDeadline {
   kind: DeadlineKind;
   active: boolean;
   done: boolean;
+  /** L02: напоминание по e-mail: SENT — почтовый сервер принял письмо; UNCONFIRMED — отправка не подтверждена */
+  reminder?: 'SENT' | 'UNCONFIRMED' | null;
 }
 
 export interface LetterDetail {

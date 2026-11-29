@@ -42,6 +42,22 @@ export interface DeadlineView {
   kind: 'REPLY' | 'DOCUMENTS' | 'OBJECTION' | 'FOLLOW_UP';
   active: boolean;
   done: boolean;
+  /** L02: напоминание по e-mail — SENT (почтовый сервер принял письмо), UNCONFIRMED (отправка не подтверждена) */
+  reminder: ReminderState;
+}
+
+export type ReminderState = 'SENT' | 'UNCONFIRMED' | null;
+
+/** L02: состояние напоминания срока для сайта. */
+export function reminderState(d: {
+  reminderSentAt: Date | null;
+  reminderUnconfirmedAt: Date | null;
+}): ReminderState {
+  return d.reminderSentAt
+    ? 'SENT'
+    : d.reminderUnconfirmedAt
+      ? 'UNCONFIRMED'
+      : null;
 }
 
 export interface LetterDetail {

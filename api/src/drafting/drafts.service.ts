@@ -17,6 +17,7 @@ import { ApiError } from '../common/api-error.js';
 import { berlinToday, toIsoDate } from '../common/berlin-date.js';
 import { lockActiveCabinet } from '../erasure/cabinet-lock.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { sealClaim } from '../crypto/claim-fields.js';
 import { VaultService } from '../crypto/vault.service.js';
@@ -386,6 +387,7 @@ export class DraftsService {
           data: { doneAt: new Date() },
         });
         if (res.count !== 1) throw new ApiError('DEADLINE_ALREADY_DONE');
+        await cancelReminderAttempts(tx, { id: input.closeDeadlineId });
       }
       await tx.event.create({
         data: {

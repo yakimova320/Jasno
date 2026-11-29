@@ -3,7 +3,9 @@ import { ApiError } from '../common/api-error.js';
 import { berlinToday, toIsoDate } from '../common/berlin-date.js';
 import { StorageService } from '../documents/storage.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
+import { reminderState } from '../letters/letters.dto.js';
 import { toClaimView } from '../letters/letters.service.js';
+import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isEnvelope } from '@jasno/shared';
 import { VaultService } from '../crypto/vault.service.js';
@@ -156,6 +158,7 @@ export class CasesService {
           kind: c.deadline!.kind,
           active: c.status === 'CONFIRMED',
           done: c.deadline!.doneAt !== null,
+          reminder: reminderState(c.deadline!),
         }))
         .sort((a, b) => a.date.localeCompare(b.date)),
       drafts: drafts.map((d) => ({
@@ -188,6 +191,8 @@ export class CasesService {
       },
     });
     if (res.count !== 1) throw new ApiError('NOT_FOUND');
+    if (input.status === 'CLOSED')
+      await cancelReminderAttempts(this.db, { caseId });
     return this.detail(cabinetId, caseId);
   }
 

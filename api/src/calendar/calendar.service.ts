@@ -15,6 +15,7 @@ import {
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { buildFeed } from './calendar-feed.js';
+import { cancelReminderAttempts } from './reminder-cancel.js';
 import { toLanguage } from '../common/language.js';
 
 export interface CalendarView {
@@ -106,6 +107,7 @@ export class CalendarService {
       data: { reminderEmail: on },
       select: { calendarToken: true, reminderEmail: true },
     });
+    if (!on) await cancelReminderAttempts(this.db, { letter: { cabinetId } });
     return this.toView(c);
   }
 

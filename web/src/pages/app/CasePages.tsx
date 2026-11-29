@@ -49,7 +49,11 @@ export function deadlineState(d: { date: string; active: boolean; done: boolean 
   return daysUntil(d.date, today) < 0 ? 'overdue' : 'active';
 }
 
-function DeadlineRow({ d }: { d: { date: string; kind: string; active: boolean; done: boolean } }) {
+function DeadlineRow({
+  d,
+}: {
+  d: { date: string; kind: string; active: boolean; done: boolean; reminder?: 'SENT' | 'UNCONFIRMED' | null };
+}) {
   const state = deadlineState(d);
   const label = {
     unconfirmed: <span className="status status--check">{t('Не подтверждён: проверьте срок')}</span>,
@@ -67,6 +71,15 @@ function DeadlineRow({ d }: { d: { date: string; kind: string; active: boolean; 
           {DEADLINE_KIND[d.kind] ?? d.kind}
           {state === 'active' || state === 'overdue' ? ` · ${deadlineText(d.date)}` : ''}
         </span>
+        {/* L02: SENT — почтовый сервер принял письмо; UNCONFIRMED — три попытки без подтверждения */}
+        {d.active && d.reminder === 'SENT' && (
+          <span className="small text-2" data-testid="reminder-state">{t('Напоминание на e-mail отправлено')}</span>
+        )}
+        {d.active && d.reminder === 'UNCONFIRMED' && (
+          <span className="small text-2" data-testid="reminder-state">
+            {t('Отправка напоминания на e-mail не подтверждена: проверьте почту и срок сами')}
+          </span>
+        )}
       </span>
       {label}
     </div>

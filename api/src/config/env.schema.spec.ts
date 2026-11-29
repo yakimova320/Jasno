@@ -23,6 +23,28 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ LLM_MODE: 'openai' })).toThrow(/LLM_API_KEY/);
   });
 
+  it('L02: REMINDER_DELIVERY=n8n без токена или с коротким токеном не запускается', () => {
+    expect(parseEnv({}).REMINDER_DELIVERY).toBe('internal');
+    expect(() => parseEnv({ REMINDER_DELIVERY: 'n8n' })).toThrow(
+      /N8N_REMINDER_TOKEN/,
+    );
+    expect(() =>
+      parseEnv({ REMINDER_DELIVERY: 'n8n', N8N_REMINDER_TOKEN: 'kurz' }),
+    ).toThrow(/N8N_REMINDER_TOKEN/);
+    try {
+      parseEnv({
+        REMINDER_DELIVERY: 'n8n',
+        N8N_REMINDER_TOKEN: 'geheim-zu-kurz',
+      });
+    } catch (e) {
+      expect(String(e)).not.toContain('geheim-zu-kurz');
+    }
+    expect(
+      parseEnv({ REMINDER_DELIVERY: 'n8n', N8N_REMINDER_TOKEN: 'x'.repeat(32) })
+        .REMINDER_DELIVERY,
+    ).toBe('n8n');
+  });
+
   it('запрещает MAIL_MODE=file в production', () => {
     expect(() => parseEnv({ NODE_ENV: 'production' })).toThrow(/MAIL_MODE/);
   });

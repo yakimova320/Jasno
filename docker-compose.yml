@@ -1,6 +1,7 @@
 # Ja!sno в Docker.
 #   Только база для разработки и тестов:  pnpm db:up   (docker compose up -d --wait db)
 #   Всё приложение (B13):                  docker compose up -d --build   → http://localhost:8080
+#   Напоминания через n8n (L02):           automation/n8n/README.md
 # Публикация на сервер: docs/deploy.md.
 
 # Имя проекта и томов закреплено: другая папка или другое имя проекта не создадут незаметно новую пустую базу.
@@ -52,13 +53,70 @@ services:
       MAIL_MODE: ${JASNO_MAIL_MODE:-file}
       TRUST_PROXY: ${JASNO_TRUST_PROXY:-}
       RATE_LIMIT_IP: 'true'
+      # L02: напоминания отправляет сам сервер (internal) или n8n (профиль n8n ниже).
+      REMINDER_DELIVERY: ${JASNO_REMINDER_DELIVERY:-internal}
+      N8N_REMINDER_TOKEN: ${JASNO_N8N_TOKEN:-}
     ports:
       - '127.0.0.1:${JASNO_PORT:-8080}:3000'
     volumes:
       - jasno-storage:/data/storage
     restart: unless-stopped
 
+  # L02 (#78): напоминания о сроках через n8n. Только по профилю: docker compose --profile n8n up -d
+  # Подробно: automation/n8n/README.md. По умолчанию письма уходят в Mailpit (http://localhost:8025),
+  # никому настоящему. Настоящий SMTP — только явно через JASNO_N8N_SMTP_* в .env рядом с этим файлом.
+  mailpit:
+    image: axllent/mailpit:v1.33.0
+    profiles: [n8n]
+    ports:
+      - '127.0.0.1:8025:8025' # почтовый ящик в браузере
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:2.47.7
+    profiles: [n8n]
+    entrypoint: ['sh', '/automation/n8n/start.sh']
+    environment:
+      # Адрес API для n8n: в Docker — сервис app; сервер на Mac/Windows — http://host.docker.internal:3000
+      JASNO_API_URL: ${JASNO_N8N_API_URL:-http://app:3000}
+      JASNO_REMINDER_TOKEN: ${JASNO_N8N_TOKEN:-}
+      JASNO_MAIL_FROM: ${JASNO_N8N_MAIL_FROM:-Ja!sno <no-reply@example.org>}
+      JASNO_N8N_PUBLISH: ${JASNO_N8N_PUBLISH:-true}
+      # SMTP для узла «Send e-mail»: по умолчанию Mailpit
+      N8N_SMTP_HOST: ${JASNO_N8N_SMTP_HOST:-mailpit}
+      N8N_SMTP_PORT: ${JASNO_N8N_SMTP_PORT:-1025}
+      N8N_SMTP_USER: ${JASNO_N8N_SMTP_USER:-}
+      N8N_SMTP_PASS: ${JASNO_N8N_SMTP_PASS:-}
+      N8N_SMTP_SECURE: ${JASNO_N8N_SMTP_SECURE:-false}
+      # workflow читает только JASNO_API_URL и JASNO_MAIL_FROM
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: 'false'
+      # Защита данных: содержимое запусков (адреса, тексты) не сохраняется, история чистится через час
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_SAVE_ON_ERROR: none
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: 'false'
+      EXECUTIONS_DATA_SAVE_ON_PROGRESS: 'false'
+      EXECUTIONS_DATA_PRUNE: 'true'
+      EXECUTIONS_DATA_MAX_AGE: '1'
+      EXECUTIONS_DATA_HARD_DELETE_BUFFER: '1'
+      N8N_LOG_LEVEL: warn
+      N8N_DIAGNOSTICS_ENABLED: 'false'
+      N8N_VERSION_NOTIFICATIONS_ENABLED: 'false'
+      N8N_PERSONALIZATION_ENABLED: 'false'
+      N8N_SECURE_COOKIE: 'false' # только localhost по http
+      GENERIC_TIMEZONE: Europe/Berlin
+      TZ: Europe/Berlin
+    ports:
+      - '127.0.0.1:5678:5678'
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    volumes:
+      - ./automation/n8n:/automation/n8n:ro
+      - jasno-n8n:/home/node/.n8n
+    restart: unless-stopped
+
 volumes:
+  jasno-n8n:
+    name: gosorgan01_jasno-n8n
   jasno-db:
     name: gosorgan01_jasno-db
   jasno-storage:
