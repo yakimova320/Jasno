@@ -1,5 +1,5 @@
 {
-  "source": "Документ «Ja!sno: карточки «Важно знать»», версия от 15.11.2026 (rev 16). Тексты пишут и проверяют люди, код их не меняет.",
+  "source": "Документ «Ja!sno: карточки «Важно знать»», версия от 15.11.2026 (rev 16). Тексты пишут и проверяют люди, код их не меняет. Тексты 8 карточек «Всё о детях» и «Немецкий язык» 30.11.2026 подготовил Claude, проверка командой впереди.",
   "topics": [
     { "id": "hot", "title": "Актуальные темы" },
     { "id": "children", "title": "Всё о детях" },
@@ -439,89 +439,121 @@
       "id": "children-pregnancy",
       "topic": "children",
       "title": "Беременность и рождение ребёнка",
-      "text": "Раздел готовит команда.",
+      "text": "На первом осмотре при беременности вам выдадут Mutterpass, берите его с собой к врачу и в роддом. Рождение регистрирует Standesamt по месту родов в течение недели. Клиника сама сообщает о родах, но документы родителей нужно передать вам. Заранее приготовьте паспорта, свидетельства о рождении родителей и, если вы в браке, свидетельство о браке.",
       "german": ["Mutterpass", "Geburtsurkunde"],
       "keywords": ["беременность", "роды", "рождение"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "AOK: план визитов в ведомства", "url": "https://www.aok.de/pk/magazin/cms/fileadmin/pk/baden-wuerttemberg/pdf/AOK-Familienglueck-Aemterfahrplan.pdf" },
+        { "name": "Heidelberg: регистрация рождения", "url": "https://www.heidelberg.de/,Lds/-/Verfahrensbeschreibung/geburt-in-oeffentlicher-oder-privater-klinik-oder-einrichtung-dem-standesamt-melden/vbid108" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     },
     {
       "id": "children-register",
       "topic": "children",
       "title": "Заявить о ребёнке: пособия и документы",
-      "text": "Раздел готовит команда.",
+      "text": "Kindergeld в 2026 году составляет 259 € в месяц на ребёнка, заявление подают в Familienkasse. Задним числом его платят не больше чем за 6 месяцев. Elterngeld подают отдельно в Elterngeldstelle после рождения. Он выплачивается задним числом только за 3 месяца, поэтому не откладывайте. Право на выплаты зависит и от вашего вида на жительство.",
       "german": ["Kindergeld", "Elterngeld"],
       "keywords": ["пособие на ребёнка", "заявить о ребёнке"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "Bundesagentur für Arbeit: Kindergeld 2026", "url": "https://www.arbeitsagentur.de/vor-ort/datei/2025-42-kindergelderhoehung_ba258916.pdf" },
+        { "name": "BMBFSFJ: выплаты семьям 2026", "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf" },
+        { "name": "Familienportal: Elterngeld", "url": "https://familienportal.de/familienportal/familienleistungen/elterngeld/faq/wie-kann-ich-elterngeld-beantragen--124762" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     },
     {
       "id": "children-kita",
       "topic": "children",
       "title": "Детский сад",
-      "text": "Раздел готовит команда.",
+      "text": "С первого дня рождения ребёнок имеет право на место в Kita или у Tagesmutter (§ 24 SGB VIII). Конкретный садик это право не гарантирует. Куда подавать заявление, подскажет Jugendamt или город. Мест часто не хватает, поэтому записывайтесь заранее, за несколько месяцев. Плата и порядок, в том числе Kita-Gutschein, зависят от города и земли.",
       "german": ["Kita", "Kita-Gutschein"],
       "keywords": ["детский сад", "ясли"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "Bildungsserver: право на место в детсаду", "url": "https://www.bildungsserver.de/elementarbildung/rechtsanspruch-auf-kindertagesbetreuung-1850-de.html" },
+        { "name": "Hamburg: заявление на уход за ребёнком", "url": "https://www.hamburg.de/service/info/111083193/n0/" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     },
     {
       "id": "children-doctor",
       "topic": "children",
       "title": "Детский врач",
-      "text": "Раздел готовит команда.",
+      "text": "Для детей есть плановые осмотры U1–U9 и J1, государственная больничная касса их оплачивает. У каждого осмотра свой срок, записывайтесь к Kinderarzt заранее. Результаты вносят в жёлтую книжку (gelbes Heft), берите её с собой вместе с прививочным паспортом и карточкой кассы. Первые осмотры обычно проходят ещё в роддоме.",
       "german": ["Kinderarzt", "U-Untersuchungen"],
       "keywords": ["педиатр", "прививки", "осмотр"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "gesund.bund.de: обследования детей", "url": "https://gesund.bund.de/gesundheitsuntersuchungen-kinder-jugendliche" },
+        { "name": "BMG: U- и J-обследования", "url": "https://www.bundesgesundheitsministerium.de/themen/praevention/kindergesundheit/frueherkennungsuntersuchung-bei-kindern" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     },
     {
       "id": "children-school",
       "topic": "children",
       "title": "Дети и школа",
-      "text": "Раздел готовит команда.",
+      "text": "Примерно с 6 лет дети в Германии обязаны ходить в школу. Государственные школы бесплатны. Дату, с которой начинается обязанность, и порядок записи устанавливает земля. После переезда обратитесь в Schulamt или в школу по месту жительства и спросите, какие документы нужны.",
       "german": ["Schulpflicht", "Grundschule"],
       "keywords": ["школа", "записать в школу"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "Make it in Germany: школа", "url": "https://www.make-it-in-germany.com/de/leben-in-deutschland/mit-familie/schulsystem" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     },
     {
       "id": "children-german",
       "topic": "children",
       "title": "Дополнительные уроки немецкого для детей",
-      "text": "Раздел готовит команда.",
+      "text": "Детям, которые ещё плохо говорят по-немецки, школы предлагают занятия Deutsch als Zweitsprache. В ряде земель новые ученики сначала учатся в отдельном классе: он называется Willkommensklasse, Vorbereitungsklasse или Deutschklasse. Потом ребёнок переходит в обычный класс. Спросите в школе или в Schulamt, что есть рядом с вами.",
       "german": ["Deutsch als Zweitsprache", "Willkommensklasse"],
       "keywords": ["немецкий для детей", "класс интеграции"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "Berlin: школьная интеграция", "url": "https://www.berlin.de/sen/bildung/schule/integration/" },
+        { "name": "Dresden: Schulpflicht", "url": "https://www.dresden.de/media/pdf/schulen/20190901_HZ-Schulpflicht_deut.pdf" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     },
     {
       "id": "children-students",
       "topic": "children",
       "title": "Абитуриенты и студенты",
-      "text": "Раздел готовит команда.",
+      "text": "BAföG помогает оплачивать жизнь во время учёбы. Заявление подают на bafoeg-digital.de, оно бесплатное. Задним числом деньги не платят, поэтому подавайте заранее. Люди с ВНЖ по § 24 тоже могут получить BAföG, если выполнены остальные условия. Условия поступления узнайте в приёмной комиссии вуза.",
       "german": ["Abitur", "BAföG", "Studium"],
       "keywords": ["университет", "студент", "абитуриент"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "Deutsches Studierendenwerk: BAföG, 07/2026", "url": "https://www.studierendenwerke.de/fileadmin/user_upload/260710_DSW_Flyer_BAfoeG_web.pdf" },
+        { "name": "Studierendenwerk Hamburg: BAföG и § 24", "url": "https://www.stwhh.de/fileadmin/user_upload/Internationales/__Downloads/Studierende_aus_dem_Ausland/Studierende_mit_Fluchthintergrund/BAfoeG_Studierende_Ukraine.pdf" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     },
     {
       "id": "german-teacher",
       "topic": "german",
       "title": "Где найти преподавателя немецкого",
-      "text": "Раздел готовит команда.",
+      "text": "Начните с Volkshochschule в вашем городе: там консультируют и подбирают курс по уровню. На Integrationskurs нужна обязанность или разрешение. С 1 августа 2026 года заявления на допуск в BAMF снова принимают, но только в пределах свободных мест. Если вы получаете пособие, спросите о курсе в Jobcenter или Sozialamt.",
       "german": ["Integrationskurs", "Volkshochschule"],
       "keywords": ["курсы немецкого", "учитель немецкого", "преподаватель"],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        { "name": "Dresden: интеграционные курсы", "url": "https://www.dresden.de/de/leben/gesellschaft/migration/orientierungshilfen/sprache/Integrationskurse.php" },
+        { "name": "VHS Berlin Tempelhof-Schöneberg: путь на курс", "url": "https://www.berlin.de/ba-tempelhof-schoeneberg/aktuelles/pressemitteilungen/2026/pressemitteilung.1650290.php" }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Черновик, команда ещё не проверила."
     }
   ]
 }

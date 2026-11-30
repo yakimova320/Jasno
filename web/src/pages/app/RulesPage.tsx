@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Icon } from '../../components/Icon';
 import { PageHeader } from '../../components/ui';
+import { Illustration } from '../../components/Watercolor';
 import { t } from '../../i18n';
 
 /**
@@ -54,11 +55,17 @@ export function RulesPage() {
 /** UX 30.11 (#179): оранжевая карточка в кабинете, ведёт на /app/rules. */
 export function ImportantCard() {
   return (
-    <section className="card important-card stack-s" aria-labelledby="important-title" data-testid="important-card">
-      <h3 id="important-title">{t('Крайне важно!')}</h3>
-      <Link to="/app/rules" className="btn btn--navy btn--small" style={{ alignSelf: 'flex-start' }}>
-        {t('Золотые правила')}
-      </Link>
+    <section className="card important-card row" aria-labelledby="important-title" data-testid="important-card">
+      <div className="stack-s important-card__text">
+        <h3 id="important-title">{t('Крайне важно!')}</h3>
+        <Link to="/app/rules" className="btn btn--navy btn--small" style={{ alignSelf: 'flex-start' }}>
+          {t('Золотые правила')}
+        </Link>
+      </div>
+      {/* KORR 30.11 (#182): картинка справа, как в карточке «Почти всё под контролем» */}
+      <div className="important-card__illu" data-testid="important-illu">
+        <Illustration name="check" height={110} blob="#FFB48A" />
+      </div>
     </section>
   );
 }

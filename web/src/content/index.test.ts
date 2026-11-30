@@ -59,12 +59,29 @@ describe('L07: FAQ и карточки на украинском и немецк
     ['de', cardsDe],
   ] as const)('карточки %s: те же id, темы, источники и даты, текст переведён', (_lang, data) => {
     expect(data.topics.map((t) => t.id)).toEqual(cardsRu.topics.map((t) => t.id));
-    expect(data.cards.map((c) => [c.id, c.topic, c.checkedAt, c.sources, c.german, Boolean(c.draft), 'note' in c])).toEqual(
-      cardsRu.cards.map((c) => [c.id, c.topic, c.checkedAt, c.sources, c.german, Boolean(c.draft), 'note' in c]),
-    );
+    // KORR 30.11 (#182): названия источников переводятся, ссылки те же
+    const shapeOf = (c: (typeof cardsRu.cards)[number]) =>
+      [c.id, c.topic, c.checkedAt, c.sources.map((s) => s.url), c.german, Boolean(c.draft), 'note' in c];
+    expect(data.cards.map(shapeOf)).toEqual(cardsRu.cards.map(shapeOf));
     for (const [i, c] of data.cards.entries()) {
       expect(c.title).not.toBe(cardsRu.cards[i].title);
       expect(c.keywords.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('KORR 30.11 (#182): 8 карточек «Всё о детях» и «Немецкий язык» с текстом, источниками и пометкой «черновик»', () => {
+    const ids = ['children-pregnancy', 'children-register', 'children-kita', 'children-doctor', 'children-school', 'children-german', 'children-students', 'german-teacher'];
+    const notes = { ru: 'Черновик, команда ещё не проверила.', de: 'Entwurf, vom Team noch nicht geprüft.', uk: 'Чернетка, команда ще не перевірила.' };
+    for (const [lang, data] of [['ru', cardsRu], ['de', cardsDe], ['uk', cardsUk]] as const) {
+      expect(data.source).toContain('Claude');
+      for (const id of ids) {
+        const c = data.cards.find((x) => x.id === id)!;
+        expect(c.draft).toBe(false);
+        expect(c.checkedAt).toBe('2026-11-30');
+        expect(c.sources.length).toBeGreaterThan(0);
+        expect((c as { note?: string }).note).toBe(notes[lang]);
+        expect(c.text.length).toBeGreaterThan(150);
+      }
     }
   });
 });

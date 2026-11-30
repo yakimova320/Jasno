@@ -119,6 +119,11 @@ function LanguageMenu({
     if (d.open) listRef.current?.focus();
   }, [d.open, listRef]);
 
+  // KORR 30.11 (#182): в прокручиваемом списке выбранный стрелками язык всегда виден
+  useEffect(() => {
+    if (d.open) listRef.current?.querySelector('.is-active')?.scrollIntoView?.({ block: 'nearest' });
+  }, [d.open, active, listRef]);
+
   const openWith = (code: string) => {
     setActive(code);
     d.setOpen(true);

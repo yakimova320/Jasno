@@ -194,8 +194,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </NavLink>
         ))}
         <SideNavGreeting />
-        <div style={{ padding: '0 12px' }}>
-          <LanguageSwitcher />
+        {/* KORR 30.11 (#182): внизу бокового меню список языков открывается вверх */}
+        <div className="side-nav__lang" style={{ padding: '0 12px' }}>
+          <LanguageSwitcher placement="up" />
         </div>
       </nav>
 

@@ -1156,6 +1156,14 @@ fieldset.stack-s > legend {
 .lang-menu--up .lang-menu__list {
   top: auto;
   bottom: calc(100% + 6px);
+  /* KORR 30.11 (#182): на низком окне список не уходит за верх экрана, а прокручивается */
+  max-height: calc(100dvh - 140px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.side-nav__lang .lang-menu__list {
+  right: auto;
+  left: 0;
 }
 .lang-menu__list:focus-visible {
   outline: none;
@@ -1478,6 +1486,28 @@ button.chip[aria-pressed='true'] {
   border-radius: 26px;
   justify-content: center;
   min-height: 150px;
+}
+.important-card {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-right: 12px;
+  overflow: hidden;
+}
+.important-card__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.important-card__illu {
+  flex: 0 0 auto;
+  width: 140px;
+  display: flex;
+  justify-content: center;
+}
+@media (max-width: 359px) {
+  .important-card__illu {
+    width: 96px;
+  }
 }
 .important-card h3 {
   font-size: 22px;
