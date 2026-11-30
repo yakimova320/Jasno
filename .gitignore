@@ -79,6 +79,7 @@ Claude outputs/
 # Prisma: клиент создаёт prisma generate
 api/src/generated/
 api/storage-e2e/
+api/storage-postman/
 web/dist-offline/
 web/test-results/
 web/playwright-report/
