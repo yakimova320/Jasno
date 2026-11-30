@@ -88,3 +88,4 @@ backup/
 
 # DB01-S: сертификаты внешней базы (Supabase), не в git
 api/certs/
+.idea/

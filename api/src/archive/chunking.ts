@@ -1,13 +1,7 @@
-import { createHash } from 'node:crypto';
-
 /** L05: примерная длина куска письма для поиска. Абзац длиннее режется по строкам. */
 export const CHUNK_CHARS = 800;
 /** Письмо длиннее этого в поиск идёт не целиком: экономия обращений к модели. */
 export const MAX_CHUNKS_PER_LETTER = 12;
-
-export function textHash(text: string): string {
-  return createHash('sha256').update(text).digest('hex');
-}
 
 /**
  * Делит текст письма на куски до CHUNK_CHARS знаков по абзацам и строкам.

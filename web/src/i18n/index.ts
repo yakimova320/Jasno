@@ -167,6 +167,3 @@ export function tMsg(message: string, lang: Lang = current): string {
 export function locale(lang: Lang = current): string {
   return lang === 'uk' ? 'uk-UA' : lang === 'de' ? 'de-DE' : 'ru-RU';
 }
-
-/** Все ключи словаря (для проверки полноты в тестах). */
-export const DICT_KEYS = { uk: Object.keys(uk), de: Object.keys(de) };

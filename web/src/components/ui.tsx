@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { errorText } from '../api/errors';
 import type { CaseStage, CaseSummary } from '../api/types';
 import { Link, useNavigate } from 'react-router';
@@ -17,15 +16,6 @@ export function Logo() {
 }
 
 /** Подпись для экранов и кнопок, функция которых ещё не подключена к серверу. */
-export function DemoNote({ children = t('Демонстрация: ещё не подключено') }: { children?: ReactNode }) {
-  return (
-    <span className="demo-note">
-      <Icon name="info" size={14} width={2.2} />
-      {children}
-    </span>
-  );
-}
-
 export function StageChip({ stage }: { stage: CaseStage }) {
   const s = STAGE[stage];
   return <span className={`status status--${s.tone}`}>{s.label}</span>;

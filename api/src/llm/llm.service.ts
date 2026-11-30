@@ -72,7 +72,7 @@ export class LlmService {
     @Inject(PromptRegistry) private readonly prompts: PromptRegistry,
     @Inject(MaskingService) private readonly masking: MaskingService,
     @Inject(TraceService) private readonly trace: TraceService,
-    // B18: лимиты и учёт расхода. Нет в скриптах проверки модели (llm-check и т. п.).
+    // B18: лимиты и учёт расхода. Необязательно: без него сервис работает без лимитов (например, в unit-тестах).
     @Optional()
     @Inject(LlmLimitsService)
     private readonly limits?: LlmLimitsService,
