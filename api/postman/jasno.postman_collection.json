@@ -5016,7 +5016,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('статус 200', () => pm.response.to.have.status(200));",
-                  "pm.test('поля', () => { const b = pm.response.json(); pm.expect(b).to.have.property('feedPath'); pm.expect(b.reminderEmail).to.be.a('boolean'); });"
+                  "pm.test('поля', () => { const b = pm.response.json(); pm.expect(b).to.have.property('feedPath'); pm.expect(['EMAIL','GOOGLE','NONE']).to.include(b.reminderChannel); });"
                 ]
               }
             }
@@ -5151,7 +5151,7 @@
           ]
         },
         {
-          "name": "PATCH /cabinet/calendar: выключить письма",
+          "name": "PATCH /cabinet/calendar: напоминать через Google Календарь (REM-3011)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -5176,7 +5176,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"reminderEmail\": false}"
+              "raw": "{\"reminderChannel\": \"GOOGLE\"}"
             }
           },
           "event": [
@@ -5186,7 +5186,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('статус 200', () => pm.response.to.have.status(200));",
-                  "pm.test('выключено', () => pm.expect(pm.response.json().reminderEmail).to.eql(false));"
+                  "pm.test('Google Календарь', () => pm.expect(pm.response.json().reminderChannel).to.eql('GOOGLE'));"
                 ]
               }
             }
@@ -5218,7 +5218,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"reminderEmail\": \"ja\"}"
+              "raw": "{\"reminderChannel\": \"SMS\"}"
             }
           },
           "event": [
@@ -5234,7 +5234,7 @@
           ]
         },
         {
-          "name": "PATCH /cabinet/calendar: включить письма",
+          "name": "PATCH /cabinet/calendar: напоминать письмом Ja!sno (REM-3011)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -5259,7 +5259,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\"reminderEmail\": true}"
+              "raw": "{\"reminderChannel\": \"EMAIL\"}"
             }
           },
           "event": [
@@ -5269,7 +5269,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('статус 200', () => pm.response.to.have.status(200));",
-                  "pm.test('включено', () => pm.expect(pm.response.json().reminderEmail).to.eql(true));"
+                  "pm.test('письмо Ja!sno', () => pm.expect(pm.response.json().reminderChannel).to.eql('EMAIL'));"
                 ]
               }
             }

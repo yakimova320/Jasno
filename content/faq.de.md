@@ -137,7 +137,7 @@ Nein. Nach der Prüfung der Angaben wählen Sie: Brief in einen bestehenden Vorg
 
 ### Erinnert mich Ja!sno an eine Frist?
 
-Ja. Im Konto, im Bereich „Kalender und Erinnerungen“, können Sie den Kalender auf Ihrem Handy (Google, Apple, Outlook) mit den Fristen aus Ihren Vorgängen verbinden. Sie können auch eine E-Mail 3 Tage vor der Frist einschalten. Erinnerungen per SMS gibt es noch nicht.
+Ja. Im Konto, im Bereich „Kalender und Erinnerungen“, können Sie den Kalender auf Ihrem Handy (Google) mit den Fristen aus Ihren Vorgängen verbinden. Ansonsten können Sie eine E-Mail 3 Tage vor der Frist einschalten. Erinnerungen per SMS gibt es noch nicht.
 
 ### Kann ich einen Vorgang einer Beraterin oder einem Verwandten zeigen?
 

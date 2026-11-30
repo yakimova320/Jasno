@@ -99,7 +99,7 @@ describe('Календарь и напоминания (e2e, K12)', () => {
 
   it('ссылка: нет → создать → лента с подтверждённым сроком → сброс → отключить', async () => {
     const start = await http().get('/cabinet/calendar').set(auth()).expect(200);
-    expect(start.body).toEqual({ feedPath: null, reminderEmail: true });
+    expect(start.body).toEqual({ feedPath: null, reminderChannel: 'EMAIL' });
     await http().get('/cabinet/calendar').expect(401);
 
     const { caseId, deadlineId } = await letter01();
@@ -147,11 +147,13 @@ describe('Календарь и напоминания (e2e, K12)', () => {
     const mine = await http().post('/cabinet/calendar/token').set(auth(other)).expect(201);
     // лента другого кабинета не содержит моих сроков
     expect(unfold((await feedOf(mine.body.feedPath).expect(200)).text)).not.toContain('BEGIN:VEVENT');
-    await http().patch('/cabinet/calendar').set(auth()).send({ reminderEmail: 'ja' }).expect(400);
-    await http().patch('/cabinet/calendar').set(auth()).send({ reminderEmail: true, x: 1 }).expect(400);
+    await http().patch('/cabinet/calendar').set(auth()).send({ reminderChannel: 'SMS' }).expect(400);
+    await http().patch('/cabinet/calendar').set(auth()).send({ reminderChannel: 'EMAIL', x: 1 }).expect(400);
+    // старое поле больше не принимается
+    await http().patch('/cabinet/calendar').set(auth()).send({ reminderEmail: true }).expect(400);
   });
 
-  it('напоминание: одно письмо за 3 дня, днём, не для выключивших и не для выполненных', async () => {
+  it('напоминание: одно письмо за 3 дня, днём, только при способе EMAIL, не для выполненных', async () => {
     const me = await db.cabinet.findUniqueOrThrow({ where: { email: 'kalender@example.org' } });
     const deadlines = await db.deadline.findMany({
       where: { letter: { cabinetId: me.id }, claim: { status: 'CONFIRMED' } },
@@ -167,14 +169,19 @@ describe('Календарь и напоминания (e2e, K12)', () => {
     reminders.now = () => new Date('2026-11-27T02:00:00.000Z');
     expect(await reminders.runDue()).toEqual({ sent: 0, failed: 0 });
 
-    // напоминания выключены
-    await http().patch('/cabinet/calendar').set(auth()).send({ reminderEmail: false }).expect(200);
+    // REM-3011: выбран Google Календарь — письма нет
+    const google = await http().patch('/cabinet/calendar').set(auth()).send({ reminderChannel: 'GOOGLE' }).expect(200);
+    expect(google.body.reminderChannel).toBe('GOOGLE');
     reminders.now = () => new Date('2026-11-27T09:00:00.000Z');
     expect(await reminders.runDue()).toEqual({ sent: 0, failed: 0 });
+    // не напоминать — письма нет
+    await http().patch('/cabinet/calendar').set(auth()).send({ reminderChannel: 'NONE' }).expect(200);
+    expect(await reminders.runDue()).toEqual({ sent: 0, failed: 0 });
+    expect((await http().get('/cabinet/calendar').set(auth()).expect(200)).body.reminderChannel).toBe('NONE');
 
-    // включены: одно письмо
-    const on = await http().patch('/cabinet/calendar').set(auth()).send({ reminderEmail: true }).expect(200);
-    expect(on.body.reminderEmail).toBe(true);
+    // письмо Ja!sno: одно письмо
+    const on = await http().patch('/cabinet/calendar').set(auth()).send({ reminderChannel: 'EMAIL' }).expect(200);
+    expect(on.body.reminderChannel).toBe('EMAIL');
     expect(await reminders.runDue()).toEqual({ sent: 1, failed: 0 });
     expect(existsSync(file)).toBe(true);
     const eml = readFileSync(file, 'utf8');

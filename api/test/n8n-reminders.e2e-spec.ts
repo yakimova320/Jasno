@@ -349,21 +349,21 @@ describe('Напоминания через n8n (e2e, L02)', () => {
     ).not.toBeNull();
   });
 
-  it('отмена: напоминания выключены; включены снова — новая попытка', async () => {
+  it('отмена: выбран Google Календарь или «не напоминать»; снова письмо — новая попытка', async () => {
     const p = await person();
+    const channel = (reminderChannel: string) =>
+      http()
+        .patch('/cabinet/calendar')
+        .set(user(p.token))
+        .send({ reminderChannel })
+        .expect(200);
     const [item] = mine(await claim(), p.deadlineId);
-    await http()
-      .patch('/cabinet/calendar')
-      .set(user(p.token))
-      .send({ reminderEmail: false })
-      .expect(200);
+    await channel('GOOGLE');
     expect((await check(item.attemptId).expect(200)).body.send).toBe(false);
     expect(mine(await claim(), p.deadlineId)).toHaveLength(0);
-    await http()
-      .patch('/cabinet/calendar')
-      .set(user(p.token))
-      .send({ reminderEmail: true })
-      .expect(200);
+    await channel('NONE');
+    expect(mine(await claim(), p.deadlineId)).toHaveLength(0);
+    await channel('EMAIL');
     const [again] = mine(await claim(), p.deadlineId);
     expect(again.attemptId).not.toBe(item.attemptId);
     await result(again.attemptId, 'SENT').expect(200);

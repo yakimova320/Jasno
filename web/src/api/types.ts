@@ -22,10 +22,13 @@ export interface Profile {
   numbers?: { label: string; value: string }[];
 }
 
+/** REM-3011: как напоминать о сроках — письмом Ja!sno, событием в Google Календаре или никак. */
+export type ReminderChannel = 'EMAIL' | 'GOOGLE' | 'NONE';
+
 /** K12: GET /cabinet/calendar. feedPath: /calendar/<токен>.ics или null. */
 export interface CalendarSettings {
   feedPath: string | null;
-  reminderEmail: boolean;
+  reminderChannel: ReminderChannel;
 }
 
 export interface Cabinet {

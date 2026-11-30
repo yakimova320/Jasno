@@ -4,12 +4,13 @@ import { API_URL, createUser, letters, signedIn } from './helpers';
 
 /*
  * K12, поправка 26.11: блок «Календарь и напоминания» в кабинете. Настоящий API (demo).
- * Подписки .ics на сайте нет. Старую ссылку (создана раньше) можно отключить, письма за 3 дня — выключить.
+ * Подписки .ics на сайте нет. Старую ссылку (создана раньше) можно отключить.
+ * REM-3011: один способ напоминания — письмо Ja!sno (по умолчанию), Google Календарь или никак.
  * Сроки с кнопкой «В Google Календарь» проверяет send.spec.ts.
  */
 
 
-test('календарь: без сроков, отключить старую ссылку, выключить письма', async ({ page, request }) => {
+test('календарь: без сроков, отключить старую ссылку, выбрать способ напоминания', async ({ page, request }) => {
   const u = await createUser(request, 'calendar', `Anna${letters()}`);
   const h = { Authorization: `Bearer ${u.token}` };
   // ссылка-подписка, созданная до поправки 26.11
@@ -28,10 +29,16 @@ test('календарь: без сроков, отключить старую �
   await expect(block.getByRole('button', { name: 'Отключить старую ссылку' })).toHaveCount(0);
   expect((await request.get(`${API_URL}${created.feedPath}`)).status()).toBe(404);
 
-  const reminder = block.getByLabel('Напоминать письмом за 3 дня до срока');
-  await expect(reminder).toBeChecked();
-  await reminder.uncheck();
-  await expect(reminder).not.toBeChecked();
+  const email = block.getByLabel('Письмом от Ja!sno за 3 дня до срока');
+  const none = block.getByLabel('Не напоминать');
+  await expect(email).toBeChecked();
+  await expect(block.getByTestId('reminder-channel-hint')).toContainText('Письмо придёт на адрес вашего аккаунта');
+  await none.check();
+  await expect(none).toBeChecked();
+  await expect(email).not.toBeChecked();
+  await expect(block.getByTestId('reminder-channel-hint')).toContainText('Напоминаний не будет');
   await page.reload();
-  await expect(page.getByTestId('calendar-profile').getByLabel('Напоминать письмом за 3 дня до срока')).not.toBeChecked();
+  await expect(page.getByTestId('calendar-profile').getByLabel('Не напоминать')).toBeChecked();
+  const saved = await (await request.get(`${API_URL}/cabinet/calendar`, { headers: h })).json();
+  expect(saved.reminderChannel).toBe('NONE');
 });
