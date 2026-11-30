@@ -6,7 +6,7 @@ import type { ApiDraft, CreateDraftArgs, DraftKind, ExtensionReason, QuestionId,
 import { Icon } from '../../components/Icon';
 import { Illustration } from '../../components/Watercolor';
 import { ErrorAlert, Loading, PageHeader } from '../../components/ui';
-import { formatDate, todayBerlin } from '../../lib/dates';
+import { formatDate, parseGermanDate, todayBerlin } from '../../lib/dates';
 import { DRAFT_KIND } from '../../lib/labels';
 import {
   useCaseDetailQuery,
@@ -596,16 +596,11 @@ const VIA: { id: SentVia; ru: string }[] = [
   { id: 'other', ru: t('Другим способом') },
 ];
 
-/** ДД.ММ.ГГГГ (точки или запятые с клавиатуры iPhone) → ГГГГ-ММ-ДД; существующая дата не позже сегодня. */
+/** Дата отправки: как parseGermanDate, но не позже сегодня. */
 function parseSentDate(raw: string, today: string): { value: string } | { error: string } {
-  const m = /^(\d{1,2})[.,](\d{1,2})[.,](\d{4})$/.exec(raw.trim());
-  if (!m) return { error: t('Дата в формате ТТ.ММ.ГГГГ') };
-  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
-  const date = new Date(Date.UTC(y, mo - 1, d));
-  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return { error: t('Такой даты нет') };
-  const value = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  if (value > today) return { error: t('Дата отправки не может быть в будущем') };
-  return { value };
+  const parsed = parseGermanDate(raw);
+  if ('value' in parsed && parsed.value > today) return { error: t('Дата отправки не может быть в будущем') };
+  return parsed;
 }
 
 /** Шаг 4: «Я отправил(а)» (B12). Ja!sno сам ничего не отправляет; отметка — со слов пользователя. */
