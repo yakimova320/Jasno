@@ -150,7 +150,8 @@ test('перенос по-немецки и на широком экране: п
   await page.setViewportSize({ width: 1440, height: 900 });
   await signedIn(page, u.token);
   await page.goto('/app');
-  await chooseLang(page, 'de');
+  // Смена языка сохраняется в кабинете и перезагружает страницу: ждём перезагрузку, иначе goto обрывается.
+  await Promise.all([page.waitForEvent('load'), chooseLang(page, 'de')]);
   await page.goto(`/app/cases/${own}`);
   await page.getByRole('button', { name: 'Zu einem bestehenden Vorgang hinzufügen' }).click();
   await page.getByTestId('merge-option').first().click();
@@ -158,7 +159,7 @@ test('перенос по-немецки и на широком экране: п
   await expect(page).toHaveURL(new RegExp(`/app/cases/${target}$`));
   await expect(page.getByText('Eigener Brief aus einem anderen Vorgang verschoben')).toBeVisible();
   expect(await noHScroll(page)).toBe(true);
-  await chooseLang(page, 'ru');
+  await Promise.all([page.waitForEvent('load'), chooseLang(page, 'ru')]);
 });
 
 test('без других незавершённых дел кнопки «Добавить к существующему делу» нет', async ({ page, request }) => {

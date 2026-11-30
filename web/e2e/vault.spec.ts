@@ -73,7 +73,8 @@ test('ключ архива: секрет показан до первой за�
   await signedInOnly(phone, u.token);
   await phone.goto(letterUrl);
   await expect(phone.getByRole('heading', { name: 'Откройте архив' })).toBeVisible();
-  await phone.getByLabel('Секрет восстановления').fill(`${secret.slice(0, -1)}${secret.endsWith('0') ? '1' : '0'}`);
+  // меняем первый знак: у последнего 3 бита из 5 — дополнение, его замена может дать те же байты
+  await phone.getByLabel('Секрет восстановления').fill(`${secret.startsWith('0') ? '1' : '0'}${secret.slice(1)}`);
   await phone.getByRole('button', { name: 'Открыть архив' }).click();
   await expect(phone.getByText('Секрет не подходит')).toBeVisible();
   await shot(phone, 'unlock');
