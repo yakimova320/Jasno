@@ -58,8 +58,6 @@ export function calendarName(lang: Language = 'ru'): string {
   return WORD[lang].calendar;
 }
 
-export const DEADLINE_CHECK_NOTE = WORD.ru.note;
-
 /** Ссылка на дело, а для письма во входящих — на письмо. */
 export function deadlineLink(
   appUrl: string,

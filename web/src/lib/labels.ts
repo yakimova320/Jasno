@@ -35,3 +35,11 @@ export function initials(name: string | null): string {
   const parts = name.split(/\s+/).filter(Boolean);
   return (parts[0][0] + (parts[1]?.[0] ?? parts[0][1] ?? '')).toUpperCase();
 }
+
+/** Что нужно сделать к сроку (вид срока с сервера). */
+export const DEADLINE_KIND: Record<string, string> = {
+  REPLY: t('ответить'),
+  DOCUMENTS: t('прислать документы'),
+  OBJECTION: t('возражение'),
+  FOLLOW_UP: t('напоминание'),
+};

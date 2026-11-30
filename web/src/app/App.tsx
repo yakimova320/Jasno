@@ -7,7 +7,6 @@ import {
   Navigate,
   Outlet,
   useParams,
-  useSearchParams,
   type RouteObject,
 } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
@@ -59,7 +58,7 @@ interface Route {
   path: string;
   /** cabinet: нужен вход, экран внутри кабинета */
   area: 'public' | 'cabinet';
-  render: (params: Params, search: URLSearchParams) => ReactNode;
+  render: (params: Params) => ReactNode;
 }
 
 /*
@@ -155,18 +154,17 @@ const HASH_MODE =
 
 function RouteScreen({ route }: { route: Route }) {
   const params = useParams() as Params;
-  const [search] = useSearchParams();
   const { token } = useSession();
   if (route.area === 'cabinet') {
     if (!token) return <Navigate to="/login" replace />;
     return (
       <AppShell key={route.path}>
-        <VaultGate>{route.render(params, search)}</VaultGate>
+        <VaultGate>{route.render(params)}</VaultGate>
       </AppShell>
     );
   }
   return (
-    <PublicLayout key={route.path}>{route.render(params, search)}</PublicLayout>
+    <PublicLayout key={route.path}>{route.render(params)}</PublicLayout>
   );
 }
 

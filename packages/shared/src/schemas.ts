@@ -181,7 +181,6 @@ export const ProfileNumberSchema = z
       .regex(NO_CYRILLIC, { message: 'Номер латинскими буквами и цифрами' }),
   })
   .strict();
-export type ProfileNumber = z.infer<typeof ProfileNumberSchema>;
 
 /** Профиль целиком: имя, фамилия и адрес обязательны всегда. */
 export const ProfileSchema = z
@@ -207,7 +206,6 @@ export type Profile = z.infer<typeof ProfileSchema>;
  * профилем и проверяет итог по ProfileSchema: обязательное поле очистить нельзя.
  */
 export const ProfilePatchSchema = ProfileSchema.partial().strict();
-export type ProfilePatch = z.infer<typeof ProfilePatchSchema>;
 
 /**
  * Поля, ошибка в которых даёт свой код API вместо VALIDATION_FAILED.

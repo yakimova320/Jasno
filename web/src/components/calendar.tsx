@@ -9,6 +9,7 @@ import {
 } from '../store/api';
 import type { ReminderChannel } from '../api/types';
 import { daysUntil, deadlineText, formatDate, todayBerlin } from '../lib/dates';
+import { DEADLINE_KIND } from '../lib/labels';
 import { Icon } from './Icon';
 import { t } from '../i18n';
 
@@ -48,7 +49,7 @@ export function deadlineEvent(
   d: { date: string; kind?: string | null; authority?: string | null; caseTitle: string; caseId: string },
   origin: string = window.location.origin,
 ): GoogleEvent {
-  const what = d.kind ? (DEADLINE_WHAT[d.kind] ?? t('срок')) : null;
+  const what = d.kind ? (DEADLINE_KIND[d.kind] ?? t('срок')) : null;
   const title = [t('Срок'), what ? `: ${what}` : '', d.authority ? ` — ${d.authority}` : ''].join('');
   const details = [
     t('Дело: {v0}', { v0: d.caseTitle }),
@@ -57,13 +58,6 @@ export function deadlineEvent(
   ].join('\n');
   return { date: d.date, title, details };
 }
-
-const DEADLINE_WHAT: Record<string, string> = {
-  REPLY: t('ответить'),
-  DOCUMENTS: t('прислать документы'),
-  OBJECTION: t('возражение'),
-  FOLLOW_UP: t('напоминание'),
-};
 
 /** Кнопка «В Google Календарь»: новая вкладка с готовым событием. */
 export function GoogleEventButton({ event, label }: { event: GoogleEvent; label?: string }) {

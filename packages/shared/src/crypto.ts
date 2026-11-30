@@ -20,8 +20,6 @@ export const CRYPTO_VERSION = 1;
 export const KEYS_HEADER = 'x-jasno-keys';
 /** Новый ключ документа: keyId:сырой ключ:ключ, зашифрованный мастер-ключом (jxk1) */
 export const NEW_KEY_HEADER = 'x-jasno-new-key';
-/** Ответ с двоичным шифротекстом (оригинал письма): расшифровывает браузер */
-export const ENCRYPTED_FILE_HEADER = 'x-jasno-encrypted';
 
 const ENVELOPE = 'jx1';
 const MASTER = 'jxm1';

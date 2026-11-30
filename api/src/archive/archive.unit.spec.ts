@@ -5,7 +5,7 @@ import { demoArchive, DEMO_ARCHIVE_NONE } from '../llm/adapters/demo-archive.js'
 import { localEmbed as demoEmbed } from '../llm/local-embed.js';
 import { EMBEDDING_DIM } from '../llm/llm.types.js';
 import { fitVector, normalize, toPgVector } from '../llm/vector.js';
-import { CHUNK_CHARS, MAX_CHUNKS_PER_LETTER, splitLetter, textHash } from './chunking.js';
+import { CHUNK_CHARS, MAX_CHUNKS_PER_LETTER, splitLetter } from './chunking.js';
 import { loadCheckedTerms, termsIn } from './glossary.js';
 
 const LETTER = [
@@ -40,11 +40,6 @@ describe('L05: куски письма', () => {
     const chunks = splitLetter(long);
     expect(chunks).toHaveLength(MAX_CHUNKS_PER_LETTER);
     for (const c of chunks) expect(c.length).toBeLessThanOrEqual(CHUNK_CHARS);
-  });
-
-  it('textHash меняется вместе с текстом', () => {
-    expect(textHash('a')).toBe(textHash('a'));
-    expect(textHash('a')).not.toBe(textHash('b'));
   });
 });
 
