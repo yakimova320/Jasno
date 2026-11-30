@@ -251,9 +251,10 @@ export function StartPage() {
  * лимит разборов в коде не вводится. Тексты подтвердила Настя 27.11.
  */
 const PLANS = [
-  { id: 'start', name: t('Старт'), price: '0 €', text: t('Хранение писем, 3 разбора в месяц, календарь и напоминания.'), paid: false },
-  { id: 'plus', name: 'Ja!sno Plus', price: '4,99 €', text: t('Разборы без лимита, архив, экспорт.'), paid: true },
-  { id: 'family', name: t('Семья'), price: '12,99 €', text: t('Один аккаунт на несколько человек.'), paid: true },
+  { id: 'start', name: t('Старт'), price: '0 €', text: t('Хранение до 10 входящих писем, 3 разбора в месяц, календарь и напоминания.'), paid: false },
+  { id: 'plus', name: 'Ja!sno Plus', price: '4,99 €', text: t('До 100 писем (входящие и ваши), разборы без лимита, экспорт.'), paid: true },
+  // UX 30.11 (#179): «Семья» заменена на Premium Pro. Лимиты и обезличенная копия — только текст тарифа.
+  { id: 'pro', name: 'Premium Pro', price: '9,99 €', text: t('Всё из Plus, до 1000 писем и обезличенная копия письма для консультанта.'), paid: true },
 ] as const;
 
 function Prices() {

@@ -129,8 +129,13 @@ test('срок на странице дела: выполнено и снова 
   const block = page.getByTestId('calendar-profile');
   await expect(block.getByTestId('calendar-deadline')).toHaveCount(1);
   await expect(block.getByRole('link', { name: 'В Google Календарь' })).toHaveCount(0);
-  // выбран Google Календарь — кнопки появляются
-  await block.getByLabel('Событием в Google Календаре').check();
+  // выбран и сохранён Google Календарь (в профиле, UX 30.11) — кнопки появляются
+  await block.getByRole('link', { name: 'Настроить напоминания' }).click();
+  const settings = page.getByTestId('reminder-settings');
+  await settings.getByLabel('Событием в Google Календаре').check();
+  await settings.getByRole('button', { name: 'Сохранить выбор' }).click();
+  await expect(settings.getByTestId('reminder-saved')).toHaveText('Выбор сохранён ✓');
+  await page.goto('/app');
   await expect(block.getByRole('link', { name: 'В Google Календарь' })).toHaveCount(1);
   await page.goto(`/app/cases/${caseId}`);
 

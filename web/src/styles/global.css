@@ -1457,3 +1457,40 @@ button.chip[aria-pressed='true'] {
     box-shadow: 0 10px 28px rgba(30, 42, 74, 0.22);
   }
 }
+
+/* ---------- UX 30.11 (#179) ---------- */
+.cabinet-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+@media (min-width: 768px) {
+  .cabinet-cards {
+    gap: 20px;
+  }
+}
+/* оранжевый фон и тёмно-синий текст: контраст 6:1 */
+.important-card {
+  background: #ff8a50;
+  color: var(--c-navy);
+  border-radius: 26px;
+  justify-content: center;
+  min-height: 150px;
+}
+.important-card h3 {
+  font-size: 22px;
+  color: var(--c-navy);
+}
+.important-card .btn {
+  min-height: var(--tap);
+}
+.rules-list {
+  margin: 0;
+  padding-left: 40px;
+  line-height: 1.55;
+}
+.rules-list li::marker {
+  font-weight: 800;
+  color: var(--c-orange-dark);
+}
