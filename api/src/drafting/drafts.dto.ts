@@ -20,7 +20,7 @@ const id = () => z.string().min(1).max(64);
 /**
  * Входной вид WIDERSPRUCH допустим и ведёт к LEGAL_REFERRAL (ТЗ v3 6.6).
  * B12: DOCUMENTS, EXTENSION (срок и причина из готового списка), STATUS_REQUEST.
- * B16: TEMPLATE — собрать заново своё письмо (дело OUTGOING), без письма и параметров.
+ * B16: TEMPLATE — собрать заново своё письмо (поля из снимка черновика draftId или последнего черновика TEMPLATE).
  */
 export const CreateDraftSchema = z.discriminatedUnion('kind', [
   z
@@ -41,8 +41,9 @@ export const CreateDraftSchema = z.discriminatedUnion('kind', [
     })
     .strict(),
   z.object({ kind: z.literal('STATUS_REQUEST'), letterId: id() }).strict(),
-  // B16: «Собрать заново» своего письма: тот же шаблон из подтверждённых полей дела OUTGOING
-  z.object({ kind: z.literal('TEMPLATE') }).strict(),
+  // B16: «Собрать заново» своего письма: тот же шаблон из подтверждённых полей.
+  // KORR 30.11 (#182): draftId — черновик своего письма, которое пересобирается (их в деле может быть несколько)
+  z.object({ kind: z.literal('TEMPLATE'), draftId: id().optional() }).strict(),
   z.object({ kind: z.literal('WIDERSPRUCH') }).passthrough(),
 ]);
 export type CreateDraftInput = z.infer<typeof CreateDraftSchema>;

@@ -266,6 +266,8 @@ export interface ApiCaseDetail extends CaseSummary {
   claims: LetterClaim[];
   deadlines: LetterDeadline[];
   drafts: { id: string; kind: string; status: string; stale: boolean; createdAt: string }[];
+  /** KORR 30.11 (#182): свои письма дела, последний черновик каждого. Нет в примерных данных. */
+  ownLetters?: { draftId: string; templateId: string; status: string; createdAt: string }[];
   timeline: ApiTimelineItem[];
 }
 

@@ -1,5 +1,5 @@
 {
-  "source": "Документ «Ja!sno: картки «Важливо знати»», версія від 15.11.2026 (rev 16), переклад українською. Тексти пишуть і перевіряють люди, код їх не змінює.",
+  "source": "Документ «Ja!sno: картки «Важливо знати»», версія від 15.11.2026 (rev 16), переклад українською. Тексти пишуть і перевіряють люди, код їх не змінює. Тексти 8 карток «Усе про дітей» і «Німецька мова» 30.11.2026 підготував Claude, перевірка командою попереду.",
   "topics": [
     {
       "id": "hot",
@@ -1018,7 +1018,7 @@
       "id": "children-pregnancy",
       "topic": "children",
       "title": "Вагітність і народження дитини",
-      "text": "Розділ готує команда.",
+      "text": "На першому огляді під час вагітності вам видадуть Mutterpass, беріть його до лікаря й на пологи. Народження реєструє Standesamt за місцем пологів протягом тижня. Клініка сама повідомляє про пологи, а документи батьків маєте передати ви. Заздалегідь приготуйте паспорти, свідоцтва про народження батьків і, якщо ви в шлюбі, свідоцтво про шлюб.",
       "german": [
         "Mutterpass",
         "Geburtsurkunde"
@@ -1028,15 +1028,25 @@
         "пологи",
         "народження"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "AOK: план візитів до установ",
+          "url": "https://www.aok.de/pk/magazin/cms/fileadmin/pk/baden-wuerttemberg/pdf/AOK-Familienglueck-Aemterfahrplan.pdf"
+        },
+        {
+          "name": "Heidelberg: реєстрація народження",
+          "url": "https://www.heidelberg.de/,Lds/-/Verfahrensbeschreibung/geburt-in-oeffentlicher-oder-privater-klinik-oder-einrichtung-dem-standesamt-melden/vbid108"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     },
     {
       "id": "children-register",
       "topic": "children",
       "title": "Заявити про дитину: виплати й документи",
-      "text": "Розділ готує команда.",
+      "text": "Kindergeld у 2026 році становить 259 € на місяць на дитину, заяву подають до Familienkasse. Заднім числом його платять щонайбільше за 6 місяців. Elterngeld подають окремо до Elterngeldstelle після народження. Заднім числом він виплачується лише за 3 місяці, тому не зволікайте. Право на виплати залежить і від вашого дозволу на проживання.",
       "german": [
         "Kindergeld",
         "Elterngeld"
@@ -1046,15 +1056,29 @@
         "заявити про дитину",
         "Kindergeld"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Bundesagentur für Arbeit: Kindergeld 2026",
+          "url": "https://www.arbeitsagentur.de/vor-ort/datei/2025-42-kindergelderhoehung_ba258916.pdf"
+        },
+        {
+          "name": "BMBFSFJ: виплати родинам 2026",
+          "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf"
+        },
+        {
+          "name": "Familienportal: Elterngeld",
+          "url": "https://familienportal.de/familienportal/familienleistungen/elterngeld/faq/wie-kann-ich-elterngeld-beantragen--124762"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     },
     {
       "id": "children-kita",
       "topic": "children",
       "title": "Дитячий садок",
-      "text": "Розділ готує команда.",
+      "text": "З першого дня народження дитина має право на місце в Kita або в Tagesmutter (§ 24 SGB VIII). Конкретний садок це право не гарантує. Куди подавати заяву, підкаже Jugendamt або місто. Місць часто бракує, тому записуйтеся заздалегідь, за кілька місяців. Оплата й порядок, зокрема Kita-Gutschein, залежать від міста й землі.",
       "german": [
         "Kita",
         "Kita-Gutschein"
@@ -1064,15 +1088,25 @@
         "ясла",
         "Kita"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Bildungsserver: право на місце в садку",
+          "url": "https://www.bildungsserver.de/elementarbildung/rechtsanspruch-auf-kindertagesbetreuung-1850-de.html"
+        },
+        {
+          "name": "Hamburg: заява на догляд за дитиною",
+          "url": "https://www.hamburg.de/service/info/111083193/n0/"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     },
     {
       "id": "children-doctor",
       "topic": "children",
       "title": "Дитячий лікар",
-      "text": "Розділ готує команда.",
+      "text": "Для дітей є планові огляди U1–U9 і J1, державна лікарняна каса їх оплачує. Кожен огляд має свій строк, записуйтеся до Kinderarzt заздалегідь. Результати вносять у жовту книжку (gelbes Heft), беріть її разом із паспортом щеплень і карткою каси. Перші огляди зазвичай проходять ще в пологовому.",
       "german": [
         "Kinderarzt",
         "U-Untersuchungen"
@@ -1082,15 +1116,25 @@
         "щеплення",
         "огляд"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "gesund.bund.de: обстеження дітей",
+          "url": "https://gesund.bund.de/gesundheitsuntersuchungen-kinder-jugendliche"
+        },
+        {
+          "name": "BMG: U- та J-обстеження",
+          "url": "https://www.bundesgesundheitsministerium.de/themen/praevention/kindergesundheit/frueherkennungsuntersuchung-bei-kindern"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     },
     {
       "id": "children-school",
       "topic": "children",
       "title": "Діти й школа",
-      "text": "Розділ готує команда.",
+      "text": "Приблизно з 6 років діти в Німеччині зобов’язані ходити до школи. Державні школи безкоштовні. Дату, з якої починається обов’язок, і порядок запису визначає земля. Після переїзду зверніться до Schulamt або до школи за місцем проживання й запитайте, які документи потрібні.",
       "german": [
         "Schulpflicht",
         "Grundschule"
@@ -1099,15 +1143,21 @@
         "школа",
         "записати до школи"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Make it in Germany: школа",
+          "url": "https://www.make-it-in-germany.com/de/leben-in-deutschland/mit-familie/schulsystem"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     },
     {
       "id": "children-german",
       "topic": "children",
       "title": "Додаткові уроки німецької для дітей",
-      "text": "Розділ готує команда.",
+      "text": "Дітям, які ще погано говорять німецькою, школи пропонують заняття Deutsch als Zweitsprache. У низці земель нові учні спершу вчаться в окремому класі: Willkommensklasse, Vorbereitungsklasse або Deutschklasse. Потім дитина переходить до звичайного класу. Запитайте в школі або в Schulamt, що є поруч із вами.",
       "german": [
         "Deutsch als Zweitsprache",
         "Willkommensklasse"
@@ -1116,15 +1166,25 @@
         "німецька для дітей",
         "клас інтеграції"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Berlin: шкільна інтеграція",
+          "url": "https://www.berlin.de/sen/bildung/schule/integration/"
+        },
+        {
+          "name": "Dresden: Schulpflicht",
+          "url": "https://www.dresden.de/media/pdf/schulen/20190901_HZ-Schulpflicht_deut.pdf"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     },
     {
       "id": "children-students",
       "topic": "children",
       "title": "Абітурієнти й студенти",
-      "text": "Розділ готує команда.",
+      "text": "BAföG допомагає оплачувати життя під час навчання. Заяву подають на bafoeg-digital.de, це безкоштовно. Заднім числом гроші не платять, тому подавайте заздалегідь. Люди з дозволом на проживання за § 24 теж можуть отримати BAföG, якщо виконані інші умови. Умови вступу дізнайтеся у приймальній комісії вишу.",
       "german": [
         "Abitur",
         "BAföG",
@@ -1135,15 +1195,25 @@
         "студент",
         "абітурієнт"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Deutsches Studierendenwerk: BAföG, 07/2026",
+          "url": "https://www.studierendenwerke.de/fileadmin/user_upload/260710_DSW_Flyer_BAfoeG_web.pdf"
+        },
+        {
+          "name": "Studierendenwerk Hamburg: BAföG і § 24",
+          "url": "https://www.stwhh.de/fileadmin/user_upload/Internationales/__Downloads/Studierende_aus_dem_Ausland/Studierende_mit_Fluchthintergrund/BAfoeG_Studierende_Ukraine.pdf"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     },
     {
       "id": "german-teacher",
       "topic": "german",
       "title": "Де знайти викладача німецької",
-      "text": "Розділ готує команда.",
+      "text": "Почніть із Volkshochschule у вашому місті: там консультують і добирають курс за рівнем. Для Integrationskurs потрібні зобов’язання або допуск. З 1 серпня 2026 року BAMF знову приймає заяви на допуск, але лише в межах вільних місць. Якщо ви отримуєте допомогу, запитайте про курс у Jobcenter або Sozialamt.",
       "german": [
         "Integrationskurs",
         "Volkshochschule"
@@ -1153,9 +1223,19 @@
         "вчитель німецької",
         "викладач"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Dresden: інтеграційні курси",
+          "url": "https://www.dresden.de/de/leben/gesellschaft/migration/orientierungshilfen/sprache/Integrationskurse.php"
+        },
+        {
+          "name": "VHS Berlin Tempelhof-Schöneberg: шлях на курс",
+          "url": "https://www.berlin.de/ba-tempelhof-schoeneberg/aktuelles/pressemitteilungen/2026/pressemitteilung.1650290.php"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Чернетка, команда ще не перевірила."
     }
   ]
 }

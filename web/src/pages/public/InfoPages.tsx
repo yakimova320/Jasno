@@ -81,7 +81,8 @@ function CardView({ card }: { card: Card }) {
             </a>
           </span>
         ))}
-        {card.note && <> {card.note}</>}{' '}{t('· проверено')}{' '}{formatDate(card.checkedAt)}
+        {/* KORR 30.11 (#182): после последней ссылки точка, потом пометка */}
+        {card.note && <>{card.sources.length > 0 ? '. ' : ''}{card.note}</>}{' '}{t('· проверено')}{' '}{formatDate(card.checkedAt)}
       </p>
     </article>
   );

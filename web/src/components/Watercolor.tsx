@@ -53,7 +53,9 @@ export type IllustrationName =
   | 'family'
   | 'living'
   | 'ensurance'
-  | 'health';
+  | 'health'
+  // KORR 30.11 (#182): карточка «Крайне важно!» в кабинете
+  | 'check';
 
 /**
  * Акварельная иллюстрация из web/public/illustrations/<name>.webp на пятне.

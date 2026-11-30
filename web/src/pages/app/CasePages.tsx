@@ -7,6 +7,9 @@ import { ErrorAlert, Loading, PageHeader, StageChip } from '../../components/ui'
 import { daysUntil, deadlineText, formatDate, formatDateTime, todayBerlin } from '../../lib/dates';
 import {
   useCaseDetailQuery,
+  useCasesQuery,
+  useMergeCaseMutation,
+  useTemplatesQuery,
   useDeleteCaseMutation,
   useDeleteLetterMutation,
   useExplanationQuery,
@@ -197,6 +200,124 @@ function CaseLetterCard({ letter: l }: { letter: ApiCaseDetail['letters'][number
   );
 }
 
+// ---------- Своё письмо в деле (B16, KORR 30.11) ----------
+
+/**
+ * Свои письма дела: у каждого своя ссылка «Открыть письмо». Своё письмо бывает и в деле с письмами
+ * ведомства (после «Добавить к существующему делу»), и своих писем в деле может быть несколько.
+ */
+function OwnLetters({ cs }: { cs: ApiCaseDetail }) {
+  const templates = useTemplatesQuery();
+  // примерные данные без ownLetters: последний черновик дела OUTGOING, как раньше
+  const own = cs.ownLetters ?? (cs.origin === 'OUTGOING' && cs.drafts[0] ? [{ draftId: cs.drafts[0].id, templateId: '' }] : []);
+  if (own.length === 0) return null;
+  const many = own.length > 1;
+  return (
+    <div className="card card--teal stack-s" data-testid="own-letter">
+      <span className="eyebrow">{many ? t('Свои письма') : t('Своё письмо')}</span>
+      {cs.origin === 'OUTGOING' && cs.letters.length === 0 && (
+        <span>{t('Это дело началось с вашего письма в ведомство. Ответ ведомства добавьте, когда он придёт.')}</span>
+      )}
+      {own.map((o) => {
+        const title = templates.data?.find((x) => x.id === o.templateId)?.titleRu;
+        return (
+          <div key={o.draftId} className="stack-s" data-testid="own-letter-item">
+            {many && title && <span style={{ fontWeight: 600 }}>{tMsg(title)}</span>}
+            <Link
+              to={`/app/cases/${cs.id}/answer/draft?draft=${o.draftId}&kind=TEMPLATE`}
+              className="btn btn--primary btn--small"
+              style={{ alignSelf: 'flex-start' }}
+            >
+              <Icon name="doc" size={16} color="#FFFFFF" />{' '}{t('Открыть письмо')}
+            </Link>
+          </div>
+        );
+      })}
+      <MergeIntoCase cs={cs} />
+    </div>
+  );
+}
+
+/**
+ * KORR 30.11 (#182): «Добавить к существующему делу». Список незавершённых дел кабинета (кроме этого),
+ * выбор и подтверждение. Дел нет: кнопки нет. Всё из этого дела переезжает, само дело удаляется.
+ */
+function MergeIntoCase({ cs }: { cs: ApiCaseDetail }) {
+  const cases = useCasesQuery();
+  const [merge, merging] = useMergeCaseMutation();
+  const [open, setOpen] = useState(false);
+  const [target, setTarget] = useState<string | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const navigate = useNavigate();
+  const candidates = (cases.data ?? []).filter((c) => c.id !== cs.id && c.stage !== 'CLOSED');
+  if (candidates.length === 0) return null;
+
+  async function confirm() {
+    if (!target) return;
+    setError(null);
+    try {
+      const res = await merge({ id: cs.id, targetCaseId: target }).unwrap();
+      await navigate(`/app/cases/${res.caseId}`, { replace: true, flushSync: true });
+    } catch (err) {
+      setError(err);
+    }
+  }
+
+  if (!open)
+    return (
+      <button
+        type="button"
+        className="btn btn--secondary btn--small"
+        style={{ alignSelf: 'flex-start' }}
+        onClick={() => setOpen(true)}
+        data-testid="merge-open"
+      >
+        <Icon name="plus" size={16} />{' '}{t('Добавить к существующему делу')}
+      </button>
+    );
+  return (
+    <div className="card stack-s merge-panel" role="group" aria-labelledby="merge-title" data-testid="merge-panel">
+      <h3 id="merge-title" style={{ fontSize: 17 }}>{t('Добавить к существующему делу')}</h3>
+      <fieldset className="stack-s" style={{ border: 0, padding: 0, margin: 0 }}>
+        <legend className="small text-2">{t('Выберите дело. Его название, ведомство и номер не изменятся.')}</legend>
+        {candidates.map((c) => (
+          <label key={c.id} className="merge-option" data-testid="merge-option">
+            <input type="radio" name="merge-target" value={c.id} checked={target === c.id} onChange={() => setTarget(c.id)} />
+            <span className="stack-s" style={{ gap: 2 }}>
+              <span style={{ fontWeight: 600 }}>{c.title}</span>
+              <span className="small text-2">
+                {c.authority ?? t('ведомство не подтверждено')}
+                {c.caseNumber ? ` · ${c.caseNumber}` : ''}
+              </span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      {cs.letters.length > 0 && (
+        <div className="alert alert--warn" role="note" data-testid="merge-warning">
+          {t('В этом деле есть письма ведомства. Они тоже перейдут в выбранное дело вместе со сроками и историей.')}
+        </div>
+      )}
+      <p className="small text-2">{t('Это дело после переноса исчезнет из списка, всё из него будет в выбранном деле.')}</p>
+      <div className="row wrap">
+        <button
+          type="button"
+          className="btn btn--primary btn--small"
+          disabled={!target || merging.isLoading}
+          onClick={() => void confirm()}
+          data-testid="merge-confirm"
+        >
+          {t('Перенести в это дело')}
+        </button>
+        <button type="button" className="btn btn--ghost btn--small" onClick={() => { setOpen(false); setTarget(null); setError(null); }}>
+          {t('Отмена')}
+        </button>
+      </div>
+      <ErrorAlert error={error} />
+    </div>
+  );
+}
+
 // ---------- Дело ----------
 
 export function CasePage({ id }: { id: string }) {
@@ -267,20 +388,7 @@ export function CasePage({ id }: { id: string }) {
               ))}
             </div>
           )}
-          {cs.origin === 'OUTGOING' && (
-            <div className="card card--teal stack-s" data-testid="own-letter">
-              <span className="eyebrow">{t('Своё письмо')}</span>
-              <span>{t('Это дело началось с вашего письма в ведомство. Ответ ведомства добавьте, когда он придёт.')}</span>
-              {cs.drafts[0] && (
-                <Link
-                  to={`/app/cases/${cs.id}/answer/draft?draft=${cs.drafts[0].id}&kind=TEMPLATE`}
-                  className="btn btn--primary btn--small"
-                >
-                  <Icon name="doc" size={16} color="#FFFFFF" />{' '}{t('Открыть письмо')}
-                </Link>
-              )}
-            </div>
-          )}
+          <OwnLetters cs={cs} />
           <div className="stack">
             <h2 style={{ fontSize: 19 }}>{t('Письма')}</h2>
             {cs.letters.length === 0 && (

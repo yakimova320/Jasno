@@ -23,6 +23,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { sealClaim } from '../crypto/claim-fields.js';
 import { VaultService } from '../crypto/vault.service.js';
 import { buildLetterPdf } from './letter-pdf.js';
+import { sealDraftFields } from './draft-seal.js';
 import type {
   CreateDraftInput,
   DraftQuestions,
@@ -96,27 +97,18 @@ export class DraftsService {
     @Inject(VaultService) private readonly vault: VaultService,
   ) {}
 
-  /**
-   * E01: черновик шифруется ключом дела. Открыты только служебные поля снимка (письмо, шаблон,
-   * вопрос) и итог проверки; тексты, значения фактов, проверки и чек-лист — шифротекст.
-   */
+  /** E01: черновик шифруется ключом дела (поля — см. sealDraftFields). */
   private async sealDraft(
     cabinetId: string,
     keyId: string | null,
     d: { germanText: string; russianText: string; snapshot: SnapshotJson; report: VerificationReport & { edited?: boolean } },
   ) {
-    const { claims, ...meta } = d.snapshot;
-    const { checks, checklist, ...summary } = d.report;
-    return {
-      germanText: await this.vault.seal(cabinetId, keyId, d.germanText),
-      russianText: await this.vault.seal(cabinetId, keyId, d.russianText),
-      claimSnapshot: { ...meta, claims: await this.vault.sealJson(cabinetId, keyId, claims) } as unknown as object,
-      verification: {
-        ...summary,
-        checks: await this.vault.sealJson(cabinetId, keyId, checks),
-        checklist: await this.vault.sealJson(cabinetId, keyId, checklist),
-      } as unknown as object,
-    };
+    return sealDraftFields(this.vault, cabinetId, keyId, {
+      germanText: d.germanText,
+      russianText: d.russianText,
+      claimSnapshot: d.snapshot,
+      verification: d.report,
+    });
   }
 
   async create(
@@ -131,7 +123,7 @@ export class DraftsService {
     if (!kase) throw new ApiError('NOT_FOUND');
     if (input.kind === 'WIDERSPRUCH')
       throw new ApiError('LEGAL_REFERRAL', { places: CONSULTATIONS });
-    if (input.kind === 'TEMPLATE') return this.rebuildOutgoing(cabinetId, caseId);
+    if (input.kind === 'TEMPLATE') return this.rebuildOutgoing(cabinetId, caseId, input.draftId);
 
     const confirmed = await this.claims.getConfirmed(
       cabinetId,
@@ -303,7 +295,12 @@ export class DraftsService {
     const snap = (draft.claimSnapshot ?? {}) as Partial<SnapshotJson>;
     let confirmed: ConfirmedClaim[];
     if (snap.outgoing)
-      confirmed = await this.claims.getConfirmedOutgoing(cabinetId, draft.caseId);
+      // KORR 30.11 (#182): только поля этого своего письма, не других своих писем дела
+      confirmed = await this.claims.getConfirmedOutgoing(
+        cabinetId,
+        draft.caseId,
+        Object.values(snap.outgoing.keys),
+      );
     else if (snap.letterId)
       confirmed = await this.claims.getConfirmed(
         cabinetId,
@@ -552,19 +549,30 @@ export class DraftsService {
     });
   }
 
-  /** B16: «Собрать заново» своего письма — тот же шаблон, подтверждённые поля дела, свежий профиль. */
+  /**
+   * B16: «Собрать заново» своего письма — тот же шаблон, подтверждённые поля, свежий профиль.
+   * KORR 30.11 (#182): в деле может быть несколько своих писем — собирается то, к которому относится
+   * черновик draftId (его поля из снимка). Без draftId — последний черновик TEMPLATE дела, как раньше.
+   */
   private async rebuildOutgoing(
     cabinetId: string,
     caseId: string,
+    draftId?: string,
   ): Promise<DraftView> {
-    const confirmed = await this.claims.getConfirmedOutgoing(cabinetId, caseId);
-    const last = await this.db.draft.findFirst({
-      where: { caseId, kind: 'TEMPLATE' },
+    const source = await this.db.draft.findFirst({
+      where: { caseId, kind: 'TEMPLATE', case: { cabinetId }, ...(draftId ? { id: draftId } : {}) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: { claimSnapshot: true },
     });
-    const snap = (last?.claimSnapshot ?? {}) as Partial<SnapshotJson>;
+    // своего письма в деле нет (или черновик не из этого дела): 404, как раньше для дела без своего письма
+    if (!source) throw new ApiError('NOT_FOUND');
+    const snap = (source?.claimSnapshot ?? {}) as Partial<SnapshotJson>;
     if (!snap.outgoing) throw new ApiError('NO_CONFIRMED_CLAIMS');
+    const confirmed = await this.claims.getConfirmedOutgoing(
+      cabinetId,
+      caseId,
+      Object.values(snap.outgoing.keys),
+    );
     const byId = new Map(confirmed.map((c) => [c.id, c]));
     const claims: Record<string, ConfirmedClaim> = {};
     for (const [key, id] of Object.entries(snap.outgoing.keys)) {

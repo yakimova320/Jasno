@@ -6347,6 +6347,348 @@
           ]
         }
       ]
+    },
+    {
+      "name": "18 Своё письмо в существующее дело (KORR 30.11)",
+      "description": "POST /cases/:id/merge { targetCaseId }: всё из дела своего письма переезжает в незавершённое дело, исходное удаляется. С шифрованием (E01) нужны ключи обоих дел в x-jasno-keys, иначе 428 KEYS_REQUIRED.",
+      "item": [
+        {
+          "name": "POST /letters: письмо 01 (целевое дело)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/letters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "letters"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/letters/01_jobcenter_request.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('mergeLetterId', pm.response.json().letter.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /letters/:id/assign: новое дело (целевое)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/letters/{{mergeLetterId}}/assign",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "letters",
+                "{{mergeLetterId}}",
+                "assign"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newCase\": {}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('mergeTargetId', pm.response.json().caseId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /outgoing: своё письмо (исходное дело)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/outgoing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "outgoing"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"templateId\": \"NEUES_KONTO\",\n  \"recipient\": {\n    \"name\": \"Jobcenter Berlin Mitte\",\n    \"address\": \"Postfach 1234\\n10115 Berlin\"\n  },\n  \"fields\": {\n    \"reference\": \"123A456789\",\n    \"iban\": \"DE89 3704 0044 0532 0130 00\"\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('mergeSourceId', pm.response.json().caseId);",
+                  "pm.collectionVariables.set('mergeDraftId', pm.response.json().draft.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cases/:id/merge: то же дело — 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{mergeSourceId}}/merge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{mergeSourceId}}",
+                "merge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetCaseId\": \"{{mergeSourceId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 400', () => pm.response.to.have.status(400));",
+                  "pm.test('VALIDATION_FAILED', () => pm.expect(pm.response.json().code).to.eql('VALIDATION_FAILED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cases/:id/merge: в дело с письмом ведомства",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{mergeSourceId}}/merge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{mergeSourceId}}",
+                "merge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetCaseId\": \"{{mergeTargetId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 200', () => pm.response.to.have.status(200));",
+                  "pm.test('целевое дело', () => pm.expect(pm.response.json().caseId).to.eql(pm.collectionVariables.get('mergeTargetId')));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /cases/:id: своё письмо в целевом деле",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{mergeTargetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{mergeTargetId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 200', () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test('ownLetters: перенесённый черновик', () => pm.expect(b.ownLetters.map((o) => o.draftId)).to.include(pm.collectionVariables.get('mergeDraftId')));",
+                  "pm.test('запись о переносе', () => pm.expect(b.timeline[0].title).to.eql('Своё письмо перенесено из другого дела'));",
+                  "pm.test('письмо ведомства на месте', () => pm.expect(b.letters.length).to.eql(1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cases/:id/merge: повтор — 404 (исходного дела нет)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{mergeSourceId}}/merge",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{mergeSourceId}}",
+                "merge"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetCaseId\": \"{{mergeTargetId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /cases/:id/draft: собрать заново своё письмо (TEMPLATE, draftId)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cases/{{mergeTargetId}}/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cases",
+                "{{mergeTargetId}}",
+                "draft"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"TEMPLATE\",\n  \"draftId\": \"{{mergeDraftId}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 201', () => pm.response.to.have.status(201));",
+                  "pm.test('тот же шаблон', () => pm.expect(pm.response.json().outgoingTemplateId).to.eql('NEUES_KONTO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [
@@ -6412,6 +6754,22 @@
     },
     {
       "key": "attemptId",
+      "value": ""
+    },
+    {
+      "key": "mergeLetterId",
+      "value": ""
+    },
+    {
+      "key": "mergeTargetId",
+      "value": ""
+    },
+    {
+      "key": "mergeSourceId",
+      "value": ""
+    },
+    {
+      "key": "mergeDraftId",
       "value": ""
     }
   ]

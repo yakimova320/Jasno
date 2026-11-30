@@ -57,7 +57,17 @@ export interface CaseDetail extends CaseSummary {
     stale: boolean;
     createdAt: string;
   }[];
+  /** KORR 30.11 (#182): свои письма дела, последний черновик каждого (их может быть несколько) */
+  ownLetters: OwnLetterView[];
   timeline: TimelineItem[];
+}
+
+export interface OwnLetterView {
+  draftId: string;
+  /** шаблон своего письма (OUTGOING_TEMPLATES) */
+  templateId: string;
+  status: string;
+  createdAt: string;
 }
 
 export interface HistoryItem extends TimelineItem {
@@ -110,3 +120,9 @@ export const HistoryQuerySchema = z
   })
   .strict();
 export type HistoryQuery = z.infer<typeof HistoryQuerySchema>;
+
+/** KORR 30.11 (#182): перенести всё из дела в другое незавершённое дело кабинета. */
+export const MergeCaseSchema = z
+  .object({ targetCaseId: z.string().trim().min(1).max(64) })
+  .strict();
+export type MergeCaseInput = z.infer<typeof MergeCaseSchema>;

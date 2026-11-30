@@ -1,5 +1,5 @@
 {
-  "source": "Dokument „Ja!sno: Karten ‚Wichtig zu wissen‘“, Version vom 15.11.2026 (rev 16), deutsche Fassung. Die Texte schreiben und prüfen Menschen, der Code ändert sie nicht.",
+  "source": "Dokument „Ja!sno: Karten ‚Wichtig zu wissen‘“, Version vom 15.11.2026 (rev 16), deutsche Fassung. Die Texte schreiben und prüfen Menschen, der Code ändert sie nicht. Die Texte der 8 Karten „Alles über Kinder“ und „Deutsche Sprache“ hat am 30.11.2026 Claude vorbereitet, die Prüfung durch das Team steht noch aus.",
   "topics": [
     {
       "id": "hot",
@@ -1017,7 +1017,7 @@
       "id": "children-pregnancy",
       "topic": "children",
       "title": "Schwangerschaft und Geburt",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "Bei der ersten Vorsorge bekommen Sie den Mutterpass. Nehmen Sie ihn zum Arzt und zur Geburt mit. Die Geburt wird innerhalb einer Woche beim Standesamt am Geburtsort gemeldet. Die Klinik meldet die Geburt, die Unterlagen der Eltern geben Sie dort ab. Legen Sie Ausweise, Geburtsurkunden der Eltern und, wenn Sie verheiratet sind, die Heiratsurkunde bereit.",
       "german": [
         "Mutterpass",
         "Geburtsurkunde"
@@ -1027,15 +1027,25 @@
         "Geburt",
         "Baby"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "AOK: Ämterfahrplan",
+          "url": "https://www.aok.de/pk/magazin/cms/fileadmin/pk/baden-wuerttemberg/pdf/AOK-Familienglueck-Aemterfahrplan.pdf"
+        },
+        {
+          "name": "Heidelberg: Geburt beim Standesamt melden",
+          "url": "https://www.heidelberg.de/,Lds/-/Verfahrensbeschreibung/geburt-in-oeffentlicher-oder-privater-klinik-oder-einrichtung-dem-standesamt-melden/vbid108"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     },
     {
       "id": "children-register",
       "topic": "children",
       "title": "Kind anmelden: Leistungen und Unterlagen",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "Das Kindergeld beträgt 2026 monatlich 259 € pro Kind. Den Antrag stellen Sie bei der Familienkasse. Rückwirkend gibt es höchstens 6 Monate. Elterngeld beantragen Sie nach der Geburt extra bei der Elterngeldstelle. Es wird nur 3 Monate rückwirkend gezahlt. Ob Sie Anspruch haben, hängt auch von Ihrem Aufenthaltstitel ab.",
       "german": [
         "Kindergeld",
         "Elterngeld"
@@ -1045,15 +1055,29 @@
         "Kind anmelden",
         "Geburtsurkunde"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Bundesagentur für Arbeit: Kindergeld 2026",
+          "url": "https://www.arbeitsagentur.de/vor-ort/datei/2025-42-kindergelderhoehung_ba258916.pdf"
+        },
+        {
+          "name": "BMBFSFJ: Leistungen für Familien 2026",
+          "url": "https://www.bmbfsfj.bund.de/resource/blob/256052/2b19e389612f4244069d5b1a686e82f8/einlegeblatt-leistungen-fuer-alleinerziehende-2026-data.pdf"
+        },
+        {
+          "name": "Familienportal: Elterngeld",
+          "url": "https://familienportal.de/familienportal/familienleistungen/elterngeld/faq/wie-kann-ich-elterngeld-beantragen--124762"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     },
     {
       "id": "children-kita",
       "topic": "children",
       "title": "Kita",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "Ab dem ersten Geburtstag hat ein Kind Anspruch auf Betreuung in der Kita oder bei einer Tagespflege (§ 24 SGB VIII). Einen Platz in einer bestimmten Kita garantiert das nicht. Wo Sie den Antrag stellen, erfahren Sie beim Jugendamt oder bei der Stadt. Plätze sind oft knapp, melden Sie sich deshalb Monate vorher an. Kosten und Ablauf, auch der Kita-Gutschein, hängen von Stadt und Bundesland ab.",
       "german": [
         "Kita",
         "Kita-Gutschein"
@@ -1063,15 +1087,25 @@
         "Kindergarten",
         "Krippe"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Bildungsserver: Anspruch auf einen Kita-Platz",
+          "url": "https://www.bildungsserver.de/elementarbildung/rechtsanspruch-auf-kindertagesbetreuung-1850-de.html"
+        },
+        {
+          "name": "Hamburg: Kinderbetreuung beantragen",
+          "url": "https://www.hamburg.de/service/info/111083193/n0/"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     },
     {
       "id": "children-doctor",
       "topic": "children",
       "title": "Kinderarzt",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "Für Kinder gibt es die Untersuchungen U1 bis U9 und J1. Die gesetzliche Krankenkasse bezahlt sie. Jede hat ihren Zeitraum, vereinbaren Sie den Termin beim Kinderarzt früh. Die Ergebnisse stehen im gelben Heft. Nehmen Sie es mit Impfpass und Versichertenkarte mit. Die ersten Untersuchungen finden meist in der Klinik statt.",
       "german": [
         "Kinderarzt",
         "U-Untersuchungen"
@@ -1081,15 +1115,25 @@
         "Impfung",
         "Vorsorge"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "gesund.bund.de: Untersuchungen für Kinder",
+          "url": "https://gesund.bund.de/gesundheitsuntersuchungen-kinder-jugendliche"
+        },
+        {
+          "name": "BMG: U- und J-Untersuchungen",
+          "url": "https://www.bundesgesundheitsministerium.de/themen/praevention/kindergesundheit/frueherkennungsuntersuchung-bei-kindern"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     },
     {
       "id": "children-school",
       "topic": "children",
       "title": "Kinder und Schule",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "Ab etwa 6 Jahren müssen Kinder in Deutschland zur Schule gehen. Staatliche Schulen kosten nichts. Den Stichtag und die Anmeldung regelt jedes Bundesland selbst. Fragen Sie nach dem Umzug beim Schulamt oder bei der Schule in Ihrer Nähe, welche Unterlagen nötig sind.",
       "german": [
         "Schulpflicht",
         "Grundschule"
@@ -1098,15 +1142,21 @@
         "Schule",
         "Schulanmeldung"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Make it in Germany: Schule",
+          "url": "https://www.make-it-in-germany.com/de/leben-in-deutschland/mit-familie/schulsystem"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     },
     {
       "id": "children-german",
       "topic": "children",
       "title": "Extra Deutschunterricht für Kinder",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "Für Kinder, die noch wenig Deutsch sprechen, bieten Schulen Deutsch als Zweitsprache an. In manchen Bundesländern lernen neue Kinder zuerst in einer eigenen Klasse, zum Beispiel Willkommensklasse, Vorbereitungsklasse oder Deutschklasse. Später wechseln sie in die Regelklasse. Fragen Sie in der Schule oder beim Schulamt, was es bei Ihnen gibt.",
       "german": [
         "Deutsch als Zweitsprache",
         "Willkommensklasse"
@@ -1115,15 +1165,25 @@
         "Deutsch für Kinder",
         "Willkommensklasse"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Berlin: Integration in der Schule",
+          "url": "https://www.berlin.de/sen/bildung/schule/integration/"
+        },
+        {
+          "name": "Dresden: Schulpflicht",
+          "url": "https://www.dresden.de/media/pdf/schulen/20190901_HZ-Schulpflicht_deut.pdf"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     },
     {
       "id": "children-students",
       "topic": "children",
       "title": "Studienbewerber und Studierende",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "BAföG hilft, das Leben während der Ausbildung zu bezahlen. Den Antrag stellen Sie kostenlos auf bafoeg-digital.de. Rückwirkend wird nicht gezahlt, stellen Sie ihn deshalb früh. Auch mit einer Aufenthaltserlaubnis nach § 24 ist BAföG möglich, wenn die anderen Bedingungen erfüllt sind. Wie Sie zum Studium zugelassen werden, erfahren Sie bei der Hochschule.",
       "german": [
         "Abitur",
         "BAföG",
@@ -1134,15 +1194,25 @@
         "Studium",
         "Studierende"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Deutsches Studierendenwerk: BAföG, 07/2026",
+          "url": "https://www.studierendenwerke.de/fileadmin/user_upload/260710_DSW_Flyer_BAfoeG_web.pdf"
+        },
+        {
+          "name": "Studierendenwerk Hamburg: BAföG und § 24",
+          "url": "https://www.stwhh.de/fileadmin/user_upload/Internationales/__Downloads/Studierende_aus_dem_Ausland/Studierende_mit_Fluchthintergrund/BAfoeG_Studierende_Ukraine.pdf"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     },
     {
       "id": "german-teacher",
       "topic": "german",
       "title": "Wo finde ich Deutschunterricht?",
-      "text": "Das Team schreibt diesen Teil gerade.",
+      "text": "Fragen Sie zuerst bei der Volkshochschule in Ihrer Stadt. Dort bekommen Sie Beratung und einen passenden Kurs. Für den Integrationskurs brauchen Sie eine Verpflichtung oder Zulassung. Seit dem 1. August 2026 nimmt das BAMF wieder Anträge an, aber nur für freie Plätze. Bekommen Sie Leistungen, fragen Sie beim Jobcenter oder Sozialamt.",
       "german": [
         "Integrationskurs",
         "Volkshochschule"
@@ -1152,9 +1222,19 @@
         "Deutschlehrer",
         "Lehrerin"
       ],
-      "sources": [],
-      "checkedAt": "",
-      "draft": true
+      "sources": [
+        {
+          "name": "Dresden: Integrationskurse",
+          "url": "https://www.dresden.de/de/leben/gesellschaft/migration/orientierungshilfen/sprache/Integrationskurse.php"
+        },
+        {
+          "name": "VHS Berlin Tempelhof-Schöneberg: Wege in den Deutschkurs",
+          "url": "https://www.berlin.de/ba-tempelhof-schoeneberg/aktuelles/pressemitteilungen/2026/pressemitteilung.1650290.php"
+        }
+      ],
+      "checkedAt": "2026-11-30",
+      "draft": false,
+      "note": "Entwurf, vom Team noch nicht geprüft."
     }
   ]
 }

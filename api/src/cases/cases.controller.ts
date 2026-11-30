@@ -7,6 +7,7 @@ import {
   Inject,
   Param,
   Patch,
+  Post,
   Query,
 } from '@nestjs/common';
 import {
@@ -16,6 +17,7 @@ import {
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiConflictResponse,
   ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
@@ -24,6 +26,7 @@ import { CurrentAuth } from '../auth/session.guard.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import {
   HistoryQuerySchema,
+  MergeCaseSchema,
   ListCasesQuerySchema,
   UpdateCaseSchema,
   type CaseDetail,
@@ -31,6 +34,7 @@ import {
   type HistoryItem,
   type HistoryQuery,
   type ListCasesQuery,
+  type MergeCaseInput,
   type TraceItem,
   type UpdateCaseInput,
 } from './cases.dto.js';
@@ -100,6 +104,7 @@ export class CasesController {
         claims: [],
         deadlines: [],
         drafts: [],
+        ownLetters: [],
         timeline: [],
       },
     },
@@ -139,6 +144,27 @@ export class CasesController {
     @Param('id') id: string,
   ): Promise<void> {
     await this.cases.remove(auth.cabinetId, id);
+  }
+
+  @Post('cases/:id/merge')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Перенести всё из дела в другое незавершённое дело (KORR 30.11): своё письмо, письма, факты, сроки, история',
+    description:
+      'Одна транзакция. Исходное дело удаляется; название, ведомство и номер целевого не меняются, в его истории — запись о переносе. ' +
+      'E01: нужны ключи обоих дел (x-jasno-keys), иначе 428 KEYS_REQUIRED { keyIds }. ' +
+      'Чужое или уже перенесённое дело: 404; то же дело: 400; завершённое целевое: 409 CASE_CLOSED.',
+  })
+  @ApiBody({ schema: { example: { targetCaseId: 'cm0case2' } } })
+  @ApiOkResponse({ schema: { example: { caseId: 'cm0case2' } } })
+  @ApiNotFoundResponse(NOT_FOUND)
+  @ApiConflictResponse({ schema: { example: { code: 'CASE_CLOSED', message: 'Дело завершено. Откройте его снова или создайте новое' } } })
+  merge(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id') id: string,
+    @Body(new ZodPipe(MergeCaseSchema)) body: MergeCaseInput,
+  ): Promise<{ caseId: string }> {
+    return this.cases.merge(auth.cabinetId, id, body);
   }
 
   @Get('cases/:id/trace')
