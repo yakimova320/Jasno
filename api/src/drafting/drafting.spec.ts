@@ -90,9 +90,10 @@ describe('шаблон CLARIFICATION', () => {
     });
     for (const text of [built.germanText, built.russianText]) {
       const lines = text.split('\n');
-      expect(lines.slice(0, 5)).toEqual([
+      expect(lines.slice(0, 6)).toEqual([
         'Anna Muster',
-        'Musterstr. 12, 10115 Berlin',
+        'Musterstr. 12',
+        '10115 Berlin',
         'Kundennummer: 123A456',
         'BG-Nummer: 98765BG0004321',
         '',

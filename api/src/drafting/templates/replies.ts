@@ -1,3 +1,4 @@
+import { formatPostalAddress } from '@jasno/shared';
 import type { ConfirmedClaim } from '../../claims/claims.service.js';
 import type { BuiltDraft, SenderProfile } from './clarification.js';
 
@@ -39,6 +40,8 @@ export interface ReplyInput {
   /** EXTENSION: факт срока, который просим продлить */
   deadlineClaimId?: string;
   extensionReason?: ExtensionReason;
+  /** #179: улица и «Индекс Город» ведомства из текста письма (authorityAddressLines), иначе пусто */
+  authorityAddress?: string[];
 }
 
 const de = (iso: string) => iso.split('-').reverse().join('.');
@@ -192,10 +195,10 @@ export function buildReply(input: ReplyInput): BuiltDraft {
           };
     return [
       name,
-      input.profile.address,
+      formatPostalAddress(input.profile.address),
       ...senderNumbers,
       '',
-      ...(authority ? [authority.value, ''] : []),
+      ...(authority ? [authority.value, ...(input.authorityAddress ?? []), ''] : []),
       `${t.date}: ${de(input.today)}`,
       ...(caseNumber ? [`${t.ref}: ${caseNumber.value}`] : []),
       '',

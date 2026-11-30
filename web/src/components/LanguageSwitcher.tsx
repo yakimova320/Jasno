@@ -3,7 +3,6 @@ import { LANG_NAMES, LANG_SHORT, LANGS, SOON_LANGS, getLang, isLang, setLang, t,
 import { useSession } from '../store';
 import { useCabinetQuery, useSetLanguageMutation } from '../store/api';
 import { useDisclosure } from '../lib/disclosure';
-import { Flag } from './Flag';
 
 /**
  * L07: выбор языка сайта. Гость: язык запоминается в браузере.
@@ -94,7 +93,7 @@ const OPTIONS: Option[] = [
 const ENABLED = OPTIONS.filter((o) => !o.soon).map((o) => o.code);
 
 /**
- * UX 26.11: свой выпадающий список вместо select, чтобы показать флаги.
+ * UX 26.11: свой выпадающий список вместо select (код и название; флаги убраны 30.11, #179).
  * ARIA-шаблон listbox: ↑ ↓ Home End выбирают, Enter или пробел применяет, Esc и Tab закрывают.
  */
 function LanguageMenu({
@@ -176,7 +175,6 @@ function LanguageMenu({
         onKeyDown={onButtonKey}
       >
         <span>{current.short}</span>
-        <Flag code={current.code} />
         <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true" className="lang-menu__chevron">
           <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -210,7 +208,6 @@ function LanguageMenu({
                 {o.name}
                 {o.soon && <span className="muted"> · {t('скоро')}</span>}
               </span>
-              <Flag code={o.code} />
             </li>
           ))}
         </ul>

@@ -327,10 +327,12 @@ textarea {
   font-weight: 700;
 }
 
+/* UX 30.11 (#179): внизу по центру — не закрывает кнопки шапки, чат-кнопку и приветствие в боковом меню */
 .mode-badge {
   position: fixed;
-  top: 8px;
-  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 50;
   padding: 3px 8px;
   border-radius: 8px;
@@ -1044,6 +1046,9 @@ fieldset.stack-s > legend {
 .menu__panel > button,
 .menu__panel nav a {
   display: flex;
+  /* UX 30.11 (#179): меню кабинета лежит в .bottom-nav, там у ссылок колонка и прижим вниз */
+  flex-direction: row;
+  justify-content: flex-start;
   align-items: center;
   gap: 10px;
   min-height: var(--tap);
@@ -1157,7 +1162,7 @@ fieldset.stack-s > legend {
 }
 .lang-menu__option {
   display: grid;
-  grid-template-columns: 30px 1fr auto;
+  grid-template-columns: 30px 1fr;
   align-items: center;
   gap: 8px;
   min-height: var(--tap);
@@ -1186,11 +1191,6 @@ fieldset.stack-s > legend {
   right: 0;
   top: calc(100% + 4px);
   width: 220px;
-}
-.flag {
-  display: block;
-  flex: 0 0 auto;
-  border-radius: 2px;
 }
 
 .chat-launcher {
@@ -1294,6 +1294,31 @@ fieldset.stack-s > legend {
 @media (min-width: 900px) {
   .facts-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1023px) {
+  body:has(.bottom-nav) .mode-badge {
+    bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
+  }
+}
+/* UX 30.11 (#179): бургер на публичных страницах справа, меню открывается от правого края */
+.topbar .menu__panel {
+  left: auto;
+  right: 0;
+  max-width: calc(100vw - 16px);
+}
+.topbar__actions {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+@media (max-width: 420px) {
+  .topbar {
+    gap: 12px;
+    padding-left: 16px;
+    padding-right: 12px;
+  }
+  .topbar__actions {
+    gap: 4px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1432,4 +1457,41 @@ button.chip[aria-pressed='true'] {
     transform: translateY(-12px);
     box-shadow: 0 10px 28px rgba(30, 42, 74, 0.22);
   }
+}
+
+/* ---------- UX 30.11 (#179) ---------- */
+.cabinet-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+@media (min-width: 768px) {
+  .cabinet-cards {
+    gap: 20px;
+  }
+}
+/* оранжевый фон и тёмно-синий текст: контраст 6:1 */
+.important-card {
+  background: #ff8a50;
+  color: var(--c-navy);
+  border-radius: 26px;
+  justify-content: center;
+  min-height: 150px;
+}
+.important-card h3 {
+  font-size: 22px;
+  color: var(--c-navy);
+}
+.important-card .btn {
+  min-height: var(--tap);
+}
+.rules-list {
+  margin: 0;
+  padding-left: 40px;
+  line-height: 1.55;
+}
+.rules-list li::marker {
+  font-weight: 800;
+  color: var(--c-orange-dark);
 }

@@ -331,7 +331,7 @@ describe('Черновик «запрос уточнения» (e2e, B10)', () =
       letterId,
       questionId: 'WHICH_DOCUMENTS',
     }).expect(201);
-    const sender = `${PERSON.firstName} ${PERSON.lastName}\n${PERSON.address}\nKundennummer: 123A456\n`;
+    const sender = `${PERSON.firstName} ${PERSON.lastName}\nMusterstr. 1\n10115 Berlin\nKundennummer: 123A456\n`;
     expect(res.body.germanText.startsWith(sender)).toBe(true);
     expect(res.body.russianText.startsWith(sender)).toBe(true);
     expect(res.body.verification.passed).toBe(true);

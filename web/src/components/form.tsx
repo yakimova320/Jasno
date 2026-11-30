@@ -118,7 +118,7 @@ export function TextField({
 }
 
 /** Многострочное поле (B16: адрес адресата). */
-export function TextAreaField({ id, label, registration, error, hint, rows = 3 }: FieldProps & { rows?: number }) {
+export function TextAreaField({ id, label, registration, error, hint, rows = 3, placeholder }: FieldProps & { rows?: number; placeholder?: string }) {
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
@@ -126,6 +126,7 @@ export function TextAreaField({ id, label, registration, error, hint, rows = 3 }
         id={id}
         className="textarea"
         rows={rows}
+        placeholder={placeholder}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, error, hint)}
         {...registration}

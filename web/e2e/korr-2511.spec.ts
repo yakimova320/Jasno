@@ -59,9 +59,9 @@ test('история: вопрос из чата виден и ведёт в «�
   await item.click();
   await expect(page).toHaveURL(/\/app\/ask$/);
 
+  // UX 30.11 (#179): в профиле выбор напоминаний, список сроков только в кабинете
   await page.goto('/app/profile');
   await expect(page.getByTestId('calendar-profile')).toHaveCount(0);
-  await page.getByRole('link', { name: 'в кабинете' }).click();
-  await expect(page).toHaveURL(/\/app#calendar$/);
-  await expect(page.getByTestId('calendar-profile')).toBeVisible();
+  await expect(page.getByTestId('reminder-settings')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'в кабинете' })).toHaveCount(0);
 });

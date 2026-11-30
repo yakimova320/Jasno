@@ -24,6 +24,7 @@ import {
 import { CabinetPage, CasesPage } from '../pages/app/CabinetPages';
 import { CasePage, HistoryPage, LetterPage } from '../pages/app/CasePages';
 import { ProfilePage } from '../pages/app/MorePages';
+import { RulesPage } from '../pages/app/RulesPage';
 import { AskLettersPage, AskPage } from '../pages/app/ChatPage';
 import { WritePage, WriteTemplatePage } from '../pages/app/WritePages';
 import {
@@ -140,6 +141,8 @@ export const ROUTES: Route[] = [
     render: (p) => <WriteTemplatePage key={p.id} templateId={p.id} />,
   },
   { path: '/app/profile', area: 'cabinet', render: () => <ProfilePage /> },
+  // UX 30.11 (#179): золотые правила, кнопка из карточки «Крайне важно!»
+  { path: '/app/rules', area: 'cabinet', render: () => <RulesPage /> },
   { path: '/app/done', area: 'cabinet', render: () => <DonePage /> },
 ];
 

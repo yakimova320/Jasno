@@ -82,7 +82,7 @@ describe.each(Object.keys(FULL) as OutgoingTemplateId[])('%s', (id) => {
     const { built, report, claims } = build(id, FULL[id]);
     expect(report.passed, JSON.stringify(report.checks.filter((c) => !c.passed))).toBe(true);
     const de = built.germanText;
-    expect(de).toMatch(/^Anna Muster\nMusterstr\. 12, 10115 Berlin\nKundennummer: 123A456\n\nJobcenter Berlin Mitte\nPostfach 1234\n10115 Berlin\n/);
+    expect(de).toMatch(/^Anna Muster\nMusterstr\. 12\n10115 Berlin\nKundennummer: 123A456\n\nJobcenter Berlin Mitte\nPostfach 1234\n10115 Berlin\n/);
     expect(de).toContain(`Datum: 20.11.2026\nIhr Zeichen: ${FULL[id].reference}`);
     expect(de).toMatch(/\nBetreff: .+\n\nSehr geehrte Damen und Herren,\n\n[a-zäöü]/);
     expect(de.endsWith('Mit freundlichen Grüßen\nAnna Muster')).toBe(true);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { recipientLineIndex } from '@jasno/shared';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { errorCode, errorText, isApiError } from '../../api/errors';
 import type { ApiDraft, CreateDraftArgs, DraftKind, ExtensionReason, QuestionId, SentVia } from '../../api/types';
@@ -430,13 +431,13 @@ export function AnswerDraftPage({ caseId }: { caseId: string }) {
         <section className="card stack-s draft-panel draft-panel--de" aria-label={t('Текст на немецком')}>
           <span className="eyebrow">Auf Deutsch</span>
           <pre data-testid="german-text" style={{ whiteSpace: 'pre-wrap', margin: 0, fontFamily: 'inherit' }}>
-            {draft.germanText}
+            <LetterText text={draft.germanText} />
           </pre>
         </section>
         {showRu && (
         <section className="card stack-s draft-panel draft-panel--ru" aria-label={t('Перевод на русский')}>
           <span className="eyebrow">{getLang() === 'ru' ? t('Перевод') : t('Перевод на русский')}</span>
-          <pre lang="ru" style={{ whiteSpace: 'pre-wrap', margin: 0, fontFamily: 'inherit' }}>{draft.russianText}</pre>
+          <pre lang="ru" style={{ whiteSpace: 'pre-wrap', margin: 0, fontFamily: 'inherit' }}><LetterText text={draft.russianText} /></pre>
         </section>
         )}
       </div>
@@ -491,6 +492,22 @@ export function AnswerDraftPage({ caseId }: { caseId: string }) {
  * B15: PDF немецкого текста для печати (A4, место для подписи). Файл загружается с токеном;
  * временный адрес освобождается после скачивания. Устаревший черновик не печатается.
  */
+/** #179: текст черновика как есть, название адресата жирным (как в PDF). В копии простой текст. */
+function LetterText({ text }: { text: string }) {
+  const lines = text.split('\n');
+  const bold = recipientLineIndex(text);
+  if (bold < 0) return <>{text}</>;
+  return (
+    <>
+      {lines.slice(0, bold).join('\n')}
+      {'\n'}
+      <strong data-testid="recipient-name">{lines[bold]}</strong>
+      {'\n'}
+      {lines.slice(bold + 1).join('\n')}
+    </>
+  );
+}
+
 function PrintPdf({ draftId, disabled }: { draftId: string; disabled: boolean }) {
   const [loadPdf, loading] = useDraftPdfMutation();
   const [error, setError] = useState<unknown>(null);

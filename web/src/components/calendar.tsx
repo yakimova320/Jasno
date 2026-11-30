@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useLocation } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router';
 import { errorCode, errorText } from '../api/errors';
 import {
   useCalendarSettingsQuery,
@@ -99,59 +99,135 @@ export function useGoogleReminders(): boolean {
 }
 
 /**
- * K12, поправка 26.11: блок «Календарь и напоминания» в кабинете (/app#calendar).
- * REM-3011 (#177): один способ напоминания — письмо Ja!sno, событие в Google Календаре или никак.
- * Кнопка «В Google Календарь» у сроков только при выборе Google, чтобы не было двух напоминаний.
- * Подписка-лента .ics с сайта убрана: Google не может скачать её с локального адреса
- * и обновляет её часами. Старую ссылку, если она была, можно отключить.
+ * UX 30.11 (#179): выбор способа напоминания в профиле (/app/profile#reminders).
+ * Радиокнопка меняет только выбор на экране; на сервер он уходит по кнопке «Сохранить выбор».
+ * REM-3011 (#177): один способ — письмо Ja!sno, событие в Google Календаре или никак.
+ * Подписка-лента .ics убрана; старую ссылку, если она была, можно отключить здесь же.
+ */
+export function ReminderSettings() {
+  const settings = useCalendarSettingsQuery();
+  const [removeLink, removeState] = useRemoveCalendarLinkMutation();
+  const [setChannel, reminderState] = useSetReminderChannelMutation();
+  const [picked, setPicked] = useState<ReminderChannel | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  const { hash } = useLocation();
+  const data = settings.data;
+  const value = picked ?? data?.reminderChannel;
+  const dirty = picked !== null && picked !== data?.reminderChannel;
+
+  // ссылка из кабинета: /app/profile#reminders
+  useEffect(() => {
+    if (hash === '#reminders' && data) document.getElementById('reminders')?.scrollIntoView?.({ block: 'start' });
+  }, [hash, data]);
+
+  const pick = (c: ReminderChannel) => {
+    setPicked(c);
+    setSaved(false);
+    reminderState.reset();
+  };
+
+  const save = async () => {
+    if (!picked) return;
+    try {
+      await setChannel(picked).unwrap();
+      setPicked(null);
+      setSaved(true);
+    } catch {
+      // ошибка видна ниже, выбор остаётся
+    }
+  };
+
+  const error = settings.error ?? removeState.error ?? reminderState.error;
+
+  return (
+    <div id="reminders" className="card stack-s" role="group" aria-labelledby="reminders-title" data-testid="reminder-settings">
+      <h3 id="reminders-title">{t('Напоминания о сроках')}</h3>
+
+      {data && (
+        <form
+          className="stack-s"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}
+        >
+          <fieldset className="stack-s" data-testid="reminder-channel">
+            <legend>{t('Как напоминать о сроках?')}</legend>
+            {CHANNELS.map((c) => (
+              <label key={c.value} className="checkbox">
+                <input
+                  type="radio"
+                  name="reminder-channel"
+                  value={c.value}
+                  checked={value === c.value}
+                  onChange={() => pick(c.value)}
+                />
+                <span>{c.label}</span>
+              </label>
+            ))}
+            <p className="small text-2" data-testid="reminder-channel-hint">
+              {CHANNELS.find((c) => c.value === value)?.hint}
+            </p>
+          </fieldset>
+          <div className="row wrap">
+            <button type="submit" className="btn btn--primary btn--small" disabled={!dirty || reminderState.isLoading} data-testid="reminder-save">
+              {t('Сохранить выбор')}
+            </button>
+            <span className="small" aria-live="polite" data-testid="reminder-saved" style={{ color: 'var(--c-teal-dark)', fontWeight: 600 }}>
+              {saved && !dirty ? t('Выбор сохранён ✓') : ''}
+            </span>
+          </div>
+        </form>
+      )}
+
+      {error && (
+        <div className="alert alert--error" role="alert">
+          {errorText(error)}
+        </div>
+      )}
+
+      {data?.feedPath && (
+        <div className="alert alert--info stack-s" role="status">
+          <span className="small">
+            {t('Раньше вы создали ссылку-подписку на календарь. Она больше не нужна, её лучше отключить.')}
+          </span>
+          <div>
+            <button
+              type="button"
+              className="btn btn--ghost btn--small"
+              disabled={removeState.isLoading}
+              onClick={() => void removeLink()}
+            >
+              {t('Отключить старую ссылку')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * K12, поправка 26.11: блок «Календарь и напоминания» в кабинете (/app#calendar): ближайшие сроки.
+ * UX 30.11 (#179): выбор способа напоминания перенесён в профиль, здесь ссылка «Настроить напоминания».
+ * Кнопка «В Google Календарь» у сроков только при сохранённом выборе Google, чтобы не было двух напоминаний.
  */
 export function CalendarSection() {
   const settings = useCalendarSettingsQuery();
   const cases = useCasesQuery();
-  const [removeLink, removeState] = useRemoveCalendarLinkMutation();
-  const [setChannel, reminderState] = useSetReminderChannelMutation();
-
-  const { hash } = useLocation();
-  const data = settings.data;
-  const channel = data?.reminderChannel;
-
-  // ссылка из профиля: /app#calendar
-  useEffect(() => {
-    if (hash === '#calendar' && data) document.getElementById('calendar')?.scrollIntoView?.({ block: 'start' });
-  }, [hash, data]);
+  const channel = settings.data?.reminderChannel;
 
   const today = todayBerlin();
   const upcoming = (cases.data ?? [])
     .filter((c) => c.stage !== 'CLOSED' && c.nextDeadline && daysUntil(c.nextDeadline, today) >= 0)
     .sort((a, b) => (a.nextDeadline! < b.nextDeadline! ? -1 : 1));
   const casesError = errorCode(cases.error) === 'NOT_CONNECTED' ? null : cases.error;
-  const error = settings.error ?? casesError ?? removeState.error ?? reminderState.error;
+  const error = settings.error ?? casesError;
 
   return (
     <div id="calendar" className="card stack-s" role="group" aria-labelledby="calendar-title" data-testid="calendar-profile">
       <h3 id="calendar-title">{t('Календарь и напоминания')}</h3>
-
-      {data && (
-        <fieldset className="stack-s" data-testid="reminder-channel">
-          <legend>{t('Как напоминать о сроках?')}</legend>
-          {CHANNELS.map((c) => (
-            <label key={c.value} className="checkbox">
-              <input
-                type="radio"
-                name="reminder-channel"
-                value={c.value}
-                checked={channel === c.value}
-                disabled={reminderState.isLoading}
-                onChange={() => void setChannel(c.value)}
-              />
-              <span>{c.label}</span>
-            </label>
-          ))}
-          <p className="small text-2" aria-live="polite" data-testid="reminder-channel-hint">
-            {CHANNELS.find((c) => c.value === channel)?.hint}
-          </p>
-        </fieldset>
-      )}
 
       {error && (
         <div className="alert alert--error" role="alert">
@@ -188,24 +264,11 @@ export function CalendarSection() {
         </ul>
       )}
 
-      {data?.feedPath && (
-        <div className="alert alert--info stack-s" role="status">
-          <span className="small">
-            {t('Раньше вы создали ссылку-подписку на календарь. Она больше не нужна, её лучше отключить.')}
-          </span>
-          <div>
-            <button
-              type="button"
-              className="btn btn--ghost btn--small"
-              disabled={removeState.isLoading}
-              onClick={() => void removeLink()}
-            >
-              {t('Отключить старую ссылку')}
-            </button>
-          </div>
-        </div>
-      )}
-
+      <div>
+        <Link to={{ pathname: '/app/profile', hash: '#reminders' }} className="link" data-testid="reminders-link">
+          <Icon name="calendar" size={16} />{' '}{t('Настроить напоминания')}
+        </Link>
+      </div>
     </div>
   );
 }

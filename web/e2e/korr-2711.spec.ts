@@ -37,18 +37,18 @@ test('тарифы: /#preise, три карточки, «в месяц» и «с
   const plan = (id: string) => prices.locator(`[data-plan="${id}"]`);
   await expect(plan('start')).toContainText('Старт');
   await expect(plan('start')).toContainText('0 €');
-  await expect(plan('start')).toContainText('Хранение писем, 3 разбора в месяц, календарь и напоминания.');
+  await expect(plan('start')).toContainText('Хранение до 10 входящих писем, 3 разбора в месяц, календарь и напоминания.');
   await expect(plan('start').locator('.price__per, .price__soon')).toHaveCount(0);
   await expect(plan('plus')).toContainText('4,99 € в месяц');
-  await expect(plan('family')).toContainText('12,99 € в месяц');
-  for (const id of ['plus', 'family']) await expect(plan(id).locator('.price__soon')).toHaveText('скоро');
+  await expect(plan('pro')).toContainText('9,99 € в месяц'); // UX 30.11: Premium Pro вместо «Семьи»
+  for (const id of ['plus', 'pro']) await expect(plan(id).locator('.price__soon')).toHaveText('скоро');
   await expect(prices.getByRole('button')).toHaveCount(0);
   await expect(prices.getByRole('link')).toHaveCount(0);
   await expect(prices.getByText('Тестовая версия бесплатная.')).toBeVisible();
 
   // 1440: в ряд, средняя выше; 390: друг под другом
   const box = async (id: string) => (await plan(id).boundingBox())!;
-  const [s, p, f] = [await box('start'), await box('plus'), await box('family')];
+  const [s, p, f] = [await box('start'), await box('plus'), await box('pro')];
   expect(p.x).toBeGreaterThan(s.x + s.width - 1);
   expect(f.x).toBeGreaterThan(p.x + p.width - 1);
   expect(p.y).toBeLessThan(s.y);
@@ -59,8 +59,8 @@ test('тарифы: /#preise, три карточки, «в месяц» и «с
   await chooseLang(page, 'de');
   await expect(prices.getByRole('heading', { name: 'Preise' })).toBeVisible();
   await expect(plan('plus')).toContainText('4,99 € im Monat');
-  await expect(plan('family')).toContainText('Familie');
-  await expect(plan('family').locator('.price__soon')).toHaveText('bald');
+  await expect(plan('pro')).toContainText('Premium Pro');
+  await expect(plan('pro').locator('.price__soon')).toHaveText('bald');
 });
 
 test('«Сложный случай?»: от 768 px текст слева, рисунок справа; уже — одна колонка', async ({ page }) => {
@@ -167,11 +167,11 @@ test('без горизонтальной прокрутки на 390, 768, 1280
 test('FAQ: цена и лимит совпадают с тарифами на главной (RU и DE)', async ({ page }) => {
   await page.goto('/faq');
   await page.getByText('Сколько стоит Ja!sno?').click();
-  await expect(page.getByText('Ja!sno Plus: 4,99 € в месяц. Разборы без лимита, архив, экспорт.')).toBeVisible();
+  await expect(page.getByText('Ja!sno Plus: 4,99 € в месяц. До 100 писем (входящие и ваши), разборы без лимита, экспорт.')).toBeVisible();
   await expect(page.getByText('Цена после запуска: не решено')).toHaveCount(0);
   await page.getByText('Есть ли ограничение на число писем?').click();
-  await expect(page.getByText(/в тарифе «Старт» будет 3 разбора в месяц/)).toBeVisible();
+  await expect(page.getByText(/в тарифе «Старт» хранение до 10 входящих писем и 3 разбора в месяц/)).toBeVisible();
   await chooseLang(page, 'de');
   await page.getByText('Was kostet Ja!sno?').click();
-  await expect(page.getByText('Familie: 12,99 € im Monat. Ein Konto für mehrere Personen.')).toBeVisible();
+  await expect(page.getByText('Premium Pro: 9,99 € im Monat. Alles aus Plus, bis zu 1000 Briefe und eine anonymisierte Briefkopie für die Beratung.')).toBeVisible();
 });

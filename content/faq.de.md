@@ -198,15 +198,15 @@ Nein. Ja!sno arbeitet nur mit Briefen auf der Seite.
 
 Die Testversion ist kostenlos. Nach dem Start sind drei Preise geplant:
 
-- Start: 0 €. Briefe speichern, 3 Erklärungen im Monat, Kalender und Erinnerungen.
-- Ja!sno Plus: 4,99 € im Monat. Erklärungen ohne Limit, Archiv, Export.
-- Familie: 12,99 € im Monat. Ein Konto für mehrere Personen.
+- Start: 0 €. Bis zu 10 eingehende Briefe speichern, 3 Erklärungen im Monat, Kalender und Erinnerungen.
+- Ja!sno Plus: 4,99 € im Monat. Bis zu 100 Briefe (eingehende und eigene), Erklärungen ohne Limit, Export.
+- Premium Pro: 9,99 € im Monat. Alles aus Plus, bis zu 1000 Briefe und eine anonymisierte Briefkopie für die Beratung.
 
 Die bezahlten Angebote kommen später. Bezahlen auf der Seite geht noch nicht. Alle Preise stehen auf der Startseite unter „Preise“.
 
 ### Gibt es eine Grenze für die Zahl der Briefe?
 
-In der Testversion gibt es keine Grenze durch den Preis. Aber Ja!sno läuft mit einem kostenlosen Gemini-Schlüssel. Der hat eine Tagesgrenze für Anfragen. Nach dem Start gibt es bei „Start“ 3 Erklärungen im Monat, bei Ja!sno Plus und „Familie“ ohne Limit.
+In der Testversion gibt es keine Grenzen durch den Preis. Aber Ja!sno läuft mit einem kostenlosen Gemini-Schlüssel. Der hat eine Tagesgrenze für Anfragen. Nach dem Start gilt: Bei „Start“ bis zu 10 eingehende Briefe und 3 Erklärungen im Monat. Bei Ja!sno Plus bis zu 100 Briefe und Erklärungen ohne Limit. Bei Premium Pro bis zu 1000 Briefe.
 
 ### Gibt es Ja!sno auch in anderen Sprachen?
 

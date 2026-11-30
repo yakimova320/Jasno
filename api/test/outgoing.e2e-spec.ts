@@ -103,7 +103,7 @@ describe('Свои письма по шаблонам (e2e, B16)', () => {
     expect(draft.outgoingTemplateId).toBe('NEUES_KONTO');
     expect(draft.letterId).toBeNull();
     expect(draft.verification.passed).toBe(true);
-    expect(draft.germanText).toContain('Anna Muster\nMusterstr. 1, 10115 Berlin\n\nJobcenter Berlin Mitte\nPostfach 1234\n10115 Berlin');
+    expect(draft.germanText).toContain('Anna Muster\nMusterstr. 1\n10115 Berlin\n\nJobcenter Berlin Mitte\nPostfach 1234\n10115 Berlin');
     expect(draft.germanText).toContain('Ihr Zeichen: 123A456789');
     expect(draft.germanText).toContain('Kontoinhaber: Anna Muster\nIBAN: DE89 3704 0044 0532 0130 00');
     expect(draft.verification.checklist.map((c: { text: string }) => c.text)).toEqual([
@@ -213,7 +213,7 @@ describe('Свои письма по шаблонам (e2e, B16)', () => {
       .expect(201);
     expect(rebuilt.body.stale).toBe(false);
     expect(rebuilt.body.outgoingTemplateId).toBe('FRISTVERLAENGERUNG');
-    expect(rebuilt.body.germanText).toContain('Neue Str. 5, 10117 Berlin');
+    expect(rebuilt.body.germanText).toContain('Neue Str. 5\n10117 Berlin');
     expect(rebuilt.body.germanText).toContain(`bis zum ${de(newDate)}`);
 
     const pdf = await http()

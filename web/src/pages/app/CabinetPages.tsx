@@ -6,6 +6,7 @@ import { Icon } from '../../components/Icon';
 import { Illustration } from '../../components/Watercolor';
 import { CaseRow, ErrorAlert, Loading, NextStepCard, PageHeader } from '../../components/ui';
 import { CalendarSection } from '../../components/calendar';
+import { ImportantCard } from './RulesPage';
 import { formatDate } from '../../lib/dates';
 
 import { greeting } from '../../lib/greeting';
@@ -35,6 +36,8 @@ export function CabinetPage() {
             <Icon name="scan" size={20} color="#FFFFFF" width={2.2} />{' '}{t('Сфотографировать письмо')}
           </Link>
         </section>
+        {/* UX 30.11 (#179): «Крайне важно!» и в пустом кабинете */}
+        <ImportantCard />
         <CalendarSection />
       </>
     );
@@ -52,7 +55,8 @@ export function CabinetPage() {
       </div>
       <ErrorAlert error={cabinet.error ?? casesError ?? letters.error} />
 
-      <div className="desktop-2col stack">
+      {/* UX 30.11 (#179): три карточки; в ряд, если помещаются, иначе перенос */}
+      <div className="cabinet-cards">
         <section className="card card--teal row" style={{ borderRadius: 26, padding: '16px 0 0 18px', alignItems: 'flex-end', overflow: 'hidden', minHeight: 150 }}>
           <div className="stack-s" style={{ flex: 1, alignSelf: 'center', paddingBottom: 14 }}>
             <h3 style={{ fontSize: 20 }}>{needAction === 0 ? t('Всё под контролем') : t('Почти всё под контролем')}</h3>
@@ -65,6 +69,7 @@ export function CabinetPage() {
           </div>
         </section>
         {next && <NextStepCard to={`/app/cases/${next.caseId}`} date={next.date} title={next.title} />}
+        <ImportantCard />
       </div>
 
       {inbox.length > 0 && <InboxList letters={inbox} />}

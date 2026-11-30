@@ -99,17 +99,16 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <header className="topbar">
-        <div className="row" style={{ gap: 6 }}>
-          <PublicMenu />
-          <Link to="/" aria-label={t('Ja!sno, на главную')}>
-            <Logo />
-          </Link>
-        </div>
-        <div className="row" style={{ gap: 8 }}>
+        {/* UX 30.11 (#179): слева только логотип; справа язык, «Кабинет»/«Войти», бургер */}
+        <Link to="/" aria-label={t('Ja!sno, на главную')}>
+          <Logo />
+        </Link>
+        <div className="row topbar__actions">
           <LanguageSwitcher />
           <Link to={token ? '/app' : '/login'} className="btn btn--navy btn--small" style={{ minHeight: 44, borderRadius: 12 }}>
             {token ? t('Кабинет') : t('Войти')}
           </Link>
+          <PublicMenu />
         </div>
       </header>
       <main className="page page--public">{children}</main>

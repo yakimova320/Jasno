@@ -1,3 +1,4 @@
+import { formatPostalAddress } from '@jasno/shared';
 import type { ConfirmedClaim } from '../../claims/claims.service.js';
 import { deAmount, QUESTIONS, type QuestionId } from '../questions.js';
 
@@ -23,6 +24,8 @@ export interface ClarificationInput {
   amountClaimId?: string;
   /** дата создания, YYYY-MM-DD (Europe/Berlin) */
   today: string;
+  /** #179: улица и «Индекс Город» ведомства из текста письма (authorityAddressLines), иначе пусто */
+  authorityAddress?: string[];
 }
 
 export interface BuiltDraft {
@@ -70,10 +73,10 @@ export function buildClarification(input: ClarificationInput): BuiltDraft {
 
   const germanText = [
     name,
-    input.profile.address,
+    formatPostalAddress(input.profile.address),
     ...senderNumbers,
     '',
-    ...(authority ? [authority.value, ''] : []),
+    ...(authority ? [authority.value, ...(input.authorityAddress ?? []), ''] : []),
     `Datum: ${de(input.today)}`,
     ...(caseNumber ? [`Ihr Zeichen: ${caseNumber.value}`] : []),
     '',
@@ -92,10 +95,10 @@ export function buildClarification(input: ClarificationInput): BuiltDraft {
 
   const russianText = [
     name,
-    input.profile.address,
+    formatPostalAddress(input.profile.address),
     ...senderNumbers,
     '',
-    ...(authority ? [authority.value, ''] : []),
+    ...(authority ? [authority.value, ...(input.authorityAddress ?? []), ''] : []),
     `Дата: ${de(input.today)}`,
     ...(caseNumber ? [`Ваш номер дела: ${caseNumber.value}`] : []),
     '',

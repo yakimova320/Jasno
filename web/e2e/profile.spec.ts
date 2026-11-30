@@ -37,7 +37,7 @@ test('номер из профиля: проверка поля, сохране�
   await expect(page.locator('#p-num-0-label-error')).toHaveCount(0);
   await value.fill('123A456');
   await expect(page.locator('#p-num-0-value-error')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Сохранено' }),
   ).toBeVisible();
@@ -96,7 +96,7 @@ test('номер из профиля: проверка поля, сохране�
   // Удалить номер: список на сервере пустой, черновик устарел
   await page.goto('/app/profile');
   await page.getByRole('button', { name: 'Убрать номер 1' }).click();
-  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Сохранено' }),
   ).toBeVisible();

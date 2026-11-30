@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { forgetKeyring } from '../../crypto/keyring';
 import { AiConsentSection } from '../../components/consent';
+import { ReminderSettings } from '../../components/calendar';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { PASSWORD_MIN_CHARS, PROFILE_NUMBERS_MAX, splitAddress } from '@jasno/shared';
 import { useRef, useState } from 'react';
@@ -138,12 +139,8 @@ export function ProfilePage() {
             <Icon name="lock" size={20} />{' '}{t('Данные и безопасность')}
           </h2>
           {cabinet.data && <AiConsentSection given={cabinet.data.aiConsent.given} at={cabinet.data.aiConsent.at} />}
-          <p className="small">
-            {t('Календарь сроков и напоминания на e-mail —')}{' '}
-            <Link to="/app#calendar" className="link">
-              {t('в кабинете')}
-            </Link>
-          </p>
+          {/* UX 30.11 (#179): выбор напоминаний здесь, список сроков — в кабинете */}
+          <ReminderSettings />
           <form className="card stack" onSubmit={changePassword} noValidate>
             <h3>{t('Сменить пароль')}</h3>
             <PasswordField
