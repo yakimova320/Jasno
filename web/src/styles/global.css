@@ -327,11 +327,12 @@ textarea {
   font-weight: 700;
 }
 
-/* UX 30.11 (#179): слева внизу, чтобы не закрывать кнопки шапки справа и чат-кнопку */
+/* UX 30.11 (#179): внизу по центру — не закрывает кнопки шапки, чат-кнопку и приветствие в боковом меню */
 .mode-badge {
   position: fixed;
   bottom: calc(8px + env(safe-area-inset-bottom));
-  left: 8px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 50;
   padding: 3px 8px;
   border-radius: 8px;
