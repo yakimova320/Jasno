@@ -111,5 +111,5 @@ test('продление срока: прошедший срок отклоня�
   await expect(page.getByTestId('draft-stale')).toBeVisible();
   await page.getByRole('button', { name: 'Собрать заново' }).click();
   await expect(page.getByTestId('draft-stale')).toHaveCount(0);
-  await expect(page.getByTestId('german-text')).toContainText('Neue Str. 5, 10117 Berlin');
+  await expect(page.getByTestId('german-text')).toContainText('Neue Str. 5\n10117 Berlin');
 });

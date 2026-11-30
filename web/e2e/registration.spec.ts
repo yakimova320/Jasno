@@ -109,7 +109,7 @@ test('профиль: изменение сохраняется, обязате�
   await page.getByLabel('Улица и номер дома').fill('Neue Str. 2');
   await page.getByLabel('Индекс').fill('20095');
   await page.getByLabel('Город').fill('Hamburg');
-  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Сохранено' }),
   ).toBeVisible();
@@ -130,12 +130,12 @@ test('профиль: изменение сохраняется, обязате�
   );
 
   await page.getByLabel('Фамилия', { exact: true }).fill('Петрова');
-  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(page.locator('#p-last-error')).toHaveText(
     'Введите фамилию латинскими буквами',
   );
   await page.getByLabel('Фамилия', { exact: true }).fill('');
-  await page.getByRole('button', { name: 'Сохранить' }).click();
+  await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(page.locator('#p-last-error')).toHaveText(
     'Введите фамилию латинскими буквами',
   );
