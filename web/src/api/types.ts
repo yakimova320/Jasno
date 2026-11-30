@@ -3,14 +3,6 @@
  * Повторяют ТЗ v2 раздел 7–8 и ТЗ v4 раздел 8–9. Если сервер меняет ответ, меняется и этот файл.
  */
 
-export type LlmMode = 'demo' | 'openai';
-
-export interface Health {
-  ok: true;
-  llmMode: LlmMode;
-  version: string;
-}
-
 export interface Profile {
   firstName?: string;
   lastName?: string;
@@ -89,13 +81,6 @@ export interface CaseSuggestion {
   caseId: string;
   title: string;
   reason: string;
-}
-
-export interface UploadResult {
-  letter: Letter;
-  claims: Claim[];
-  deadlines: Deadline[];
-  suggestions: CaseSuggestion[];
 }
 
 /** Статус дела, который считает сервер (ТЗ v4 раздел 8). */
@@ -177,13 +162,6 @@ export interface CaseDetail extends CaseSummary {
 export interface HistoryItem extends TimelineItem {
   caseId: string;
   caseTitle: string;
-}
-
-export interface AssistantAnswer {
-  answer: string;
-  links: { label: string; path: string }[];
-  cardIds: string[];
-  showRegister: boolean;
 }
 
 // ---------- Письмо из API (B05, B06): GET /letters/:id и POST /letters ----------

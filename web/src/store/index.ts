@@ -27,14 +27,13 @@ export function createStore(preloadedSession?: SessionState) {
   const listener = createListenerMiddleware();
   listener.startListening({
     matcher: isAnyOf(signedIn, signedOut, sessionExpired),
-    effect: (action, { dispatch, getState }) => {
+    effect: (_action, { dispatch, getState }) => {
       abortAllRequests();
       clearUploadFiles();
       // E01: ключи архива только в памяти; при смене или конце сессии стираются
       lockKeyring();
       dispatch(api.util.resetApiState());
       writeStoredToken((getState() as { session: SessionState }).session.token);
-      void action;
     },
   });
 

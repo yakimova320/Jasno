@@ -264,7 +264,6 @@ export const OutgoingRecipientSchema = z
       .refine((v) => !/…|\.\.\./.test(v), { message: 'Без многоточия: напишите полностью' }),
   })
   .strict();
-export type OutgoingRecipient = z.infer<typeof OutgoingRecipientSchema>;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 function isRealDate(v: string): boolean {

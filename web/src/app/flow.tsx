@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { DraftKind } from '../api/types';
 import { useSession } from '../store';
 import { t } from '../i18n';
 
@@ -34,8 +33,6 @@ interface FlowValue {
   /** Сдвинуть страницу на одну позицию: -1 выше, +1 ниже. */
   movePage: (id: string, by: -1 | 1) => void;
   clearFiles: () => void;
-  answer: { kind: DraftKind; question: string };
-  setAnswer: (a: { kind: DraftKind; question: string }) => void;
 }
 
 const FlowContext = createContext<FlowValue | null>(null);
@@ -45,7 +42,6 @@ const release = (pages: PickedFile[]) => pages.forEach((p) => URL.revokeObjectUR
 
 export function FlowProvider({ children }: { children: ReactNode }) {
   const [pages, setPages] = useState<PickedFile[]>([]);
-  const [answer, setAnswer] = useState<{ kind: DraftKind; question: string }>({ kind: 'CLARIFICATION', question: '' });
   const pagesRef = useRef(pages);
   pagesRef.current = pages;
 
@@ -103,15 +99,14 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     if (lastToken.current === token) return;
     lastToken.current = token;
     clearFiles();
-    setAnswer({ kind: 'CLARIFICATION', question: '' });
   }, [token, clearFiles]);
 
   // Уход со страницы: освободить адреса превью.
   useEffect(() => () => release(pagesRef.current), []);
 
   const value = useMemo(
-    () => ({ pages, addFiles, removePage, movePage, clearFiles, answer, setAnswer }),
-    [pages, addFiles, removePage, movePage, clearFiles, answer],
+    () => ({ pages, addFiles, removePage, movePage, clearFiles }),
+    [pages, addFiles, removePage, movePage, clearFiles],
   );
   return <FlowContext.Provider value={value}>{children}</FlowContext.Provider>;
 }

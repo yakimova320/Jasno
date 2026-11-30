@@ -313,20 +313,6 @@ textarea {
   border-radius: 3px;
 }
 
-/* Подпись для функций, которые ещё не подключены */
-.demo-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #fcefc9;
-  color: #7a5a10;
-  font-size: 12px;
-  font-weight: 700;
-}
-
 /* UX 30.11 (#179): внизу по центру — не закрывает кнопки шапки, чат-кнопку и приветствие в боковом меню */
 .mode-badge {
   position: fixed;

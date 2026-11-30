@@ -9,8 +9,8 @@ import { Illustration } from '../../components/Watercolor';
 import { AiConsentCard } from '../../components/consent';
 import { LetterOriginals } from '../../components/LetterOriginals';
 import { ErrorAlert, Loading, PageHeader } from '../../components/ui';
-import { formatDate } from '../../lib/dates';
-import { CLAIM_KIND } from '../../lib/labels';
+import { formatDate, parseGermanDate } from '../../lib/dates';
+import { CLAIM_KIND, DEADLINE_KIND } from '../../lib/labels';
 import {
   useAssignLetterMutation,
   useCabinetQuery,
@@ -430,13 +430,6 @@ export function ScanReadingPage() {
 
 type Decision = 'ok' | 'wrong';
 
-const DEADLINE_KIND: Record<string, string> = {
-  REPLY: t('ответить'),
-  DOCUMENTS: t('прислать документы'),
-  OBJECTION: t('возражение'),
-  FOLLOW_UP: t('напоминание'),
-};
-
 /** Состояние факта по данным сервера. Локальная отметка «Верно» статус не меняет. */
 function ClaimStatusChip({ claim }: { claim: LetterClaim }) {
   if (claim.status === 'CONFIRMED') return <span className="status status--done">{t('Подтверждено')}</span>;
@@ -449,14 +442,7 @@ function ClaimStatusChip({ claim }: { claim: LetterClaim }) {
 export function parseUserValue(kind: LetterClaim['kind'], raw: string): { value: string } | { error: string } {
   const v = raw.trim();
   if (!v) return { error: t('Введите значение') };
-  if (kind === 'DEADLINE' || kind === 'LETTER_DATE') {
-    const m = /^(\d{1,2})[.,](\d{1,2})[.,](\d{4})$/.exec(v);
-    if (!m) return { error: t('Дата в формате ТТ.ММ.ГГГГ') };
-    const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
-    const date = new Date(Date.UTC(y, mo - 1, d));
-    if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return { error: t('Такой даты нет') };
-    return { value: `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
-  }
+  if (kind === 'DEADLINE' || kind === 'LETTER_DATE') return parseGermanDate(v);
   if (kind === 'AMOUNT') {
     const n = v.replace(/\s|€|EUR/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
     if (!/^\d+(\.\d{1,2})?$/.test(n)) return { error: t('Сумма числом, например 120,50') };

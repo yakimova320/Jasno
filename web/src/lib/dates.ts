@@ -54,3 +54,13 @@ export function formatDateTime(isoDateTime: string): string {
     minute: '2-digit',
   }).format(new Date(isoDateTime));
 }
+
+/** ТТ.ММ.ГГГГ (точки или запятые с клавиатуры iPhone) → ГГГГ-ММ-ДД; дата должна существовать. */
+export function parseGermanDate(raw: string): { value: string } | { error: string } {
+  const m = /^(\d{1,2})[.,](\d{1,2})[.,](\d{4})$/.exec(raw.trim());
+  if (!m) return { error: t('Дата в формате ТТ.ММ.ГГГГ') };
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return { error: t('Такой даты нет') };
+  return { value: `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` };
+}

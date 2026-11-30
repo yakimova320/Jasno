@@ -24,8 +24,7 @@
     "db:studio": "pnpm --filter jasno-api db:studio",
     "db:seed": "pnpm --filter jasno-api db:seed",
     "db:up": "docker compose up -d --wait db",
-    "db:down": "docker compose stop db",
-    "llm:check": "pnpm --filter jasno-api llm:check"
+    "db:down": "docker compose stop db"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

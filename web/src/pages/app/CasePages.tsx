@@ -5,6 +5,7 @@ import type { ApiCaseDetail, ApiHistoryItem, CaseStage, HistoryGroup, LetterClai
 import { Icon } from '../../components/Icon';
 import { ErrorAlert, Loading, PageHeader, StageChip } from '../../components/ui';
 import { daysUntil, deadlineText, formatDate, formatDateTime, todayBerlin } from '../../lib/dates';
+import { DEADLINE_KIND } from '../../lib/labels';
 import {
   useCaseDetailQuery,
   useCasesQuery,
@@ -34,13 +35,6 @@ const STAGE_HINT: Partial<Record<CaseStage, string>> = {
   REPLY: t('Ведомство ждёт ваш ответ.'),
   NEEDS_CHECK: t('Проверьте факты письма: черновик собирается только из подтверждённых.'),
   WAITING: t('Вы ответили. Теперь ход за ведомством.'),
-};
-
-const DEADLINE_KIND: Record<string, string> = {
-  REPLY: t('ответить'),
-  DOCUMENTS: t('прислать документы'),
-  OBJECTION: t('возражение'),
-  FOLLOW_UP: t('напоминание'),
 };
 
 export type DeadlineState = 'unconfirmed' | 'done' | 'overdue' | 'active';

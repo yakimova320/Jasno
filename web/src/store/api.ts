@@ -42,7 +42,6 @@ import type {
   ReminderChannel,
   CaseDetail,
   CaseSummary,
-  Health,
   HistoryGroup,
   HistoryPageResult,
   LetterDetail,
@@ -106,13 +105,6 @@ export const api = createApi({
   baseQuery: apiBaseQuery,
   tagTypes: ['Cabinet', 'Case', 'History', 'Letters', 'Letter', 'Draft', 'Chat', 'Calendar'],
   endpoints: (b) => ({
-    health: b.query<Health, void>({
-      queryFn: (_a, _api, _x, base) =>
-        isMock
-          ? ok<Health>({ ok: true, llmMode: 'demo', version: 'mock' })
-          : (base({ path: '/health', auth: false }) as Promise<Result<Health>>),
-    }),
-
     // ---------- Регистрация и вход (B03) ----------
 
     register: b.mutation<
@@ -302,19 +294,6 @@ export const api = createApi({
           ? ok(mockCalendar)
           : (base({ path: '/cabinet/calendar' }) as Promise<Result<CalendarSettings>>),
       providesTags: ['Calendar'],
-    }),
-
-    /** Создать ссылку на календарь или заменить её новой: старая перестаёт работать. */
-    resetCalendarLink: b.mutation<CalendarSettings, void>({
-      queryFn: async (_a, _api, _x, base) => {
-        if (isMock) {
-          await wait();
-          mockCalendar = { ...mockCalendar, feedPath: `/calendar/mock${Date.now()}.ics` };
-          return ok(mockCalendar);
-        }
-        return base({ method: 'POST', path: '/cabinet/calendar/token' }) as Promise<Result<CalendarSettings>>;
-      },
-      invalidatesTags: ['Calendar'],
     }),
 
     removeCalendarLink: b.mutation<CalendarSettings, void>({
@@ -519,7 +498,6 @@ export const api = createApi({
       },
     }),
 
-    /** «Очистить разговор». */
     /** KORR 25.11: вопрос с главной без входа. Прошлые реплики присылает сайт, сервер ничего не хранит. */
     askPublicChat: b.mutation<
       PublicChatReply,
@@ -558,6 +536,7 @@ export const api = createApi({
       },
     }),
 
+    /** «Очистить разговор». */
     clearChat: b.mutation<void, void>({
       queryFn: (_a, _api, _x, base) => {
         if (isMock) {
@@ -607,7 +586,6 @@ export const api = createApi({
       },
     }),
 
-    /** Полное удаление письма. «Оставить во входящих» запроса не требует: письмо уже во входящих. */
     /** «В дело»: существующее дело или новое. Факты и сроки переходят вместе с письмом. */
     assignLetter: b.mutation<
       { caseId: string; changed: boolean },
@@ -638,6 +616,7 @@ export const api = createApi({
       ],
     }),
 
+    /** Полное удаление письма. «Оставить во входящих» запроса не требует: письмо уже во входящих. */
     deleteLetter: b.mutation<void, string>({
       queryFn: async (id, _api, _x, base) => {
         if (isMock) return ok(mockDelete(id));
@@ -888,17 +867,6 @@ export const api = createApi({
       ],
     }),
 
-    /** B12: файл календаря срока. Ответ — временный адрес blob:, его освобождает экран. */
-    deadlineIcs: b.mutation<string, string>({
-      queryFn: (id, _api, _x, base) =>
-        isMock
-          ? { error: apiError('NOT_CONNECTED') }
-          : (base({
-              path: `/deadlines/${encodeURIComponent(id)}/ics`,
-              binary: true,
-            }) as Promise<Result<string>>),
-    }),
-
     /** Черновик (текст, основания-снимок, stale). Перед копированием экран запрашивает его заново. */
     draft: b.query<ApiDraft, string>({
       queryFn: (id, _api, _x, base) => {
@@ -964,7 +932,6 @@ export const api = createApi({
 export type { RequestArgs };
 
 export const {
-  useHealthQuery,
   useRegisterMutation,
   useLoginMutation,
   useLogoutMutation,
@@ -992,7 +959,6 @@ export const {
   useEditDraftMutation,
   useReportSentMutation,
   useSetDeadlineDoneMutation,
-  useDeadlineIcsMutation,
   useLettersQuery,
   useLetterQuery,
   useConfirmClaimsMutation,
@@ -1010,7 +976,6 @@ export const {
   useSetAiConsentMutation,
   useSetLanguageMutation,
   useCalendarSettingsQuery,
-  useResetCalendarLinkMutation,
   useRemoveCalendarLinkMutation,
   useSetReminderChannelMutation,
 } = api;
