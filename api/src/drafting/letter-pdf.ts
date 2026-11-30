@@ -1,10 +1,11 @@
+import { recipientLineIndex } from '@jasno/shared';
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import { ApiError } from '../common/api-error.js';
 
 /*
  * B15: PDF письма для печати (ТЗ v2 раздел 8, ТЗ v3 раздел 8: GET /drafts/:id/pdf).
  * Только немецкий текст проверенного черновика, A4, поля по DIN 5008 (слева 25 мм, справа 20 мм),
- * строка «Betreff» жирным, место для подписи после «Mit freundlichen Grüßen».
+ * строка «Betreff» и название адресата (#179) жирным, место для подписи после «Mit freundlichen Grüßen».
  * Шрифт Helvetica (стандартный, кодировка WinAnsi): немецкие буквы, «„“», €. Знаки вне этой
  * кодировки (например, кириллица в адресе) не подменяются молча: 422 PDF_UNSUPPORTED_CHARS.
  * В метаданные не пишутся имя и другие личные данные.
@@ -128,8 +129,9 @@ export async function buildLetterPdf(input: LetterPdfInput): Promise<Buffer> {
   // Пустые строки в конце не печатаем
   while (lines.length > 0 && lines[lines.length - 1].trim() === '') lines.pop();
   let signed = false;
-  for (const line of lines) {
-    draw(line, /^Betreff:/.test(line) ? bold : regular);
+  const recipient = recipientLineIndex(text);
+  for (const [i, line] of lines.entries()) {
+    draw(line, /^Betreff:/.test(line) || i === recipient ? bold : regular);
     if (!signed && line.trim() === GREETING) {
       signature();
       signed = true;

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  authorityAddressLines,
   formatIban,
   OUTGOING_TEMPLATES,
   outgoingTemplate,
@@ -140,6 +141,7 @@ export class DraftsService {
     if (confirmed.length === 0) throw new ApiError('NO_CONFIRMED_CLAIMS');
     const today = toIsoDate(berlinToday());
     const profile = await this.profile(cabinetId);
+    const authorityAddress = await this.authorityAddress(cabinetId, input.letterId, confirmed);
 
     let built: BuiltDraft;
     let options: Omit<SnapshotJson, 'letterId' | 'claims'>;
@@ -160,6 +162,7 @@ export class DraftsService {
         questionId: input.questionId,
         amountClaimId,
         today,
+        authorityAddress,
       });
       options = { questionId: input.questionId };
       templateId = `clarification.${input.questionId}`;
@@ -179,6 +182,7 @@ export class DraftsService {
         today,
         deadlineClaimId,
         extensionReason: reason,
+        authorityAddress,
       });
       options = {
         ...(reason ? { reason } : {}),
@@ -191,6 +195,7 @@ export class DraftsService {
       confirmed,
       profile,
       today,
+      extraSources: authorityAddress,
     });
     if (!report.passed) throw new ApiError('DRAFT_VERIFICATION_FAILED', report);
     const version = sourcesVersion(confirmed, profile);
@@ -316,6 +321,9 @@ export class DraftsService {
       confirmed,
       profile,
       today: created,
+      extraSources: snap.letterId
+        ? await this.authorityAddress(cabinetId, snap.letterId, confirmed)
+        : [],
     });
     if (!report.passed) throw new ApiError('DRAFT_VERIFICATION_FAILED', report);
 
@@ -739,6 +747,26 @@ export class DraftsService {
     throw new ApiError('VALIDATION_FAILED', {
       fields: { amountClaimId: 'Выберите сумму, о которой спросить' },
     });
+  }
+
+  /**
+   * #179: улица и «Индекс Город» ведомства из текста входящего письма, только кодом.
+   * Нет подтверждённого ведомства или блока с индексом: пусто, в письме остаётся одно название.
+   */
+  private async authorityAddress(
+    cabinetId: string,
+    letterId: string,
+    confirmed: ConfirmedClaim[],
+  ): Promise<string[]> {
+    const authority = confirmed.find((c) => c.kind === 'AUTHORITY');
+    if (!authority) return [];
+    const row = await this.db.letter.findFirst({
+      where: { id: letterId, cabinetId },
+      select: { rawText: true },
+    });
+    if (!row) return [];
+    const { rawText } = await this.vault.open(cabinetId, row);
+    return authorityAddressLines(rawText, authority.value);
   }
 
   private async profile(cabinetId: string): Promise<SenderProfile> {

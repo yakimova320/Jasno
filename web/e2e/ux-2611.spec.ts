@@ -133,17 +133,17 @@ test('кабинет 390 px: в шапке только логотип, меню
   expect(await page.evaluate(noHScroll)).toBe(true);
 });
 
-test('язык с клавиатуры: ↓ открывает, Enter выбирает; у AR нет флага, у RU/UA/DE есть', async ({ page }) => {
+test('язык с клавиатуры: ↓ открывает, Enter выбирает; без флагов (UX 30.11)', async ({ page }) => {
   await page.goto('/');
   const sw = page.getByTestId('lang-switcher');
-  await expect(sw.locator('svg[data-flag="ru"]')).toBeVisible();
+  await expect(sw).toContainText('RU');
+  await expect(sw.locator('svg[data-flag]')).toHaveCount(0);
   await sw.focus();
   await page.keyboard.press('ArrowDown');
   const list = page.getByTestId('lang-list');
   await expect(list).toBeFocused();
-  for (const code of ['ru', 'uk', 'de', 'tr', 'es', 'cs'])
-    await expect(list.locator(`[data-lang="${code}"] svg[data-flag="${code}"]`)).toHaveCount(1);
-  await expect(list.locator('[data-lang="ar"] svg')).toHaveCount(0);
+  await expect(list.locator('svg')).toHaveCount(0);
+  await expect(list.locator('[data-lang="de"]')).toContainText('DE');
   await page.keyboard.press('Escape');
   await expect(list).toHaveCount(0);
   await expect(sw).toBeFocused();

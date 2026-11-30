@@ -1,5 +1,6 @@
 import {
   formatIban,
+  formatPostalAddress,
   outgoingTemplate,
   type OutgoingTemplateId,
 } from '@jasno/shared';
@@ -262,7 +263,8 @@ export function buildOutgoing(input: OutgoingBuildInput): BuiltDraft {
           };
     return [
       name,
-      input.profile.address,
+      // #179: адрес отправителя в две строки (улица, индекс и город); адресат — строки как ввёл человек
+      formatPostalAddress(input.profile.address),
       ...senderNumbers,
       '',
       ...(recipient ? [recipient.value] : []),

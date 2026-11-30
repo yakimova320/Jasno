@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { formatIban, OutgoingSchema, type OutgoingInput, type OutgoingTemplate } from '@jasno/shared';
+import { formatIban, formatPostalAddress, OutgoingSchema, type OutgoingInput, type OutgoingTemplate } from '@jasno/shared';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
@@ -159,6 +159,7 @@ function WriteForm({ tpl }: { tpl: OutgoingTemplate }) {
             id="w-recipient-address"
             label={t('Адрес')}
             hint={t('Улица или Postfach, индекс и город — с конверта или из письма ведомства')}
+            placeholder={'Musterweg 10\n12345 Musterstadt'}
             registration={register('recipient.address')}
             error={errors.recipient?.address}
           />
@@ -207,12 +208,13 @@ function WriteForm({ tpl }: { tpl: OutgoingTemplate }) {
         <>
           <section className="card stack-s" aria-label={t('Данные письма')} data-testid="write-check">
             <span className="eyebrow">{t('Отправитель (из профиля)')}</span>
-            <span>
-              {profile ? `${profile.firstName} ${profile.lastName}, ${profile.address}` : '…'}
+            {/* #179: как в шапке письма — имя, улица, индекс и город отдельными строками */}
+            <span style={{ whiteSpace: 'pre-wrap' }} data-testid="write-sender">
+              {profile ? `${profile.firstName} ${profile.lastName}\n${formatPostalAddress(profile.address ?? "")}` : '…'}
             </span>
             <span className="eyebrow">{t('Кому')}</span>
-            <span style={{ whiteSpace: 'pre-wrap' }}>
-              {values.recipient.name}
+            <span style={{ whiteSpace: 'pre-wrap' }} data-testid="write-recipient">
+              <strong>{values.recipient.name}</strong>
               {'\n'}
               {values.recipient.address}
             </span>
