@@ -564,7 +564,8 @@ export class DraftsService {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: { claimSnapshot: true },
     });
-    if (draftId && !source) throw new ApiError('NOT_FOUND');
+    // своего письма в деле нет (или черновик не из этого дела): 404, как раньше для дела без своего письма
+    if (!source) throw new ApiError('NOT_FOUND');
     const snap = (source?.claimSnapshot ?? {}) as Partial<SnapshotJson>;
     if (!snap.outgoing) throw new ApiError('NO_CONFIRMED_CLAIMS');
     const confirmed = await this.claims.getConfirmedOutgoing(
