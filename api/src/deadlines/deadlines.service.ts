@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ApiError } from '../common/api-error.js';
 import { toIsoDate } from '../common/berlin-date.js';
 import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
+import { recordCaseEvent } from '../cases/case-events.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { cabinetLanguage } from '../common/language.js';
 import { caseLine, deadlineCheckNote, deadlineSummary, plainOrNull } from './deadline-text.js';
@@ -60,19 +61,12 @@ export class DeadlinesService {
       });
       if (done) await cancelReminderAttempts(tx, { id });
       if (res.count !== 1 || !d.caseId) return;
-      await tx.event.create({
-        data: done
-          ? { caseId: d.caseId, type: 'DEADLINE_DONE', details: { deadlineId: id } }
-          : {
-              caseId: d.caseId,
-              type: 'REVISION',
-              details: { deadlineId: id, text: 'Срок снова открыт' },
-            },
-      });
-      await tx.case.update({
-        where: { id: d.caseId },
-        data: { updatedAt: new Date() },
-      });
+      await recordCaseEvent(
+        tx,
+        d.caseId,
+        done ? 'DEADLINE_DONE' : 'REVISION',
+        done ? { deadlineId: id } : { deadlineId: id, text: 'Срок снова открыт' },
+      );
     });
     return { id, caseId: d.caseId, date: toIsoDate(d.date), done };
   }

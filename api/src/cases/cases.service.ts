@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ApiError } from '../common/api-error.js';
+import { addCaseEvent, touchCase } from './case-events.js';
 import { berlinToday, toIsoDate } from '../common/berlin-date.js';
 import { StorageService } from '../documents/storage.service.js';
 import type { Prisma } from '../generated/prisma/client.js';
@@ -272,21 +273,15 @@ export class CasesService {
       await tx.event.updateMany(move);
       await tx.message.updateMany(move);
       await tx.llmCall.updateMany({ where: { caseId, cabinetId }, data: { caseId: targetId } });
-      await tx.event.create({
-        data: {
-          caseId: targetId,
-          type: 'REVISION',
-          details: {
-            text: lettersMoved > 0 ? MERGE_TEXT_WITH_LETTERS : MERGE_TEXT,
-            merged: { drafts: drafts.length, letters: lettersMoved },
-          },
-        },
+      await addCaseEvent(tx, targetId, 'REVISION', {
+        text: lettersMoved > 0 ? MERGE_TEXT_WITH_LETTERS : MERGE_TEXT,
+        merged: { drafts: drafts.length, letters: lettersMoved },
       });
       await tx.case.delete({ where: { id: caseId } });
       // E01: ключ исходного дела больше не нужен (как при удалении дела)
       if (source.keyId)
         await tx.documentKey.deleteMany({ where: { id: source.keyId, cabinetId } });
-      await tx.case.update({ where: { id: targetId }, data: { updatedAt: new Date() } });
+      await touchCase(tx, targetId);
     });
     return { caseId: targetId };
   }

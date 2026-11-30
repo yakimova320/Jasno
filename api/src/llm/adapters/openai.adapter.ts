@@ -65,41 +65,16 @@ export class OpenAiAdapter implements LlmAdapter {
             })),
           ];
 
-    let res: Response;
-    try {
-      res = await this.fetchFn(
-        `${this.options.baseUrl.replace(/\/$/, '')}/chat/completions`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${this.options.apiKey}`,
-          },
-          body: JSON.stringify({
-            model: request.model ?? this.model,
-            messages: [
-              { role: 'system', content: request.system },
-              { role: 'user', content: user },
-            ],
-            ...(this.anthropic
-              ? {}
-              : { response_format: { type: 'json_object' }, temperature: 0 }),
-          }),
-          signal: AbortSignal.timeout(this.options.timeoutMs),
-        },
-      );
-    } catch (e) {
-      const timeout =
-        e instanceof Error &&
-        (e.name === 'TimeoutError' || e.name === 'AbortError');
-      throw new AdapterError(
-        timeout ? 'TIMEOUT' : 'NETWORK',
-        timeout ? 'Модель не ответила вовремя' : 'Нет связи с моделью',
-      );
-    }
-
-    if (!res.ok) throw await toAdapterError(res);
-
+    const res = await this.post('/chat/completions', {
+      model: request.model ?? this.model,
+      messages: [
+        { role: 'system', content: request.system },
+        { role: 'user', content: user },
+      ],
+      ...(this.anthropic
+        ? {}
+        : { response_format: { type: 'json_object' }, temperature: 0 }),
+    });
     const body = (await res.json().catch(() => null)) as {
       choices?: { message?: { content?: string | null } }[];
       usage?: { prompt_tokens?: number; completion_tokens?: number };
@@ -116,34 +91,11 @@ export class OpenAiAdapter implements LlmAdapter {
 
   /** L05: векторы через OpenAI-совместимый /embeddings (у Gemini есть тот же адрес). */
   async embed(request: EmbedRequest): Promise<EmbedResponse> {
-    let res: Response;
-    try {
-      res = await this.fetchFn(
-        `${this.options.baseUrl.replace(/\/$/, '')}/embeddings`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${this.options.apiKey}`,
-          },
-          body: JSON.stringify({
-            model: this.embedModel,
-            input: request.texts,
-            dimensions: EMBEDDING_DIM,
-          }),
-          signal: AbortSignal.timeout(this.options.timeoutMs),
-        },
-      );
-    } catch (e) {
-      const timeout =
-        e instanceof Error &&
-        (e.name === 'TimeoutError' || e.name === 'AbortError');
-      throw new AdapterError(
-        timeout ? 'TIMEOUT' : 'NETWORK',
-        timeout ? 'Модель не ответила вовремя' : 'Нет связи с моделью',
-      );
-    }
-    if (!res.ok) throw await toAdapterError(res);
+    const res = await this.post('/embeddings', {
+      model: this.embedModel,
+      input: request.texts,
+      dimensions: EMBEDDING_DIM,
+    });
     const body = (await res.json().catch(() => null)) as {
       data?: { index?: number; embedding?: unknown }[];
       usage?: { prompt_tokens?: number };
@@ -158,6 +110,35 @@ export class OpenAiAdapter implements LlmAdapter {
     )
       throw new AdapterError('SERVER', 'Векторы не подходят');
     return { vectors: vectors as number[][], tokensIn: body?.usage?.prompt_tokens };
+  }
+
+  /**
+   * Один POST к провайдеру: адрес, ключ, JSON, тайм-аут. Сетевая ошибка и тайм-аут → AdapterError,
+   * ответ не 2xx → toAdapterError. Повторов здесь нет: их решает LlmService.
+   */
+  private async post(path: string, body: unknown): Promise<Response> {
+    let res: Response;
+    try {
+      res = await this.fetchFn(`${this.options.baseUrl.replace(/\/$/, '')}${path}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${this.options.apiKey}`,
+        },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(this.options.timeoutMs),
+      });
+    } catch (e) {
+      const timeout =
+        e instanceof Error &&
+        (e.name === 'TimeoutError' || e.name === 'AbortError');
+      throw new AdapterError(
+        timeout ? 'TIMEOUT' : 'NETWORK',
+        timeout ? 'Модель не ответила вовремя' : 'Нет связи с моделью',
+      );
+    }
+    if (!res.ok) throw await toAdapterError(res);
+    return res;
   }
 }
 

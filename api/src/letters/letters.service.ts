@@ -14,6 +14,7 @@ import { checkSummary, summaryForEmbedding } from '../archive/summary-check.js';
 import { sealClaim } from '../crypto/claim-fields.js';
 import { VaultService } from '../crypto/vault.service.js';
 import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
+import { addCaseEvent, recordCaseEvent } from '../cases/case-events.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { assertAiConsent } from '../cabinet/ai-consent.js';
 import { cabinetLanguage, languageVariables } from '../common/language.js';
@@ -370,7 +371,7 @@ export class LettersService {
         changed.push(...toChange);
         // История дела: только реально изменённые факты, повтор события не создаёт.
         if (letter.caseId)
-          await addEvent(
+          await addCaseEvent(
             tx,
             letter.caseId,
             target === 'CONFIRMED' ? 'CLAIM_CONFIRMED' : 'CLAIM_REJECTED',
@@ -461,7 +462,7 @@ export class LettersService {
       }
       await this.invalidate(tx, letter, [old.id]);
       if (letter.caseId)
-        await addEvent(tx, letter.caseId, 'REVISION', {
+        await addCaseEvent(tx, letter.caseId, 'REVISION', {
           letterId,
           claimId: created.id,
           text: 'Факт исправлен',
@@ -486,12 +487,7 @@ export class LettersService {
       await this.db.$transaction(async (tx) => {
         const letter = await this.ownLetter(tx, cabinetId, letterId);
         if (letter.caseId === null) return;
-        await this.invalidate(tx, letter, 'all');
-        await addEvent(tx, letter.caseId, 'REVISION', {
-          letterId,
-          text: 'Письмо убрано из дела во входящие',
-        });
-        await touchCase(tx, letter.caseId);
+        await this.leaveCase(tx, letter, 'Письмо убрано из дела во входящие');
         await tx.claim.updateMany({
           where: { letterId },
           data: { caseId: null },
@@ -522,13 +518,8 @@ export class LettersService {
     if (!letter) return false;
     await this.db.$transaction(async (tx) => {
       await this.invalidate(tx, letter, 'all');
-      if (letter.caseId) {
-        await addEvent(tx, letter.caseId, 'REVISION', {
-          letterId,
-          text: 'Письмо удалено',
-        });
-        await touchCase(tx, letter.caseId);
-      }
+      if (letter.caseId)
+        await recordCaseEvent(tx, letter.caseId, 'REVISION', { letterId, text: 'Письмо удалено' });
       await tx.llmCall.deleteMany({ where: { letterId } });
       await tx.letter.delete({ where: { id: letterId } });
       // E01: ключ письма больше не нужен (резюме удалено каскадом)
@@ -611,17 +602,10 @@ export class LettersService {
           },
         });
         targetId = created.id;
-        await addEvent(tx, targetId, 'CASE_CREATED_FROM_LETTER', { letterId });
+        await addCaseEvent(tx, targetId, 'CASE_CREATED_FROM_LETTER', { letterId });
       }
 
-      if (letter.caseId) {
-        await this.invalidate(tx, letter, 'all');
-        await addEvent(tx, letter.caseId, 'REVISION', {
-          letterId,
-          text: 'Письмо перенесено в другое дело',
-        });
-        await touchCase(tx, letter.caseId);
-      }
+      await this.leaveCase(tx, letter, 'Письмо перенесено в другое дело');
       await tx.letter.update({
         where: { id: letterId },
         data: { caseId: targetId },
@@ -634,8 +618,7 @@ export class LettersService {
         where: { letterId },
         data: { caseId: targetId },
       });
-      await addEvent(tx, targetId, 'LETTER_RECEIVED', { letterId });
-      await touchCase(tx, targetId);
+      await recordCaseEvent(tx, targetId, 'LETTER_RECEIVED', { letterId });
       return { caseId: targetId, changed: true };
     });
   }
@@ -677,6 +660,13 @@ export class LettersService {
    * черновики дела, которые используют затронутые факты, помечаются stale.
    * Действующие сроки не хранятся отдельно: они считаются из подтверждённых фактов при чтении.
    */
+  /** Письмо уходит из своего дела: объяснение и черновики дела устаревают, в истории запись. */
+  private async leaveCase(tx: Tx, letter: { id: string; caseId: string | null }, text: string): Promise<void> {
+    if (!letter.caseId) return;
+    await this.invalidate(tx, letter, 'all');
+    await recordCaseEvent(tx, letter.caseId, 'REVISION', { letterId: letter.id, text });
+  }
+
   private async invalidate(
     tx: Tx,
     letter: { id: string; caseId: string | null },
@@ -785,27 +775,3 @@ function toLetterView(row: {
   };
 }
 
-type EventType =
-  | 'LETTER_RECEIVED'
-  | 'CASE_CREATED_FROM_LETTER'
-  | 'CLAIM_CONFIRMED'
-  | 'CLAIM_REJECTED'
-  | 'REVISION';
-
-/** Событие истории дела. */
-export async function addEvent(
-  tx: Tx,
-  caseId: string,
-  type: EventType,
-  details: Record<string, unknown>,
-): Promise<void> {
-  await tx.event.create({ data: { caseId, type, details: details as object } });
-}
-
-/** Дело изменилось: обновить updatedAt (статус считается при чтении). */
-async function touchCase(tx: Tx, caseId: string): Promise<void> {
-  await tx.case.update({
-    where: { id: caseId },
-    data: { updatedAt: new Date() },
-  });
-}
