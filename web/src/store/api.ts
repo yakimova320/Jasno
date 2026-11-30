@@ -39,6 +39,7 @@ import type {
   SentVia,
   Cabinet,
   CalendarSettings,
+  ReminderChannel,
   CaseDetail,
   CaseSummary,
   Health,
@@ -68,7 +69,7 @@ const wait = (ms = 350): Promise<void> =>
 const ok = <T>(data: T): Result<T> => ({ data });
 const isMock = DATA_MODE === 'mock';
 /** K12: настройки календаря в режиме mock (в памяти страницы). */
-let mockCalendar: CalendarSettings = { feedPath: null, reminderEmail: true };
+let mockCalendar: CalendarSettings = { feedPath: null, reminderChannel: 'EMAIL' };
 /**
  * Загрузка фото: распознавание и извлечение фактов могут идти больше минуты.
  * Сервер делает до 3 попыток по LLM_TIMEOUT_MS (60 с): сайт ждёт чуть дольше сервера, иначе сдаётся
@@ -328,24 +329,25 @@ export const api = createApi({
       invalidatesTags: ['Calendar'],
     }),
 
-    setReminderEmail: b.mutation<CalendarSettings, boolean>({
-      queryFn: async (reminderEmail, _api, _x, base) => {
+    // REM-3011: один способ напоминания вместо галочки «письмо за 3 дня»
+    setReminderChannel: b.mutation<CalendarSettings, ReminderChannel>({
+      queryFn: async (reminderChannel, _api, _x, base) => {
         if (isMock) {
           await wait();
-          mockCalendar = { ...mockCalendar, reminderEmail };
+          mockCalendar = { ...mockCalendar, reminderChannel };
           return ok(mockCalendar);
         }
         return base({
           method: 'PATCH',
           path: '/cabinet/calendar',
-          body: { reminderEmail },
+          body: { reminderChannel },
         }) as Promise<Result<CalendarSettings>>;
       },
-      // галочка меняется сразу; при ошибке возвращается прежнее значение
-      async onQueryStarted(reminderEmail, { dispatch, queryFulfilled }) {
+      // выбор меняется сразу; при ошибке возвращается прежний
+      async onQueryStarted(reminderChannel, { dispatch, queryFulfilled }) {
         const patch = dispatch(
           api.util.updateQueryData('calendarSettings', undefined, (draft) => {
-            draft.reminderEmail = reminderEmail;
+            draft.reminderChannel = reminderChannel;
           }),
         );
         try {
@@ -984,5 +986,5 @@ export const {
   useCalendarSettingsQuery,
   useResetCalendarLinkMutation,
   useRemoveCalendarLinkMutation,
-  useSetReminderEmailMutation,
+  useSetReminderChannelMutation,
 } = api;

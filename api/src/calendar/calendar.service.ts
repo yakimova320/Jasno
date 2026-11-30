@@ -12,7 +12,7 @@ import {
   deadlineLink,
   deadlineSummary,
 } from '../deadlines/deadline-text.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { Prisma, ReminderChannel } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { buildFeed } from './calendar-feed.js';
 import { cancelReminderAttempts } from './reminder-cancel.js';
@@ -21,7 +21,8 @@ import { toLanguage } from '../common/language.js';
 export interface CalendarView {
   /** /calendar/<токен>.ics или null, если подписки нет */
   feedPath: string | null;
-  reminderEmail: boolean;
+  /** REM-3011: EMAIL — письмо Ja!sno, GOOGLE — событие в Google Календаре, NONE — не напоминать */
+  reminderChannel: ReminderChannel;
 }
 
 /** Токен из newToken(): 32 байта в base64url = 43 знака. */
@@ -67,17 +68,20 @@ export class CalendarService {
     @Inject(APP_CONFIG) private readonly config: Env,
   ) {}
 
-  private toView(c: { calendarToken: string | null; reminderEmail: boolean }): CalendarView {
+  private toView(c: {
+    calendarToken: string | null;
+    reminderChannel: ReminderChannel;
+  }): CalendarView {
     return {
       feedPath: c.calendarToken ? `/calendar/${c.calendarToken}.ics` : null,
-      reminderEmail: c.reminderEmail,
+      reminderChannel: c.reminderChannel,
     };
   }
 
   async view(cabinetId: string): Promise<CalendarView> {
     const c = await this.db.cabinet.findUniqueOrThrow({
       where: { id: cabinetId },
-      select: { calendarToken: true, reminderEmail: true },
+      select: { calendarToken: true, reminderChannel: true },
     });
     return this.toView(c);
   }
@@ -87,7 +91,7 @@ export class CalendarService {
     const c = await this.db.cabinet.update({
       where: { id: cabinetId },
       data: { calendarToken: newToken() },
-      select: { calendarToken: true, reminderEmail: true },
+      select: { calendarToken: true, reminderChannel: true },
     });
     return this.toView(c);
   }
@@ -96,18 +100,23 @@ export class CalendarService {
     const c = await this.db.cabinet.update({
       where: { id: cabinetId },
       data: { calendarToken: null },
-      select: { calendarToken: true, reminderEmail: true },
+      select: { calendarToken: true, reminderChannel: true },
     });
     return this.toView(c);
   }
 
-  async setReminderEmail(cabinetId: string, on: boolean): Promise<CalendarView> {
+  /** REM-3011: способ напоминания. Не письмо — выданная n8n попытка отменяется. */
+  async setReminderChannel(
+    cabinetId: string,
+    channel: ReminderChannel,
+  ): Promise<CalendarView> {
     const c = await this.db.cabinet.update({
       where: { id: cabinetId },
-      data: { reminderEmail: on },
-      select: { calendarToken: true, reminderEmail: true },
+      data: { reminderChannel: channel },
+      select: { calendarToken: true, reminderChannel: true },
     });
-    if (!on) await cancelReminderAttempts(this.db, { letter: { cabinetId } });
+    if (channel !== 'EMAIL')
+      await cancelReminderAttempts(this.db, { letter: { cabinetId } });
     return this.toView(c);
   }
 

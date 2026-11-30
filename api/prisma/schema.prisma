@@ -91,6 +91,12 @@ enum EventType {
   REVISION
 }
 
+enum ReminderChannel {
+  EMAIL
+  GOOGLE
+  NONE
+}
+
 model Cabinet {
   id                  String               @id @default(cuid())
   email               String               @unique // в нижнем регистре
@@ -118,8 +124,10 @@ model Cabinet {
   // K12: личная ссылка-подписка на календарь сроков (/calendar/<токен>.ics). null — подписки нет.
   // Хранится открыто: профиль показывает ссылку снова. Сброс выдаёт новый токен, старый адрес даёт 404.
   calendarToken       String?              @unique
-  // K12: письмо за remindDaysBefore дней до срока. По умолчанию включено (решение 24.11).
-  reminderEmail       Boolean              @default(true)
+  // REM-3011 (#177): один способ напоминания о сроках. EMAIL — письмо Ja!sno за remindDaysBefore
+  // дней (K12 / n8n L02), по умолчанию (решение 24.11). GOOGLE — человек сам сохраняет событие
+  // в Google Календаре по кнопке, писем нет. NONE — не напоминать.
+  reminderChannel     ReminderChannel      @default(EMAIL)
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
   passwordResetMails  PasswordResetMail[]

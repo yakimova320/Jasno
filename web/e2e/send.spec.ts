@@ -3,7 +3,8 @@ import { test } from './fixtures';
 import { API_URL, createUser, letters, signedIn } from './helpers';
 
 /*
- * B12: виды ответа, правка черновика с повторной проверкой, «Я отправил(а)», срок выполнен, «В Google Календарь».
+ * B12: виды ответа, правка черновика с повторной проверкой, «Я отправил(а)», срок выполнен, «В Google Календарь»
+ * (REM-3011: кнопка только при выборе напоминания через Google).
  * Настоящий API (demo). Письмо собирается со сроком «сегодня + 20 дней», чтобы тест не устаревал.
  */
 
@@ -119,6 +120,18 @@ test('срок на странице дела: выполнено и снова 
   const u = await createUser(request, 'gcal', `Anna${letters()}`);
   const { caseId } = await caseWithLetter(request, u.token, deadline);
   await signedIn(page, u.token);
+
+  // REM-3011: по умолчанию письмо Ja!sno — кнопок Google нет ни в деле, ни в кабинете
+  await page.goto(`/app/cases/${caseId}`);
+  await expect(page.getByRole('button', { name: 'Выполнено' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'В Google Календарь' })).toHaveCount(0);
+  await page.goto('/app');
+  const block = page.getByTestId('calendar-profile');
+  await expect(block.getByTestId('calendar-deadline')).toHaveCount(1);
+  await expect(block.getByRole('link', { name: 'В Google Календарь' })).toHaveCount(0);
+  // выбран Google Календарь — кнопки появляются
+  await block.getByLabel('Событием в Google Календаре').check();
+  await expect(block.getByRole('link', { name: 'В Google Календарь' })).toHaveCount(1);
   await page.goto(`/app/cases/${caseId}`);
 
   const link = page.getByRole('link', { name: 'В Google Календарь' });

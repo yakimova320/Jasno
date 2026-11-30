@@ -48,7 +48,7 @@ export function dueWhere(today: Date): Prisma.DeadlineWhereInput {
       gte: today,
       lte: new Date(today.getTime() + LOOKAHEAD_DAYS * DAY_MS),
     },
-    letter: { cabinet: { reminderEmail: true, deletingAt: null } },
+    letter: { cabinet: { reminderChannel: 'EMAIL', deletingAt: null } },
   };
 }
 

@@ -26,13 +26,17 @@ import { CurrentAuth, Public } from '../auth/session.guard.js';
 import { ApiError } from '../common/api-error.js';
 import { IpLimit } from '../common/ip-limits.js';
 import { ZodPipe } from '../common/zod.pipe.js';
+import type { ReminderChannel } from '../generated/prisma/client.js';
 import { CalendarService, type CalendarView } from './calendar.service.js';
 
-const PatchCalendarSchema = z.object({ reminderEmail: z.boolean() }).strict();
+/** REM-3011 (#177): один способ напоминания вместо галочки «письмо за 3 дня». */
+const PatchCalendarSchema = z
+  .object({ reminderChannel: z.enum(['EMAIL', 'GOOGLE', 'NONE']) })
+  .strict();
 
 const VIEW_EXAMPLE = {
   feedPath: '/calendar/Xk3...43знака.ics',
-  reminderEmail: true,
+  reminderChannel: 'EMAIL',
 };
 
 @ApiTags('Календарь')
@@ -43,7 +47,7 @@ export class CalendarSettingsController {
 
   @Get()
   @ApiOperation({
-    summary: 'Ссылка на календарь сроков и напоминания по e-mail (K12)',
+    summary: 'Ссылка на календарь сроков и способ напоминания (K12, REM-3011)',
     description: 'feedPath: null, пока ссылка не создана. Полный адрес = адрес API + feedPath.',
   })
   @ApiOkResponse({ schema: { example: VIEW_EXAMPLE } })
@@ -63,20 +67,24 @@ export class CalendarSettingsController {
 
   @Delete('token')
   @ApiOperation({ summary: 'Отключить ссылку на календарь (K12)' })
-  @ApiOkResponse({ schema: { example: { feedPath: null, reminderEmail: true } } })
+  @ApiOkResponse({ schema: { example: { feedPath: null, reminderChannel: 'EMAIL' } } })
   remove(@CurrentAuth() auth: AuthContext): Promise<CalendarView> {
     return this.calendar.removeToken(auth.cabinetId);
   }
 
   @Patch()
-  @ApiOperation({ summary: 'Включить или выключить напоминание по e-mail за 3 дня (K12)' })
-  @ApiBody({ schema: { example: { reminderEmail: false } } })
-  @ApiOkResponse({ schema: { example: { ...VIEW_EXAMPLE, reminderEmail: false } } })
+  @ApiOperation({
+    summary: 'Способ напоминания о сроках (REM-3011)',
+    description:
+      'EMAIL — письмо Ja!sno за 3 дня до срока; GOOGLE — событие в Google Календаре по кнопке, писем нет; NONE — не напоминать.',
+  })
+  @ApiBody({ schema: { example: { reminderChannel: 'GOOGLE' } } })
+  @ApiOkResponse({ schema: { example: { ...VIEW_EXAMPLE, reminderChannel: 'GOOGLE' } } })
   patch(
     @CurrentAuth() auth: AuthContext,
-    @Body(new ZodPipe(PatchCalendarSchema)) body: { reminderEmail: boolean },
+    @Body(new ZodPipe(PatchCalendarSchema)) body: { reminderChannel: ReminderChannel },
   ): Promise<CalendarView> {
-    return this.calendar.setReminderEmail(auth.cabinetId, body.reminderEmail);
+    return this.calendar.setReminderChannel(auth.cabinetId, body.reminderChannel);
   }
 }
 

@@ -18,7 +18,7 @@ import {
   useSetDeadlineDoneMutation,
 } from '../../store/api';
 import { LetterOriginals } from '../../components/LetterOriginals';
-import { deadlineEvent, GoogleEventButton } from '../../components/calendar';
+import { deadlineEvent, GoogleEventButton, useGoogleReminders } from '../../components/calendar';
 import { getLang, t, tMsg } from '../../i18n';
 
 /*
@@ -89,6 +89,7 @@ function DeadlineRow({
 /**
  * B12: действия с подтверждённым сроком — отметить выполненным (или открыть снова) и добавить в Google Календарь.
  * Поправка 26.11: вместо файла .ics — ссылка на готовое событие в Google Календаре.
+ * REM-3011: эта кнопка только у тех, кто выбрал напоминание через Google.
  */
 function DeadlineActions({
   caseId,
@@ -103,6 +104,8 @@ function DeadlineActions({
 }) {
   const [setDone, saving] = useSetDeadlineDoneMutation();
   const [error, setError] = useState<unknown>(null);
+  // REM-3011: кнопка Google только при выборе «Событием в Google Календаре»
+  const google = useGoogleReminders();
 
   async function toggle() {
     setError(null);
@@ -119,7 +122,7 @@ function DeadlineActions({
         <button type="button" className="btn btn--ghost btn--small" disabled={saving.isLoading} onClick={() => void toggle()}>
           <Icon name="check" size={16} /> {d.done ? t('Открыть срок снова') : t('Выполнено')}
         </button>
-        {!d.done && (
+        {!d.done && google && (
           <GoogleEventButton event={deadlineEvent({ date: d.date, kind: d.kind, authority, caseTitle, caseId })} />
         )}
       </div>

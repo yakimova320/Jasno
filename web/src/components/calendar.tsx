@@ -5,8 +5,9 @@ import {
   useCalendarSettingsQuery,
   useCasesQuery,
   useRemoveCalendarLinkMutation,
-  useSetReminderEmailMutation,
+  useSetReminderChannelMutation,
 } from '../store/api';
+import type { ReminderChannel } from '../api/types';
 import { daysUntil, deadlineText, formatDate, todayBerlin } from '../lib/dates';
 import { Icon } from './Icon';
 import { t } from '../i18n';
@@ -73,9 +74,34 @@ export function GoogleEventButton({ event, label }: { event: GoogleEvent; label?
   );
 }
 
+/** REM-3011: варианты выбора и пояснение к выбранному. */
+const CHANNELS: { value: ReminderChannel; label: string; hint: string }[] = [
+  {
+    value: 'EMAIL',
+    label: t('Письмом от Ja!sno за 3 дня до срока'),
+    hint: t('Письмо придёт на адрес вашего аккаунта. В письме только дата, вид срока, ведомство и ссылка на дело, без текста письма.'),
+  },
+  {
+    value: 'GOOGLE',
+    label: t('Событием в Google Календаре'),
+    hint: t('Нажмите «В Google Календарь» у срока: откроется Google Календарь с готовым событием, останется нажать «Сохранить». Уведомление поставит Google по вашим настройкам. Писем от Ja!sno не будет.'),
+  },
+  {
+    value: 'NONE',
+    label: t('Не напоминать'),
+    hint: t('Напоминаний не будет. Сроки по-прежнему видны в делах.'),
+  },
+];
+
+/** REM-3011: кнопки Google видны, только если выбран способ «Google Календарь». */
+export function useGoogleReminders(): boolean {
+  return useCalendarSettingsQuery().data?.reminderChannel === 'GOOGLE';
+}
+
 /**
  * K12, поправка 26.11: блок «Календарь и напоминания» в кабинете (/app#calendar).
- * Ближайшие сроки дел с кнопкой «В Google Календарь» и выключатель письма за 3 дня до срока.
+ * REM-3011 (#177): один способ напоминания — письмо Ja!sno, событие в Google Календаре или никак.
+ * Кнопка «В Google Календарь» у сроков только при выборе Google, чтобы не было двух напоминаний.
  * Подписка-лента .ics с сайта убрана: Google не может скачать её с локального адреса
  * и обновляет её часами. Старую ссылку, если она была, можно отключить.
  */
@@ -83,10 +109,11 @@ export function CalendarSection() {
   const settings = useCalendarSettingsQuery();
   const cases = useCasesQuery();
   const [removeLink, removeState] = useRemoveCalendarLinkMutation();
-  const [setReminder, reminderState] = useSetReminderEmailMutation();
+  const [setChannel, reminderState] = useSetReminderChannelMutation();
 
   const { hash } = useLocation();
   const data = settings.data;
+  const channel = data?.reminderChannel;
 
   // ссылка из профиля: /app#calendar
   useEffect(() => {
@@ -103,9 +130,28 @@ export function CalendarSection() {
   return (
     <div id="calendar" className="card stack-s" role="group" aria-labelledby="calendar-title" data-testid="calendar-profile">
       <h3 id="calendar-title">{t('Календарь и напоминания')}</h3>
-      <p className="small text-2">
-        {t('Нажмите «В Google Календарь» у срока: откроется Google Календарь с готовым событием, останется нажать «Сохранить». В событии только дата, вид срока, ведомство и название дела, без текста письма.')}
-      </p>
+
+      {data && (
+        <fieldset className="stack-s" data-testid="reminder-channel">
+          <legend>{t('Как напоминать о сроках?')}</legend>
+          {CHANNELS.map((c) => (
+            <label key={c.value} className="checkbox">
+              <input
+                type="radio"
+                name="reminder-channel"
+                value={c.value}
+                checked={channel === c.value}
+                disabled={reminderState.isLoading}
+                onChange={() => void setChannel(c.value)}
+              />
+              <span>{c.label}</span>
+            </label>
+          ))}
+          <p className="small text-2" aria-live="polite" data-testid="reminder-channel-hint">
+            {CHANNELS.find((c) => c.value === channel)?.hint}
+          </p>
+        </fieldset>
+      )}
 
       {error && (
         <div className="alert alert--error" role="alert">
@@ -127,14 +173,16 @@ export function CalendarSection() {
                   {c.title} · {deadlineText(c.nextDeadline!, today)}
                 </span>
               </span>
-              <GoogleEventButton
-                event={deadlineEvent({
-                  date: c.nextDeadline!,
-                  authority: c.authority,
-                  caseTitle: c.title,
-                  caseId: c.id,
-                })}
-              />
+              {channel === 'GOOGLE' && (
+                <GoogleEventButton
+                  event={deadlineEvent({
+                    date: c.nextDeadline!,
+                    authority: c.authority,
+                    caseTitle: c.title,
+                    caseId: c.id,
+                  })}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -158,20 +206,6 @@ export function CalendarSection() {
         </div>
       )}
 
-      {data && (
-        <div className="field">
-          <label className="checkbox" htmlFor="reminder-email">
-            <input
-              id="reminder-email"
-              type="checkbox"
-              checked={data.reminderEmail}
-              disabled={reminderState.isLoading}
-              onChange={(e) => void setReminder(e.target.checked)}
-            />
-            <span>{t('Напоминать письмом за 3 дня до срока')}</span>
-          </label>
-        </div>
-      )}
     </div>
   );
 }
