@@ -871,5 +871,13 @@
   "Важные документы, особенно о деньгах и личных делах, отправляйте заказным письмом с уведомлением о вручении (Einschreiben mit Rückschein). Или сдайте лично и попросите отметку о получении на копии.": "Wichtige Unterlagen, vor allem zu Geld und Persönlichem, schicken Sie als Einschreiben mit Rückschein. Oder geben Sie sie persönlich ab und lassen Sie den Empfang auf Ihrer Kopie bestätigen.",
   "Храните всё.": "Heben Sie alles auf.",
   "Письма, конверты, копии ответов и квитанции. В Ja!sno Plus можно будет хранить до 100 писем, включая ваши (скоро).": "Briefe, Umschläge, Kopien Ihrer Antworten und Belege. In Ja!sno Plus können Sie bald bis zu 100 Briefe speichern, auch Ihre eigenen.",
-  "Это общая информация, а не юридическая консультация. Если сомневаетесь, обратитесь в Migrationsberatung или Verbraucherzentrale.": "Das ist eine allgemeine Information und keine Rechtsberatung. Wenn Sie unsicher sind: Migrationsberatung oder Verbraucherzentrale."
+  "Это общая информация, а не юридическая консультация. Если сомневаетесь, обратитесь в Migrationsberatung или Verbraucherzentrale.": "Das ist eine allgemeine Information und keine Rechtsberatung. Wenn Sie unsicher sind: Migrationsberatung oder Verbraucherzentrale.",
+  "Свои письма": "Eigene Briefe",
+  "Добавить к существующему делу": "Zu einem bestehenden Vorgang hinzufügen",
+  "Выберите дело. Его название, ведомство и номер не изменятся.": "Wählen Sie einen Vorgang. Name, Amt und Nummer bleiben gleich.",
+  "В этом деле есть письма ведомства. Они тоже перейдут в выбранное дело вместе со сроками и историей.": "In diesem Vorgang gibt es Briefe vom Amt. Sie kommen mit Fristen und Verlauf auch in den gewählten Vorgang.",
+  "Это дело после переноса исчезнет из списка, всё из него будет в выбранном деле.": "Danach verschwindet dieser Vorgang aus der Liste. Alles daraus ist dann im gewählten Vorgang.",
+  "Перенести в это дело": "In diesen Vorgang verschieben",
+  "Своё письмо перенесено из другого дела": "Eigener Brief aus einem anderen Vorgang verschoben",
+  "Своё письмо и письма ведомства перенесены из другого дела": "Eigener Brief und Briefe vom Amt aus einem anderen Vorgang verschoben"
 }

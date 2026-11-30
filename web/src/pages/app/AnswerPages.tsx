@@ -375,7 +375,7 @@ export function AnswerDraftPage({ caseId }: { caseId: string }) {
     if (!a && draft.kind !== 'TEMPLATE') return;
     setRebuildError(null);
     try {
-      const fresh = a ? await createDraft(a).unwrap() : await rebuildOutgoing(caseId).unwrap();
+      const fresh = a ? await createDraft(a).unwrap() : await rebuildOutgoing({ caseId, draftId: draft.id }).unwrap();
       setCopy({ kind: 'idle' });
       setEditing(false);
       navigate(draftUrl(caseId, fresh, amountClaimId), { replace: true });

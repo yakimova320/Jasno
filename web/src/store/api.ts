@@ -706,6 +706,31 @@ export const api = createApi({
       ],
     }),
 
+    /**
+     * KORR 30.11 (#182): «Добавить к существующему делу» — всё из дела переезжает в targetCaseId,
+     * исходное дело удаляется. Ключи обоих дел досылает baseQuery после 428 KEYS_REQUIRED.
+     */
+    mergeCase: b.mutation<{ caseId: string }, { id: string; targetCaseId: string }>({
+      queryFn: ({ id, targetCaseId }, _api, _x, base) =>
+        isMock
+          ? { error: apiError('NOT_CONNECTED') }
+          : (base({
+              method: 'POST',
+              path: `/cases/${encodeURIComponent(id)}/merge`,
+              body: { targetCaseId },
+            }) as Promise<Result<{ caseId: string }>>),
+      invalidatesTags: (_r, _e, a) => [
+        { type: 'Case', id: a.targetCaseId },
+        { type: 'Case', id: 'LIST' },
+        'Cabinet',
+        'History',
+        'Letters',
+        'Letter',
+        'Draft',
+        'Calendar',
+      ],
+    }),
+
     deleteCase: b.mutation<void, string>({
       queryFn: async (id, _api, _x, base) => {
         if (isMock) {
@@ -906,17 +931,17 @@ export const api = createApi({
       invalidatesTags: [{ type: 'Case', id: 'LIST' }, 'Cabinet', 'History'],
     }),
 
-    /** B16: «Собрать заново» своего письма тем же шаблоном. */
-    rebuildOutgoing: b.mutation<ApiDraft, string>({
-      queryFn: (caseId, _api, _x, base) =>
+    /** B16: «Собрать заново» своего письма тем же шаблоном (KORR 30.11: по его черновику draftId). */
+    rebuildOutgoing: b.mutation<ApiDraft, { caseId: string; draftId: string }>({
+      queryFn: ({ caseId, draftId }, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({
               method: 'POST',
               path: `/cases/${encodeURIComponent(caseId)}/draft`,
-              body: { kind: 'TEMPLATE' },
+              body: { kind: 'TEMPLATE', draftId },
             }) as Promise<Result<ApiDraft>>),
-      invalidatesTags: (_r, _e, caseId) => [
+      invalidatesTags: (_r, _e, { caseId }) => [
         { type: 'Case', id: caseId },
         { type: 'Case', id: 'LIST' },
         'History',
@@ -951,6 +976,7 @@ export const {
   useUploadLetterMutation,
   useLetterFileMutation,
   useCasesQuery,
+  useMergeCaseMutation,
   useCaseDetailQuery,
   useLazyHistoryPageQuery,
   useExplanationQuery,

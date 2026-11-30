@@ -60,20 +60,30 @@ export class ClaimsService {
 
   /**
    * B16: подтверждённые факты своего письма — поля формы, которые человек проверил и подтвердил
-   * (basis USER, без письма). Только для дела OUTGOING этого кабинета, иначе 404.
+   * (basis USER, без письма). Дело этого кабинета, иначе 404.
+   * KORR 30.11 (#182): своё письмо может быть и в деле с письмами ведомства (перенос), и своих писем
+   * в деле может быть несколько: claimIds ограничивает поля одним своим письмом (из снимка черновика).
+   * Факты писем ведомства (letterId не null) сюда не попадают никогда.
    */
   async getConfirmedOutgoing(
     cabinetId: string,
     caseId: string,
+    claimIds?: string[],
   ): Promise<ConfirmedClaim[]> {
     const kase = await this.db.case.findFirst({
-      where: { id: caseId, cabinetId, origin: 'OUTGOING' },
+      where: { id: caseId, cabinetId },
       select: { id: true },
     });
     if (!kase) throw new ApiError('NOT_FOUND');
     // E01: поля своего письма открываются ключом дела из запроса
     const rows = await this.vault.open(cabinetId, await this.db.claim.findMany({
-      where: { caseId, letterId: null, basis: 'USER', status: 'CONFIRMED' },
+      where: {
+        caseId,
+        letterId: null,
+        basis: 'USER',
+        status: 'CONFIRMED',
+        ...(claimIds ? { id: { in: claimIds } } : {}),
+      },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       select: {
         id: true,

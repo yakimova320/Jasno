@@ -572,6 +572,12 @@ textarea {
     position: sticky;
     top: 0;
     height: 100vh;
+    /* KORR 30.11 (#182): на низком окне меню прокручивается, выбор языка внизу достижим */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .side-nav > * {
+    flex-shrink: 0;
   }
   .side-nav a {
     display: flex;
@@ -1524,4 +1530,35 @@ button.chip[aria-pressed='true'] {
 .rules-list li::marker {
   font-weight: 800;
   color: var(--c-orange-dark);
+}
+
+/* ---------- KORR 30.11 (#182): «Добавить к существующему делу» ---------- */
+
+.merge-panel {
+  background: var(--c-white);
+}
+.merge-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1.5px solid var(--c-line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.merge-option:has(input:checked) {
+  border-color: var(--c-teal);
+  background: var(--c-teal-light);
+}
+.merge-option input {
+  margin-top: 3px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  accent-color: var(--c-teal);
+}
+.merge-option span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

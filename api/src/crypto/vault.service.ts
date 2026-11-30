@@ -99,6 +99,16 @@ export class VaultService {
     return Buffer.from(await encryptBytes(await this.key(keyId), { cabinetId, keyId }, data));
   }
 
+  /**
+   * KORR 30.11 (#182): все эти ключи есть в запросе, иначе 428 KEYS_REQUIRED сразу со всеми недостающими
+   * (перенос в другое дело: ключ исходного дела, чтобы открыть, и целевого, чтобы зашифровать заново).
+   */
+  requireKeys(keyIds: (string | null)[]): void {
+    const keys = keyContext()?.keys;
+    const missing = [...new Set(keyIds.filter((id): id is string => !!id))].filter((id) => !keys?.has(id));
+    if (missing.length) throw new ApiError('KEYS_REQUIRED', { keyIds: missing });
+  }
+
   /** Все ключи для объекта есть в запросе? */
   canOpen(value: unknown): boolean {
     const keys = keyContext()?.keys;

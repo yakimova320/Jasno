@@ -9,12 +9,17 @@ import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isEnvelope } from '@jasno/shared';
 import { VaultService } from '../crypto/vault.service.js';
+import { sealClaim } from '../crypto/claim-fields.js';
+import { sealDraftFields } from '../drafting/draft-seal.js';
+import { lockActiveCabinet } from '../erasure/cabinet-lock.js';
 import type {
   CaseDetail,
   CaseSummary,
   HistoryItem,
   HistoryQuery,
   ListCasesQuery,
+  MergeCaseInput,
+  OwnLetterView,
   TimelineItem,
   TraceItem,
   UpdateCaseInput,
@@ -168,8 +173,122 @@ export class CasesService {
         stale: d.stale,
         createdAt: d.createdAt.toISOString(),
       })),
+      ownLetters: ownLetters(drafts),
       timeline: events.map(toTimeline),
     };
+  }
+
+  /**
+   * KORR 30.11 (#182): «Добавить к существующему делу». Всё из дела caseId (своё письмо: черновики,
+   * подтверждённые поля, события, сроки, сообщения; письма ведомства, если есть) переезжает в targetCaseId
+   * одной транзакцией, исходное дело и его ключ удаляются. Название, ведомство и номер целевого дела
+   * не меняются; в его истории появляется запись о переносе.
+   * E01: черновики и поля своего письма зашифрованы ключом исходного дела — они перешифровываются
+   * ключом целевого (оба ключа из запроса, иначе 428 сразу с обоими). Письма ведомства и их факты
+   * зашифрованы ключами писем и переезжают как есть. Открытый текст в базу не пишется.
+   * Чужое или уже перенесённое дело: 404. Завершённое целевое: CASE_CLOSED.
+   */
+  async merge(
+    cabinetId: string,
+    caseId: string,
+    input: MergeCaseInput,
+  ): Promise<{ caseId: string }> {
+    const targetId = input.targetCaseId;
+    if (targetId === caseId)
+      throw new ApiError('VALIDATION_FAILED', {
+        fields: { targetCaseId: 'Выберите другое дело' },
+      });
+    const check = (rows: { id: string; keyId: string | null; status: string }[]) => {
+      const source = rows.find((r) => r.id === caseId);
+      const target = rows.find((r) => r.id === targetId);
+      if (!source || !target) throw new ApiError('NOT_FOUND');
+      if (target.status === 'CLOSED') throw new ApiError('CASE_CLOSED');
+      // дело до шифрования (без ключа) не может принять зашифрованные черновики: открытый текст в базу не пишется
+      if (source.keyId && !target.keyId)
+        throw new ApiError('VALIDATION_FAILED', {
+          fields: { targetCaseId: 'Это дело нельзя выбрать: оно создано до шифрования' },
+        });
+      return { source, target };
+    };
+    const before = check(
+      await this.db.case.findMany({
+        where: { id: { in: [caseId, targetId] }, cabinetId },
+        select: { id: true, keyId: true, status: true },
+      }),
+    );
+    this.vault.requireKeys([before.source.keyId, before.target.keyId]);
+
+    await this.db.$transaction(async (tx) => {
+      // A01: во время удаления аккаунта ничего не переносится
+      if (!(await lockActiveCabinet(tx, cabinetId)))
+        throw new ApiError('ACCOUNT_DELETING');
+      // Оба дела блокируются до конца транзакции: новый черновик или параллельный перенос ждут
+      // схема таблиц из DATABASE_URL (как в archive.repository.ts), значения — параметрами
+      const table = `"${this.db.dbSchema.replace(/"/g, '""')}"."Case"`;
+      const locked = await tx.$queryRawUnsafe<{ id: string; keyId: string | null; status: string }[]>(
+        `SELECT id, "keyId", status::text AS status FROM ${table}
+          WHERE id IN ($1, $2) AND "cabinetId" = $3
+          ORDER BY id FOR UPDATE`,
+        caseId,
+        targetId,
+        cabinetId,
+      );
+      const { source, target } = check(locked);
+
+      const lettersMoved = await tx.letter.count({ where: { caseId, cabinetId } });
+      const drafts = await this.vault.open(
+        cabinetId,
+        await tx.draft.findMany({
+          where: { caseId },
+          select: { id: true, germanText: true, russianText: true, claimSnapshot: true, verification: true },
+        }),
+      );
+      for (const d of drafts)
+        await tx.draft.update({
+          where: { id: d.id },
+          data: { caseId: targetId, ...(await sealDraftFields(this.vault, cabinetId, target.keyId, d)) },
+        });
+      // поля своего письма (без письма) — ключом целевого дела
+      const own = await this.vault.open(
+        cabinetId,
+        await tx.claim.findMany({
+          where: { caseId, letterId: null },
+          select: { id: true, kind: true, value: true, text: true, quote: true },
+        }),
+      );
+      for (const c of own) {
+        const enc = await sealClaim(this.vault, cabinetId, target.keyId, c);
+        await tx.claim.update({
+          where: { id: c.id },
+          data: { caseId: targetId, value: enc.value, text: enc.text, quote: enc.quote },
+        });
+      }
+      // L02: выданные n8n напоминания по срокам исходного дела недействительны
+      await cancelReminderAttempts(tx, { caseId });
+      const move = { where: { caseId }, data: { caseId: targetId } };
+      await tx.claim.updateMany(move);
+      await tx.letter.updateMany({ where: { caseId, cabinetId }, data: { caseId: targetId } });
+      await tx.deadline.updateMany(move);
+      await tx.event.updateMany(move);
+      await tx.message.updateMany(move);
+      await tx.llmCall.updateMany({ where: { caseId, cabinetId }, data: { caseId: targetId } });
+      await tx.event.create({
+        data: {
+          caseId: targetId,
+          type: 'REVISION',
+          details: {
+            text: lettersMoved > 0 ? MERGE_TEXT_WITH_LETTERS : MERGE_TEXT,
+            merged: { drafts: drafts.length, letters: lettersMoved },
+          },
+        },
+      });
+      await tx.case.delete({ where: { id: caseId } });
+      // E01: ключ исходного дела больше не нужен (как при удалении дела)
+      if (source.keyId)
+        await tx.documentKey.deleteMany({ where: { id: source.keyId, cabinetId } });
+      await tx.case.update({ where: { id: targetId }, data: { updatedAt: new Date() } });
+    });
+    return { caseId: targetId };
   }
 
   async update(
@@ -396,6 +515,34 @@ function toSummary(c: CaseRow, today: string): CaseSummary {
     }),
     updatedAt: c.updatedAt.toISOString(),
   };
+}
+
+/** KORR 30.11 (#182): запись о переносе в истории целевого дела (переводится на сайте). */
+export const MERGE_TEXT = 'Своё письмо перенесено из другого дела';
+export const MERGE_TEXT_WITH_LETTERS = 'Своё письмо и письма ведомства перенесены из другого дела';
+
+/**
+ * KORR 30.11 (#182): свои письма дела — последний черновик каждого. Своё письмо узнаётся по полям
+ * в открытой части снимка черновика (outgoing.keys): «Собрать заново» даёт новый черновик того же письма.
+ */
+function ownLetters(
+  drafts: { id: string; kind: string; status: string; stale: boolean; createdAt: Date; claimSnapshot: unknown }[],
+): OwnLetterView[] {
+  const seen = new Map<string, OwnLetterView>();
+  for (const d of drafts) {
+    if (d.kind !== 'TEMPLATE') continue;
+    const out = (d.claimSnapshot as { outgoing?: { templateId: string; keys: Record<string, string> } } | null)?.outgoing;
+    if (!out) continue;
+    const key = Object.values(out.keys).sort().join(',');
+    if (seen.has(key)) continue; // черновики идут от новых к старым
+    seen.set(key, {
+      draftId: d.id,
+      templateId: out.templateId,
+      status: d.status,
+      createdAt: d.createdAt.toISOString(),
+    });
+  }
+  return [...seen.values()];
 }
 
 const SENT_VIA_RU: Record<string, string> = {
