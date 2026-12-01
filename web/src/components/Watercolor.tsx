@@ -55,7 +55,9 @@ export type IllustrationName =
   | 'ensurance'
   | 'health'
   // KORR 30.11 (#182): карточка «Крайне важно!» в кабинете
-  | 'check';
+  | 'check'
+  // UX 01.12 (#195): блок «Ваши данные под защитой» на главной (имя файла от дизайнера)
+  | 'Dataprotection';
 
 /**
  * Акварельная иллюстрация из web/public/illustrations/<name>.webp на пятне.
