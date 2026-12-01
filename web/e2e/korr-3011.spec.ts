@@ -13,7 +13,10 @@ import { API_URL, chooseLang, createUser, letters, signedIn } from './helpers';
 const WIDTHS = [390, 768, 1280, 1440] as const;
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-/** Письмо 01 из fixtures (настоящий PDF): факты подтверждены, письмо в новом деле. */
+/**
+ * Письмо 01 из fixtures (настоящий PDF): факты подтверждены, письмо в новом деле.
+ * Срок в письме — 30.11.2026: он исправляется на дату через 30 дней, чтобы «Следующий шаг» не зависел от сегодняшней даты.
+ */
 async function caseFromFixture(request: APIRequestContext, token: string) {
   const h = { Authorization: `Bearer ${token}` };
   const pdf = readFileSync(resolve(import.meta.dirname, '../../fixtures/letters/01_jobcenter_request.pdf'));
@@ -23,9 +26,21 @@ async function caseFromFixture(request: APIRequestContext, token: string) {
       multipart: { files: { name: '01.pdf', mimeType: 'application/pdf', buffer: pdf } },
     })
   ).json();
+  const deadline = (up.claims as { id: string; kind: string }[]).find((c) => c.kind === 'DEADLINE')!;
+  const future = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const corrected = await (
+    await request.post(`${API_URL}/letters/${up.letter.id}/claims/${deadline.id}/correct`, {
+      headers: h,
+      data: { value: future },
+    })
+  ).json();
   await request.post(`${API_URL}/letters/${up.letter.id}/claims/confirm`, {
     headers: h,
-    data: { confirm: (up.claims as { id: string }[]).map((c) => c.id) },
+    data: {
+      confirm: (corrected.claims as { id: string; status: string }[])
+        .filter((c) => c.status === 'UNCONFIRMED')
+        .map((c) => c.id),
+    },
   });
   const { caseId } = await (
     await request.post(`${API_URL}/letters/${up.letter.id}/assign`, { headers: h, data: { newCase: {} } })
@@ -211,6 +226,7 @@ test('кабинет: «Крайне важно!» третьей карточк
 });
 
 test('без горизонтальной прокрутки на 390, 768, 1280, 1440 px', async ({ page, request }) => {
+  test.setTimeout(90_000); // 16 страниц, на каждой архив открывается заново
   const u = await createUser(request, 'k3011s', `Anna${letters()}`);
   await signedIn(page, u.token);
   for (const width of WIDTHS)
