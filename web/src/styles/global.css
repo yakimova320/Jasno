@@ -467,6 +467,33 @@ textarea {
 
 /* ---------- Шапка публичных страниц ---------- */
 
+/* UX 01.12 (#194): шапка остаётся вверху при прокрутке; фон на всю ширину, линия после прокрутки.
+   z-index выше кнопки чата (50): меню-шторка из шапки должно её закрывать. */
+.topbar-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 55;
+  background: var(--c-paper);
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.topbar-wrap--scrolled {
+  border-bottom-color: var(--c-line);
+  box-shadow: 0 4px 16px rgba(30, 42, 74, 0.06);
+}
+.topbar-wrap--scrolled .topbar {
+  padding-bottom: 10px;
+}
+/* якоря (#how, #preise, карточки) не прячутся под закреплённой шапкой */
+html {
+  scroll-padding-top: 88px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-wrap {
+    transition: none;
+  }
+}
+
 .topbar {
   max-width: var(--content-w);
   margin: 0 auto;

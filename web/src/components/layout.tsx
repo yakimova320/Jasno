@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { DATA_MODE, IS_PRODUCTION } from '../api/config';
 import { Link, NavLink } from 'react-router';
 import { useSession } from '../store';
@@ -96,21 +96,31 @@ function PublicMenu() {
 
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { token } = useSession();
+  // UX 01.12 (#194): шапка закреплена; линия снизу появляется, только когда страница прокручена
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   return (
     <>
-      <header className="topbar">
-        {/* UX 30.11 (#179): слева только логотип; справа язык, «Кабинет»/«Войти», бургер */}
-        <Link to="/" aria-label={t('Ja!sno, на главную')}>
-          <Logo />
-        </Link>
-        <div className="row topbar__actions">
-          <LanguageSwitcher />
-          <Link to={token ? '/app' : '/login'} className="btn btn--navy btn--small" style={{ minHeight: 44, borderRadius: 12 }}>
-            {token ? t('Кабинет') : t('Войти')}
+      <div className={scrolled ? 'topbar-wrap topbar-wrap--scrolled' : 'topbar-wrap'} data-testid="topbar">
+        <header className="topbar">
+          {/* UX 30.11 (#179): слева только логотип; справа язык, «Кабинет»/«Войти», бургер */}
+          <Link to="/" aria-label={t('Ja!sno, на главную')}>
+            <Logo />
           </Link>
-          <PublicMenu />
-        </div>
-      </header>
+          <div className="row topbar__actions">
+            <LanguageSwitcher />
+            <Link to={token ? '/app' : '/login'} className="btn btn--navy btn--small" style={{ minHeight: 44, borderRadius: 12 }}>
+              {token ? t('Кабинет') : t('Войти')}
+            </Link>
+            <PublicMenu />
+          </div>
+        </header>
+      </div>
       <main className="page page--public">{children}</main>
       <SiteFooter />
       <ChatLauncher />
