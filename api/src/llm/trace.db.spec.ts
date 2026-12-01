@@ -103,7 +103,7 @@ describe('LlmCall в базе', () => {
       cabinetId: 'cab-1',
       letterId: 'let-1',
       promptName: 'extract',
-      promptVersion: 5, // последняя версия extract (E01: резюме для поиска)
+      promptVersion: 6, // последняя версия extract (BUG-0112: отправитель каждой страницы)
       provider: 'demo',
       ok: true,
       attempts: 1,

@@ -1373,7 +1373,7 @@
           ]
         },
         {
-          "name": "POST /letters: 3 фото = одно письмо (B11)",
+          "name": "POST /letters: фото писем разных ведомств → 422 MIXED_LETTERS (BUG-0112)",
           "request": {
             "method": "POST",
             "header": [
@@ -1408,6 +1408,61 @@
                   "key": "files",
                   "type": "file",
                   "src": "fixtures/letters/10_medium_scan.png"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 422', () => pm.response.to.have.status(422));",
+                  "const b = pm.response.json();",
+                  "pm.test('код MIXED_LETTERS', () => pm.expect(b.code).to.eql('MIXED_LETTERS'));",
+                  "pm.test('ведомства по страницам', () => pm.expect(b.details.senders.map((s) => s.pages)).to.eql([[1], [2], [3]]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /letters: 3 фото одного ведомства = одно письмо (B11)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/letters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "letters"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/letters/08_photo.jpg"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/letters/17_wohngeld_zwei_fristen_ocr.jpg"
+                },
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/letters/26_wohngeld_verlaengerung_ocr.jpg"
                 }
               ]
             }
@@ -1462,7 +1517,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('статус 200', () => pm.response.to.have.status(200));",
-                  "pm.test('фото страницы 2', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('image/png'));",
+                  "pm.test('фото страницы 2', () => pm.expect(pm.response.headers.get('Content-Type')).to.eql('image/jpeg'));",
                   "pm.test('не кэшируется', () => pm.expect(pm.response.headers.get('Cache-Control')).to.eql('private, no-store'));"
                 ]
               }
