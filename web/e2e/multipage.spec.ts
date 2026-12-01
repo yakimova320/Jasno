@@ -24,28 +24,31 @@ test('несколько фото: нечитаемая страница → в�
   await expect(page.getByRole('button', { name: 'Страница 1: выше' })).toBeDisabled();
 
   // страница 2 не читается: письмо не сохранено, снимки остались
-  await page.getByRole('button', { name: 'Готово, читать письмо' }).click();
+  // BUG-0112: при нескольких фото кнопка подтверждает, что это одно письмо
+  await expect(page.getByTestId('same-letter-note')).toContainText('Это страницы одного письма?');
+  await page.getByRole('button', { name: 'Да, это одно письмо — читать' }).click();
   await expect(page.getByRole('alert')).toContainText('Страница 2 не читается');
   await page.getByRole('button', { name: 'Вернуться к снимкам' }).click();
   await expect(pageCards(page)).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Убрать страницу 2' }).click();
   await expect(pageCards(page)).toHaveCount(1);
-  await page.getByTestId('file-input').setInputFiles(fixture('10_medium_scan.png'));
+  // вторая страница того же ведомства (Wohngeldstelle): разные ведомства не склеиваются (BUG-0112)
+  await page.getByTestId('file-input').setInputFiles(fixture('17_wohngeld_zwei_fristen_ocr.jpg'));
   await expect(pageCards(page)).toHaveCount(2);
   await page.getByRole('button', { name: 'Страница 2: выше' }).click();
   await expect(page.getByRole('img', { name: 'Страница 1' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Готово, читать письмо' }).click();
+  await page.getByRole('button', { name: 'Да, это одно письмо — читать' }).click();
   await expect(page).toHaveURL(/\/app\/letters\/[^/]+\/check$/);
   const letterId = /letters\/([^/]+)\/check/.exec(page.url())![1];
 
-  // порядок страниц на сервере: 10 (png), затем 08 (jpg)
+  // порядок страниц на сервере: 17, затем 08
   const detail = await (
     await request.get(`${API_URL}/letters/${letterId}`, { headers: { Authorization: `Bearer ${u.token}` } })
   ).json();
   expect(detail.letter.files).toEqual([
-    { n: 1, mime: 'image/png', bytes: statSync(fixture('10_medium_scan.png')).size },
+    { n: 1, mime: 'image/jpeg', bytes: statSync(fixture('17_wohngeld_zwei_fristen_ocr.jpg')).size },
     { n: 2, mime: 'image/jpeg', bytes: statSync(fixture('08_photo.jpg')).size },
   ]);
 
@@ -99,4 +102,42 @@ test('скан PDF: распознаётся, факты со скана, ори
   await page.getByText('Оригинал письма (PDF)').click();
   const link = page.getByRole('link', { name: 'Открыть PDF' });
   await expect(link).toHaveAttribute('href', /^blob:/);
+});
+
+test('BUG-0112: фото писем разных ведомств — письмо не сохраняется, видно, какие страницы от какого ведомства', async ({
+  page,
+  request,
+}) => {
+  const u = await createUser(request, 'mixed', `Anna${letters()}`);
+  await signedIn(page, u.token);
+  await page.goto('/app/scan');
+  // Wohngeldstelle, Sozialamt, Jobcenter
+  await page
+    .getByTestId('file-input')
+    .setInputFiles([fixture('08_photo.jpg'), fixture('09_scan.png'), fixture('10_medium_scan.png')]);
+  await expect(pageCards(page)).toHaveCount(3);
+  await page.getByRole('button', { name: 'Да, это одно письмо — читать' }).click();
+
+  await expect(page.getByRole('alert')).toContainText('разные письма от разных ведомств');
+  const senders = page.getByTestId('mixed-senders');
+  await expect(senders).toContainText('Wohngeldstelle: страница 1');
+  await expect(senders).toContainText('Sozialamt: страница 2');
+  await expect(senders).toContainText('Jobcenter: страница 3');
+  await expect(page.getByText('Письмо не сохранено. Вернитесь к снимкам')).toBeVisible();
+
+  // ничего не сохранено: входящие пустые
+  const list = await (
+    await request.get(`${API_URL}/letters`, { headers: { Authorization: `Bearer ${u.token}` } })
+  ).json();
+  expect(list).toHaveLength(0);
+
+  // вернуться к снимкам: страницы остались, лишние можно убрать
+  await page.getByRole('button', { name: 'Вернуться к снимкам' }).click();
+  await expect(pageCards(page)).toHaveCount(3);
+  await page.getByRole('button', { name: 'Убрать страницу 3' }).click();
+  await page.getByRole('button', { name: 'Убрать страницу 2' }).click();
+  await expect(pageCards(page)).toHaveCount(1);
+  await expect(page.getByTestId('same-letter-note')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Готово, читать письмо' }).click();
+  await expect(page).toHaveURL(/\/app\/letters\/[^/]+\/check$/, { timeout: 30_000 });
 });

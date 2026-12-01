@@ -879,5 +879,11 @@
   "Это дело после переноса исчезнет из списка, всё из него будет в выбранном деле.": "Danach verschwindet dieser Vorgang aus der Liste. Alles daraus ist dann im gewählten Vorgang.",
   "Перенести в это дело": "In diesen Vorgang verschieben",
   "Своё письмо перенесено из другого дела": "Eigener Brief aus einem anderen Vorgang verschoben",
-  "Своё письмо и письма ведомства перенесены из другого дела": "Eigener Brief und Briefe vom Amt aus einem anderen Vorgang verschoben"
+  "Своё письмо и письма ведомства перенесены из другого дела": "Eigener Brief und Briefe vom Amt aus einem anderen Vorgang verschoben",
+  "Это страницы одного письма?": "Sind das Seiten eines einzigen Briefs?",
+  "Ja!sno разберёт все страницы как одно письмо. Письма разных ведомств, например Jobcenter и Wohngeldstelle, загружайте по отдельности: каждое станет своим делом.": "Ja!sno wertet alle Seiten als einen Brief aus. Briefe verschiedener Ämter, zum Beispiel Jobcenter und Wohngeldstelle, laden Sie bitte einzeln hoch: Jeder wird ein eigener Vorgang.",
+  "Да, это одно письмо — читать": "Ja, ein Brief – lesen",
+  "страница {list}|страницы {list}|страницы {list}": "Seite {list}|Seiten {list}",
+  "Письмо не сохранено. Вернитесь к снимкам, уберите страницы другого письма и загрузите его потом отдельно.": "Der Brief wurde nicht gespeichert. Gehen Sie zurück zu den Fotos, entfernen Sie die Seiten des anderen Briefs und laden Sie ihn später einzeln hoch.",
+  "Похоже, это разные письма от разных ведомств. Загрузите каждое письмо отдельно": "Das sind offenbar verschiedene Briefe von verschiedenen Ämtern. Laden Sie jeden Brief einzeln hoch"
 }

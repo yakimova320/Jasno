@@ -34,9 +34,12 @@ export class DemoAdapter implements LlmAdapter {
       if (version < 3) return base;
       const title = demoTitle(v.letterText ?? '', demoLang(v.lang));
       // extract.v5 (E01): обезличенное резюме для поиска по архиву
-      return version >= 5
-        ? { ...base, title, summary: demoSummary(v.letterText ?? '', demoLang(v.lang)) }
-        : { ...base, title };
+      if (version < 5) return { ...base, title };
+      const summary = demoSummary(v.letterText ?? '', demoLang(v.lang));
+      // extract.v6 (BUG-0112): отправитель каждой страницы
+      return version >= 6
+        ? { ...base, title, summary, pageSenders: demoPageSenders(v.letterText ?? '') }
+        : { ...base, title, summary };
     },
     translate: (v) => demoTranslate(v.letterText ?? '', demoLang(v.lang)),
     chat: (v) => demoChat(v.question ?? '', v.faq ?? '', demoLang(v.lang)),
@@ -416,6 +419,33 @@ export function demoTitle(
   const short = authority?.split(/\s+/)[0];
   const value = (short ? `${short}: ${subject}` : subject).slice(0, 60);
   return { value, quote: betreff };
+}
+
+/**
+ * Отправители страниц для extract.v6 в demo (BUG-0112, #196). Шапка письма — первая строка страницы,
+ * если сразу под ней адрес с почтовым индексом (как во всех письмах fixtures). Вид ведомства — первое
+ * слово шапки: «Jobcenter Musterstadt» → «Jobcenter». Страница без шапки (продолжение письма) — null.
+ */
+export function demoPageSenders(
+  text: string,
+): { page: number; authority: string | null; quote: string | null }[] {
+  const parts = text.split(/^--- Seite (\d+) ---\n/m);
+  // без меток: одна страница 1; с метками: ['', '1', текст, '2', текст, …]
+  const pages =
+    parts.length === 1
+      ? [{ n: 1, text }]
+      : Array.from({ length: (parts.length - 1) / 2 }, (_, i) => ({
+          n: Number(parts[1 + i * 2]),
+          text: parts[2 + i * 2] ?? '',
+        }));
+  return pages.map(({ n, text: pageText }) => {
+    const lines = pageText.split('\n').map((l) => l.trim()).filter(Boolean);
+    const head = lines[0];
+    const isHeader = !!head && /\b\d{5}\b/.test(lines[1] ?? '') && !/^(An|Betreff)\b/.test(head);
+    return isHeader
+      ? { page: n, authority: head.split(/\s+/)[0], quote: head }
+      : { page: n, authority: null, quote: null };
+  });
 }
 
 /** Слова с 4 и больше цифрами и метки личных данных: в резюме их нет (E01). */
