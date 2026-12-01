@@ -17,8 +17,9 @@ import {
 import { ApiError } from '../common/api-error.js';
 import { berlinToday, toIsoDate } from '../common/berlin-date.js';
 import { lockActiveCabinet } from '../erasure/cabinet-lock.js';
-import type { Prisma } from '../generated/prisma/client.js';
+import type { DraftKind, Prisma } from '../generated/prisma/client.js';
 import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
+import { addCaseEvent, recordCaseEvent, touchCase } from '../cases/case-events.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { sealClaim } from '../crypto/claim-fields.js';
 import { VaultService } from '../crypto/vault.service.js';
@@ -97,18 +98,60 @@ export class DraftsService {
     @Inject(VaultService) private readonly vault: VaultService,
   ) {}
 
-  /** E01: черновик шифруется ключом дела (поля — см. sealDraftFields). */
-  private async sealDraft(
+  /** Профиль или факты изменились, пока собирался черновик: не сохранять (DRAFT_SOURCES_CHANGED). */
+  private async assertSourcesUnchanged(
+    tx: Prisma.TransactionClient,
     cabinetId: string,
-    keyId: string | null,
-    d: { germanText: string; russianText: string; snapshot: SnapshotJson; report: VerificationReport & { edited?: boolean } },
-  ) {
-    return sealDraftFields(this.vault, cabinetId, keyId, {
-      germanText: d.germanText,
-      russianText: d.russianText,
-      claimSnapshot: d.snapshot,
-      verification: d.report,
+    claimsWhere: Prisma.ClaimWhereInput,
+    version: string,
+  ): Promise<void> {
+    const nowProfile = await tx.cabinet.findUniqueOrThrow({
+      where: { id: cabinetId },
+      select: { profile: true },
     });
+    const nowClaims = await this.vault.open(
+      cabinetId,
+      await tx.claim.findMany({
+        where: { ...claimsWhere, status: 'CONFIRMED' },
+        select: { id: true, letterId: true, kind: true, value: true, quote: true },
+      }),
+    );
+    const parsed = ProfileSchema.safeParse(nowProfile.profile);
+    if (!parsed.success || sourcesVersion(nowClaims as ConfirmedClaim[], parsed.data) !== version)
+      throw new ApiError('DRAFT_SOURCES_CHANGED');
+  }
+
+  /** Новый черновик: шифруется ключом дела (E01, sealDraftFields), событие DRAFT_PREPARED. */
+  private async persistDraft(
+    tx: Prisma.TransactionClient,
+    a: {
+      cabinetId: string;
+      keyId: string | null;
+      caseId: string;
+      kind: DraftKind;
+      templateId: string;
+      built: { germanText: string; russianText: string; claimIds: string[] };
+      snapshot: SnapshotJson;
+      report: VerificationReport;
+      eventDetails: Record<string, unknown>;
+    },
+  ) {
+    const created = await tx.draft.create({
+      data: {
+        caseId: a.caseId,
+        kind: a.kind,
+        templateId: a.templateId,
+        claimIds: a.built.claimIds,
+        ...(await sealDraftFields(this.vault, a.cabinetId, a.keyId, {
+          germanText: a.built.germanText,
+          russianText: a.built.russianText,
+          claimSnapshot: a.snapshot,
+          verification: a.report,
+        })),
+      },
+    });
+    await recordCaseEvent(tx, a.caseId, 'DRAFT_PREPARED', { draftId: created.id, ...a.eventDetails });
+    return created;
   }
 
   async create(
@@ -193,40 +236,12 @@ export class DraftsService {
     const version = sourcesVersion(confirmed, profile);
 
     const draft = await this.db.$transaction(async (tx) => {
-      // Факты или профиль изменились, пока собирался черновик: не сохранять.
-      const nowClaims = await this.vault.open(
+      await this.assertSourcesUnchanged(
+        tx,
         cabinetId,
-        await tx.claim.findMany({
-          where: {
-            letterId: input.letterId,
-            status: 'CONFIRMED',
-            letter: { caseId, cabinetId },
-          },
-          select: {
-            id: true,
-            letterId: true,
-            kind: true,
-            value: true,
-            quote: true,
-          },
-        }),
+        { letterId: input.letterId, letter: { caseId, cabinetId } },
+        version,
       );
-      const nowProfile = await tx.cabinet.findUniqueOrThrow({
-        where: { id: cabinetId },
-        select: { profile: true },
-      });
-      const parsed = ProfileSchema.safeParse(nowProfile.profile);
-      if (
-        !parsed.success ||
-        sourcesVersion(
-          nowClaims.map((c) => ({
-            ...c,
-            letterId: c.letterId!,
-          })) as ConfirmedClaim[],
-          parsed.data,
-        ) !== version
-      )
-        throw new ApiError('DRAFT_SOURCES_CHANGED');
 
       const snapshot: SnapshotJson = {
         letterId: input.letterId,
@@ -237,32 +252,17 @@ export class DraftsService {
             .map((c) => [c.id, c.value]),
         ),
       };
-      const created = await tx.draft.create({
-        data: {
-          caseId,
-          kind: input.kind,
-          templateId,
-          claimIds: built.claimIds,
-          ...(await this.sealDraft(cabinetId, kase.keyId, {
-            germanText: built.germanText,
-            russianText: built.russianText,
-            snapshot,
-            report,
-          })),
-        },
+      return this.persistDraft(tx, {
+        cabinetId,
+        keyId: kase.keyId,
+        caseId,
+        kind: input.kind,
+        templateId,
+        built,
+        snapshot,
+        report,
+        eventDetails: { letterId: input.letterId },
       });
-      await tx.event.create({
-        data: {
-          caseId,
-          type: 'DRAFT_PREPARED',
-          details: { draftId: created.id, letterId: input.letterId },
-        },
-      });
-      await tx.case.update({
-        where: { id: caseId },
-        data: { updatedAt: new Date() },
-      });
-      return created;
     });
     return toView(draft);
   }
@@ -326,11 +326,11 @@ export class DraftsService {
 
     // Условное обновление: черновик не устарел и не отправлен, пока шла проверка.
     const updated = await this.db.$transaction(async (tx) => {
-      const sealed = await this.sealDraft(cabinetId, draft.case.keyId, {
+      const sealed = await sealDraftFields(this.vault, cabinetId, draft.case.keyId, {
         germanText: input.germanText,
         russianText: input.russianText,
-        snapshot: { ...(snap as SnapshotJson), claims: {} },
-        report: { ...report, edited: true },
+        claimSnapshot: { ...(snap as SnapshotJson), claims: {} },
+        verification: { ...report, edited: true },
       });
       const res = await tx.draft.updateMany({
         where: { id: draftId, status: 'PREPARED', stale: false },
@@ -394,29 +394,14 @@ export class DraftsService {
         if (res.count !== 1) throw new ApiError('DEADLINE_ALREADY_DONE');
         await cancelReminderAttempts(tx, { id: input.closeDeadlineId });
       }
-      await tx.event.create({
-        data: {
-          caseId,
-          type: 'USER_REPORTED_SENT',
-          details: {
-            via: input.via,
-            date: input.date,
-            ...(input.draftId ? { draftId: input.draftId } : {}),
-          },
-        },
+      await addCaseEvent(tx, caseId, 'USER_REPORTED_SENT', {
+        via: input.via,
+        date: input.date,
+        ...(input.draftId ? { draftId: input.draftId } : {}),
       });
       if (input.closeDeadlineId)
-        await tx.event.create({
-          data: {
-            caseId,
-            type: 'DEADLINE_DONE',
-            details: { deadlineId: input.closeDeadlineId },
-          },
-        });
-      await tx.case.update({
-        where: { id: caseId },
-        data: { updatedAt: new Date() },
-      });
+        await addCaseEvent(tx, caseId, 'DEADLINE_DONE', { deadlineId: input.closeDeadlineId });
+      await touchCase(tx, caseId);
     });
     return {
       caseId,
@@ -584,25 +569,13 @@ export class DraftsService {
     const today = toIsoDate(berlinToday());
     const version = sourcesVersion(Object.values(claims), profile);
     return this.db.$transaction(async (tx) => {
-      // Профиль или факты изменились, пока собирался черновик: не сохранять.
-      const nowProfile = await tx.cabinet.findUniqueOrThrow({
-        where: { id: cabinetId },
-        select: { profile: true },
-      });
-      const nowClaims = await this.vault.open(
+      await this.assertSourcesUnchanged(
+        tx,
         cabinetId,
-        await tx.claim.findMany({
-          where: { id: { in: Object.values(claims).map((c) => c.id) }, caseId, status: 'CONFIRMED' },
-          select: { id: true, letterId: true, kind: true, value: true, quote: true },
-        }),
+        { id: { in: Object.values(claims).map((c) => c.id) }, caseId },
+        version,
       );
       const kase = await tx.case.findUniqueOrThrow({ where: { id: caseId }, select: { keyId: true } });
-      const parsed = ProfileSchema.safeParse(nowProfile.profile);
-      if (
-        !parsed.success ||
-        sourcesVersion(nowClaims as ConfirmedClaim[], parsed.data) !== version
-      )
-        throw new ApiError('DRAFT_SOURCES_CHANGED');
       return this.saveOutgoingDraft(tx, {
         cabinetId,
         keyId: kase.keyId,
@@ -648,30 +621,16 @@ export class DraftsService {
       },
       claims: Object.fromEntries(confirmed.map((c) => [c.id, c.value])),
     };
-    const created = await tx.draft.create({
-      data: {
-        caseId: a.caseId,
-        kind: 'TEMPLATE',
-        templateId: `outgoing.${a.templateId}`,
-        claimIds: built.claimIds,
-        ...(await this.sealDraft(a.cabinetId, a.keyId, {
-          germanText: built.germanText,
-          russianText: built.russianText,
-          snapshot,
-          report,
-        })),
-      },
-    });
-    await tx.event.create({
-      data: {
-        caseId: a.caseId,
-        type: 'DRAFT_PREPARED',
-        details: { draftId: created.id, outgoing: a.templateId },
-      },
-    });
-    await tx.case.update({
-      where: { id: a.caseId },
-      data: { updatedAt: new Date() },
+    const created = await this.persistDraft(tx, {
+      cabinetId: a.cabinetId,
+      keyId: a.keyId,
+      caseId: a.caseId,
+      kind: 'TEMPLATE',
+      templateId: `outgoing.${a.templateId}`,
+      built,
+      snapshot,
+      report,
+      eventDetails: { outgoing: a.templateId },
     });
     return toView(created);
   }

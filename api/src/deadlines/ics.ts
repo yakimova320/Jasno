@@ -51,32 +51,47 @@ function nextDay(iso: string): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** DTSTAMP: время в UTC без разделителей и миллисекунд. */
+export function icsStamp(now: Date): string {
+  return now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+}
+
+/** Одно событие на весь день с напоминанием за N дней. url: ссылка в описании и поле URL (лента K12). */
+export function eventLines(
+  e: { id: string; date: string; summary: string; description: string; remindDaysBefore: number; url?: string },
+  dtstamp: string,
+): string[] {
+  return [
+    'BEGIN:VEVENT',
+    `UID:${e.id}@jasno`,
+    `DTSTAMP:${dtstamp}`,
+    `DTSTART;VALUE=DATE:${compact(e.date)}`,
+    `DTEND;VALUE=DATE:${compact(nextDay(e.date))}`,
+    `SUMMARY:${icsText(e.summary)}`,
+    `DESCRIPTION:${icsText(e.url ? `${e.description}\n${e.url}` : e.description)}`,
+    ...(e.url ? [`URL:${e.url}`] : []),
+    'TRANSP:TRANSPARENT',
+    ...(e.remindDaysBefore > 0
+      ? [
+          'BEGIN:VALARM',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${icsText(e.summary)}`,
+          `TRIGGER:-P${e.remindDaysBefore}D`,
+          'END:VALARM',
+        ]
+      : []),
+    'END:VEVENT',
+  ];
+}
+
 export function buildIcs(d: IcsDeadline): string {
-  const stamp = d.now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Ja!sno//Fristen//RU',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:${d.id}@jasno`,
-    `DTSTAMP:${stamp}`,
-    `DTSTART;VALUE=DATE:${compact(d.date)}`,
-    `DTEND;VALUE=DATE:${compact(nextDay(d.date))}`,
-    `SUMMARY:${icsText(d.summary)}`,
-    `DESCRIPTION:${icsText(d.description)}`,
-    'TRANSP:TRANSPARENT',
-    ...(d.remindDaysBefore > 0
-      ? [
-          'BEGIN:VALARM',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${icsText(d.summary)}`,
-          `TRIGGER:-P${d.remindDaysBefore}D`,
-          'END:VALARM',
-        ]
-      : []),
-    'END:VEVENT',
+    ...eventLines(d, icsStamp(d.now)),
     'END:VCALENDAR',
   ];
   return lines.map(foldLine).join('\r\n') + '\r\n';
