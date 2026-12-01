@@ -6,6 +6,8 @@ import { ApiError } from '../common/api-error.js';
 import { AccountErasureService } from '../erasure/account-erasure.service.js';
 import { berlinToday, toIsoDate } from '../common/berlin-date.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { openProfile } from '../crypto/profile-fields.js';
+import { type FreshKey, VaultService } from '../crypto/vault.service.js';
 import {
   AddressPartsSchema,
   AI_CONSENT_VERSION,
@@ -21,7 +23,8 @@ import {
 export interface CabinetView {
   email: string;
   language: string;
-  profile: Profile | null;
+  /** E04 (#190): с ключом архива — шифротекст jx1.j.…, браузер расшифровывает сам. */
+  profile: Profile | string | null;
   counts: { openTasks: number; activeCases: number; inboxLetters: number };
   nextDeadline: { date: string; caseId: string; title: string } | null;
   /** K11 (#134): согласие на анализ письма ИИ на текущую версию текста */
@@ -42,6 +45,7 @@ export class CabinetService {
     @Inject(LoginLimiter) private readonly limiter: LoginLimiter,
     @Inject(AccountErasureService)
     private readonly erasure: AccountErasureService,
+    @Inject(VaultService) private readonly vault: VaultService,
   ) {}
 
   /**
@@ -90,7 +94,7 @@ export class CabinetService {
     return {
       email: cabinet.email,
       language: cabinet.language,
-      profile: (cabinet.profile as Profile | null) ?? null,
+      profile: (cabinet.profile as Profile | string | null) ?? null,
       counts: { openTasks, activeCases, inboxLetters },
       aiConsent: {
         given: hasAiConsent(cabinet),
@@ -114,6 +118,7 @@ export class CabinetService {
   ): Promise<CabinetView> {
     const data: Prisma.CabinetUpdateInput = {};
     let senderChanged = false;
+    let freshKey: FreshKey | null = null;
     if (input.language !== undefined) data.language = input.language;
     // K11: дать (true) или отозвать (false) согласие на анализ ИИ. Уже загруженные письма остаются.
     if (input.aiConsent === true) {
@@ -127,12 +132,11 @@ export class CabinetService {
       // Частичное изменение: объединяем с сохранённым и проверяем итог целиком.
       const current = await this.db.cabinet.findUniqueOrThrow({
         where: { id: cabinetId },
-        select: { profile: true },
+        select: { profile: true, profileKeyId: true },
       });
-      const merged: Record<string, unknown> = {
-        ...((current.profile as Record<string, unknown> | null) ?? {}),
-        ...input.profile,
-      };
+      // E04: сохранённый профиль открывается ключом профиля из запроса (нет ключа: 428 KEYS_REQUIRED)
+      const before = ((await openProfile(this.vault, cabinetId, current)) ?? {}) as Partial<Profile>;
+      const merged: Record<string, unknown> = { ...before, ...input.profile };
       // Поправка 6: адрес по частям. Пришла хоть одна часть — нужны все три, строка address
       // собирается из них. Пришла только строка — старые части убираются, чтобы не расходились.
       const parts = ['street', 'postalCode', 'city'] as const;
@@ -159,11 +163,17 @@ export class CabinetService {
         );
         throw new ApiError('VALIDATION_FAILED', { fields });
       }
-      data.profile = checked.data;
+      // E04: профиль шифруется своим ключом. Первый раз с ключом архива — новый ключ из запроса.
+      let keyId = current.profileKeyId;
+      if (!keyId && (await this.vault.hasVault(cabinetId))) {
+        freshKey = await this.vault.takeNewKey(cabinetId);
+        keyId = freshKey?.keyId ?? null;
+      }
+      data.profile = await this.vault.sealJson(cabinetId, keyId, checked.data);
+      data.profileKeyId = keyId;
       // Поправка 9: имя и фамилия отдельными столбцами, чтобы их было видно в таблице Supabase
       data.firstName = checked.data.firstName;
       data.lastName = checked.data.lastName;
-      const before = (current.profile ?? {}) as Partial<Profile>;
       senderChanged =
         (['firstName', 'lastName', 'address'] as const).some(
           (k) => before[k] !== checked.data[k],
@@ -172,6 +182,7 @@ export class CabinetService {
           JSON.stringify(checked.data.numbers ?? []);
     }
     await this.db.$transaction(async (tx) => {
+      await this.vault.saveKey(tx, cabinetId, freshKey);
       await tx.cabinet.update({ where: { id: cabinetId }, data });
       // Отправитель в черновиках — из профиля: после изменения имени, адреса или номеров черновики устаревают.
       if (senderChanged)

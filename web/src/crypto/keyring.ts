@@ -44,6 +44,8 @@ let master: CryptoKey | null = null;
 let masterRaw: Uint8Array<ArrayBuffer> | null = null;
 let wrapped = new Map<string, string>();
 let opened = new Map<string, Uint8Array<ArrayBuffer>>();
+/** E04 (#190): ключ профиля — запросы, которым нужен профиль, несут его сразу, без лишнего 428. */
+let profileKeyId: string | null = null;
 let getToken: () => string | null = () => null;
 const listeners = new Set<() => void>();
 
@@ -68,6 +70,9 @@ export const keyring = {
   },
   get cabinetId(): string | null {
     return state.cabinetId;
+  },
+  get profileKeyId(): string | null {
+    return profileKeyId;
   },
 };
 
@@ -96,6 +101,7 @@ export function lockKeyring(): void {
   for (const k of opened.values()) k.fill(0);
   opened = new Map();
   wrapped = new Map();
+  profileKeyId = null;
   set({ status: 'unknown', cabinetId: null, legacy: 0 });
 }
 
@@ -114,8 +120,11 @@ async function useMaster(cabinetId: string, raw: Uint8Array<ArrayBuffer>) {
 }
 
 async function refreshKeys(): Promise<void> {
-  const r = await call<{ keys: { keyId: string; wrapped: string }[]; legacy: number }>('/crypto/keys');
+  const r = await call<{ keys: { keyId: string; wrapped: string }[]; legacy: number; profileKeyId?: string | null }>(
+    '/crypto/keys',
+  );
   wrapped = new Map(r.keys.map((k) => [k.keyId, k.wrapped]));
+  profileKeyId = r.profileKeyId ?? null;
   set({ legacy: r.legacy });
 }
 
@@ -225,7 +234,7 @@ export async function decryptFile(data: Uint8Array): Promise<Uint8Array> {
 }
 
 /**
- * Письма и дела, загруженные до шифрования: по одному за запрос (POST /crypto/legacy), новым ключом.
+ * Профиль, письма и дела, сохранённые до шифрования: по одному за запрос (POST /crypto/legacy), новым ключом.
  * Возвращает, сколько осталось (0 — всё зашифровано).
  */
 export async function encryptLegacy(): Promise<number> {
@@ -243,7 +252,9 @@ export async function encryptLegacy(): Promise<number> {
       },
     });
     if (!res.ok) break;
-    remaining = ((await res.json()) as { remaining: number }).remaining;
+    const step = (await res.json()) as { remaining: number; done: { kind: string } | null };
+    if (step.done?.kind === 'profile') profileKeyId = key.keyId;
+    remaining = step.remaining;
     set({ legacy: remaining });
   }
   return remaining;

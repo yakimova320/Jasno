@@ -8,7 +8,7 @@ import { sealClaim } from './claim-fields.js';
 import { VaultService } from './vault.service.js';
 
 export interface LegacyStep {
-  done: { kind: 'letter' | 'case'; id: string } | null;
+  done: { kind: 'profile' | 'letter' | 'case'; id: string } | null;
   remaining: number;
 }
 
@@ -17,6 +17,8 @@ export interface LegacyStep {
  * новым ключом из браузера. Сначала дела (у них черновики и факты своего письма), потом письма.
  * Открытые копии не остаются: поля перезаписываются шифротекстом, оригиналы — файлом JXB1.
  * Письмо без резюме в поиск по архиву не попадает (L05-куски с открытым текстом удалены миграцией).
+ * E04 (#190): первым шагом — профиль (адрес и номера), если он ещё открытый: регистрация идёт
+ * до ключа архива, поэтому профиль нового аккаунта шифруется сразу после создания ключа.
  */
 @Injectable()
 export class LegacyEncryptionService {
@@ -27,15 +29,29 @@ export class LegacyEncryptionService {
   ) {}
 
   async remaining(cabinetId: string): Promise<number> {
-    const [cases, letters] = await Promise.all([
+    const [profile, cases, letters] = await Promise.all([
+      this.openProfile(cabinetId),
       this.db.case.count({ where: { cabinetId, keyId: null } }),
       this.db.letter.count({ where: { cabinetId, keyId: null } }),
     ]);
-    return cases + letters;
+    return (profile ? 1 : 0) + cases + letters;
+  }
+
+  /** Профиль без ключа (открытый JSON) или null. */
+  private async openProfile(cabinetId: string, db: Prisma.TransactionClient | PrismaService = this.db) {
+    const row = await db.cabinet.findUnique({
+      where: { id: cabinetId },
+      select: { profile: true, profileKeyId: true },
+    });
+    return row && !row.profileKeyId && row.profile && !isEnvelope(row.profile) ? (row.profile as object) : null;
   }
 
   async next(cabinetId: string): Promise<LegacyStep> {
     if (!(await this.vault.hasVault(cabinetId))) throw new ApiError('ENCRYPTION_SETUP_REQUIRED');
+    if (await this.openProfile(cabinetId)) {
+      await this.encryptProfile(cabinetId);
+      return { done: { kind: 'profile', id: cabinetId }, remaining: await this.remaining(cabinetId) };
+    }
     const kase = await this.db.case.findFirst({
       where: { cabinetId, keyId: null },
       orderBy: { createdAt: 'asc' },
@@ -55,6 +71,20 @@ export class LegacyEncryptionService {
       return { done: { kind: 'letter', id: letter.id }, remaining: await this.remaining(cabinetId) };
     }
     return { done: null, remaining: 0 };
+  }
+
+  private async encryptProfile(cabinetId: string): Promise<void> {
+    const key = await this.vault.takeNewKey(cabinetId);
+    const keyId = key!.keyId;
+    await this.db.$transaction(async (tx) => {
+      const profile = await this.openProfile(cabinetId, tx);
+      if (!profile) return; // уже зашифрован параллельным запросом
+      await this.vault.saveKey(tx, cabinetId, key);
+      await tx.cabinet.update({
+        where: { id: cabinetId },
+        data: { profile: await this.vault.sealJson(cabinetId, keyId, profile), profileKeyId: keyId },
+      });
+    });
   }
 
   private async encryptCase(cabinetId: string, caseId: string): Promise<void> {

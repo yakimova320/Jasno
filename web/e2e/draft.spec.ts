@@ -232,12 +232,13 @@ test('двойное нажатие: один черновик; чужой че�
   const p = await prepared(request, u.token);
   await signedIn(page, u.token);
   let posts = 0;
+  // E01: ответ 428 и повтор с ключами — то же нажатие; E04: ключ профиля уходит уже в первом запросе
   page.on(
-    'request',
+    'response',
     (r) =>
-      r.method() === 'POST' &&
+      r.request().method() === 'POST' &&
       r.url() === `${API_URL}/cases/${p.caseId}/draft` &&
-      !r.headers()['x-jasno-keys'] && // E01: повтор с ключами после 428 — то же нажатие
+      r.status() !== 428 &&
       posts++,
   );
   await page.goto(`/app/cases/${p.caseId}/answer/details?letter=${p.letterId}`);

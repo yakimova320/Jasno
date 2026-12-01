@@ -46,6 +46,11 @@ export interface RequestArgs {
    * освобождает его тот, кто вызвал (URL.revokeObjectURL). Ошибка разбирается как обычно.
    */
   binary?: boolean;
+  /**
+   * E04 (#190): запросу нужен профиль (загрузка письма, черновик, изменение профиля):
+   * ключ профиля уходит сразу, без отдельного 428 и повторной отправки файлов.
+   */
+  profileKey?: boolean;
 }
 
 /* Незавершённые запросы. При смене пользователя их отменяет abortAllRequests(). */
@@ -109,6 +114,10 @@ export const apiBaseQuery: BaseQueryFn<RequestArgs, unknown, ApiError> = async (
   let res: Response;
   try {
     const sent = new Map<string, Uint8Array>();
+    if (args.profileKey && keyring.unlocked && keyring.profileKeyId) {
+      for (const k of await documentKeys([keyring.profileKeyId])) sent.set(k.keyId, k.raw);
+      if (sent.size) headers[KEYS_HEADER] = formatKeysHeader([...sent].map(([keyId, raw]) => ({ keyId, raw })));
+    }
     for (let attempt = 0; ; attempt++) {
       res = await fetch(`${API_URL}${args.path}`, {
         method,

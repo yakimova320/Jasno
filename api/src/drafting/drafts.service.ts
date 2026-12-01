@@ -23,6 +23,7 @@ import { addCaseEvent, recordCaseEvent, touchCase } from '../cases/case-events.j
 import { PrismaService } from '../prisma/prisma.service.js';
 import { sealClaim } from '../crypto/claim-fields.js';
 import { VaultService } from '../crypto/vault.service.js';
+import { openProfile } from '../crypto/profile-fields.js';
 import { buildLetterPdf } from './letter-pdf.js';
 import { sealDraftFields } from './draft-seal.js';
 import type {
@@ -107,7 +108,7 @@ export class DraftsService {
   ): Promise<void> {
     const nowProfile = await tx.cabinet.findUniqueOrThrow({
       where: { id: cabinetId },
-      select: { profile: true },
+      select: { profile: true, profileKeyId: true },
     });
     const nowClaims = await this.vault.open(
       cabinetId,
@@ -116,7 +117,7 @@ export class DraftsService {
         select: { id: true, letterId: true, kind: true, value: true, quote: true },
       }),
     );
-    const parsed = ProfileSchema.safeParse(nowProfile.profile);
+    const parsed = ProfileSchema.safeParse(await openProfile(this.vault, cabinetId, nowProfile));
     if (!parsed.success || sourcesVersion(nowClaims as ConfirmedClaim[], parsed.data) !== version)
       throw new ApiError('DRAFT_SOURCES_CHANGED');
   }
@@ -736,12 +737,13 @@ export class DraftsService {
     return authorityAddressLines(rawText, authority.value);
   }
 
+  /** E04 (#190): профиль открывается ключом профиля из запроса (нет ключа: 428 KEYS_REQUIRED). */
   private async profile(cabinetId: string): Promise<SenderProfile> {
     const cabinet = await this.db.cabinet.findUniqueOrThrow({
       where: { id: cabinetId },
-      select: { profile: true },
+      select: { profile: true, profileKeyId: true },
     });
-    const parsed = ProfileSchema.safeParse(cabinet.profile);
+    const parsed = ProfileSchema.safeParse(await openProfile(this.vault, cabinetId, cabinet));
     if (!parsed.success) throw new ApiError('PROFILE_INCOMPLETE');
     return parsed.data;
   }

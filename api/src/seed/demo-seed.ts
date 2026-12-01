@@ -11,6 +11,7 @@ import {
   type NewKey,
 } from '@jasno/shared';
 import { runWithKeys } from '../crypto/key-context.js';
+import { LegacyEncryptionService } from '../crypto/legacy-encryption.service.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { hashPassword } from '../auth/password.js';
@@ -147,12 +148,15 @@ export async function seedDemo(
       wrappedMaster: await wrapMasterKey(master, prepared.recoverySecret, cabinet.id),
     },
   });
+  // E04 (#190): профиль сразу шифруется своим ключом (первый шаг шифрования «старых» данных)
+  const profileKey = await createDocumentKey(master, cabinet.id);
+  await runWithKeys([], () => app.get(LegacyEncryptionService).next(cabinet.id), profileKey);
   const withKey = <T>(key: NewKey, fn: () => Promise<T>, fresh: NewKey | null = null) =>
-    runWithKeys([key], fn, fresh);
+    runWithKeys([key, profileKey], fn, fresh);
 
   for (const file of prepared.files) {
     const letterKey = await createDocumentKey(master, cabinet.id);
-    const up = await runWithKeys([], () => letters.upload(cabinet.id, [file.data]), letterKey);
+    const up = await runWithKeys([profileKey], () => letters.upload(cabinet.id, [file.data]), letterKey);
     const ids = up.claims.filter((c) => c.status === 'UNCONFIRMED').map((c) => c.id);
     if (ids.length)
       await withKey(letterKey, () =>

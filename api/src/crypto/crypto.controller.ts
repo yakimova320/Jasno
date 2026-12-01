@@ -80,16 +80,17 @@ export class CryptoController {
   @ApiOperation({
     summary: 'Ключи документов кабинета под мастер-ключом (E01)',
     description:
-      'Браузер открывает их мастер-ключом в памяти. legacy: сколько писем и дел загружено до шифрования.',
+      'Браузер открывает их мастер-ключом в памяти. legacy: сколько профилей, писем и дел ещё не зашифровано. ' +
+      'profileKeyId (E04): ключ профиля — браузер сразу прикладывает его к загрузке письма, черновику и изменению профиля.',
   })
   @ApiOkResponse({
     schema: {
-      example: { keys: [{ keyId: '3f0c…-uuid', wrapped: 'jxk1.<IV>.<ключ>' }], legacy: 0 },
+      example: { keys: [{ keyId: '3f0c…-uuid', wrapped: 'jxk1.<IV>.<ключ>' }], legacy: 0, profileKeyId: '3f0c…-uuid' },
     },
   })
   async keys(
     @CurrentAuth() auth: AuthContext,
-  ): Promise<{ keys: { keyId: string; wrapped: string }[]; legacy: number }> {
+  ): Promise<{ keys: { keyId: string; wrapped: string }[]; legacy: number; profileKeyId: string | null }> {
     const rows = await this.db.documentKey.findMany({
       where: { cabinetId: auth.cabinetId },
       orderBy: { createdAt: 'asc' },
@@ -98,15 +99,19 @@ export class CryptoController {
     return {
       keys: rows.map((r) => ({ keyId: r.id, wrapped: r.wrapped })),
       legacy: await this.legacy.remaining(auth.cabinetId),
+      profileKeyId:
+        (await this.db.cabinet.findUnique({ where: { id: auth.cabinetId }, select: { profileKeyId: true } }))
+          ?.profileKeyId ?? null,
     };
   }
 
   @Post('legacy')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Зашифровать одно письмо или дело, загруженное до шифрования (E01)',
+    summary: 'Зашифровать профиль, одно письмо или дело, сохранённые до шифрования (E01, E04)',
     description:
       'Браузер присылает новый ключ (x-jasno-new-key) и повторяет запрос, пока remaining не станет 0. ' +
+      'Первым шагом — профиль (адрес и номера, kind profile). ' +
       'Шифруются текст, факты, объяснение, перевод, оригиналы, дело и черновики.',
   })
   @ApiOkResponse({ schema: { example: { done: { kind: 'letter', id: 'cm0…' }, remaining: 2 } } })

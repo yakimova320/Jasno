@@ -318,7 +318,10 @@ describe('Шифрование писем (e2e, E01)', () => {
       data: { letterId: legacy.id, kind: 'AUTHORITY', value: 'Jobcenter Musterstadt', text: 'Ведомство: Jobcenter Musterstadt', quote: 'Jobcenter Musterstadt', basis: 'DOCUMENT' },
     });
     await u.client.createVault((body) => http().post('/crypto/vault').set(auth(u.token)).send(body).expect(201));
-    expect((await http().get('/crypto/keys').set(auth(u.token)).expect(200)).body.legacy).toBe(1);
+    // E04: профиль с регистрации тоже открытый — он шифруется первым
+    expect((await http().get('/crypto/keys').set(auth(u.token)).expect(200)).body.legacy).toBe(2);
+    const first = await u.client.withNewKey(http().post('/crypto/legacy').set(auth(u.token)));
+    await first.req.expect(200).expect((r) => expect(r.body).toMatchObject({ done: { kind: 'profile' }, remaining: 1 }));
     const step = await u.client.withNewKey(http().post('/crypto/legacy').set(auth(u.token)));
     await step.req.expect(200).expect((r) => expect(r.body).toMatchObject({ done: { kind: 'letter', id: legacy.id }, remaining: 0 }));
     const row = await db.letter.findUniqueOrThrow({ where: { id: legacy.id }, include: { claims: true } });
@@ -330,5 +333,73 @@ describe('Шифрование писем (e2e, E01)', () => {
     await http().delete('/cabinet').set(auth(u.token)).send({ password: PASSWORD }).expect(204);
     expect(await db.keyVault.count({ where: { cabinetId: u.cabinetId } })).toBe(0);
     expect(await db.documentKey.count({ where: { cabinetId: u.cabinetId } })).toBe(0);
+  });
+
+  it('E04: адрес и номера профиля зашифрованы; без ключа профиля 428, подмена 422', async () => {
+    const u = await withVault('crypto-profile@example.org');
+    const NUMBER = 'TEST-NR-0987654321';
+    // профиль с регистрации открытый, пока браузер его не зашифрует
+    const step = await u.client.withNewKey(http().post('/crypto/legacy').set(auth(u.token)));
+    await step.req.expect(200).expect((r) => expect(r.body).toMatchObject({ done: { kind: 'profile' }, remaining: 0 }));
+    const profileKeyId = step.keyId;
+    expect((await db.cabinet.findUniqueOrThrow({ where: { id: u.cabinetId } })).profileKeyId).toBe(profileKeyId);
+
+    // изменение профиля: без ключа 428, с ключом сохраняется шифротекстом
+    const patch = () =>
+      http()
+        .patch('/cabinet')
+        .set(auth(u.token))
+        .send({ profile: { numbers: [{ label: 'Steuer-ID', value: NUMBER }] } });
+    await patch()
+      .expect(428)
+      .expect((r) => expect(r.body).toMatchObject({ code: 'KEYS_REQUIRED', details: { keyIds: [profileKeyId] } }));
+    const saved = await (await u.client.withKeys(patch(), await keys(u.token), [profileKeyId])).req.expect(200);
+    expect(isEnvelope(saved.body.profile)).toBe(true);
+    const all = await keys(u.token);
+    const raw = await unwrapDocumentKey(u.client.master, all.find((k) => k.keyId === profileKeyId)!.wrapped, u.cabinetId, profileKeyId);
+    const opened = await decryptDeep(saved.body, u.cabinetId, (id) => (id === profileKeyId ? raw : null));
+    expect(opened.profile).toMatchObject({ ...PERSON, numbers: [{ label: 'Steuer-ID', value: NUMBER }] });
+
+    // загрузка письма: ключ профиля нужен для проверки резюме, просится до обращения к модели
+    const name = '01_jobcenter_request.pdf';
+    const up = await u.client.withNewKey(http().post('/letters').set(auth(u.token)).attach('files', fixture(name), name));
+    await up.req
+      .expect(428)
+      .expect((r) => expect(r.body.details.keyIds).toEqual([profileKeyId]));
+    expect(await db.llmCall.count({ where: { cabinetId: u.cabinetId } })).toBe(0);
+    const ok = await u.client.withNewKey(
+      (await u.client.withKeys(http().post('/letters').set(auth(u.token)).attach('files', fixture(name), name), all, [profileKeyId])).req,
+    );
+    await ok.req.expect(201);
+
+    // дамп всех таблиц: ни адреса, ни номера; имя и фамилия открыты (решение 01.12)
+    const tables = await db.$queryRawUnsafe<{ t: string }[]>(
+      `SELECT table_name AS t FROM information_schema.tables WHERE table_schema = $1 AND table_name <> '_prisma_migrations'`,
+      db.dbSchema,
+    );
+    let dump = '';
+    for (const { t } of tables)
+      dump += (
+        await db.$queryRawUnsafe<{ j: string }[]>(`SELECT row_to_json(x)::text AS j FROM "${db.dbSchema}"."${t}" x`)
+      )
+        .map((r) => `${r.j}\n`)
+        .join('');
+    expect(dump).not.toContain(NUMBER);
+    // у других кабинетов этой базы профиль ещё открытый (без ключа архива) — смотрим строки этого кабинета
+    const mine = dump.split('\n').filter((l) => l.includes(u.cabinetId)).join('\n');
+    for (const w of ['Musterstr', '10115', 'Steuer-ID'])
+      expect(mine.split('\n').filter((l) => l.includes(w))).toEqual([]);
+    expect(mine).toContain(PERSON.lastName);
+
+    // подмена: шифротекст другого документа и откат на открытый JSON — 422
+    const row = await db.cabinet.findUniqueOrThrow({ where: { id: u.cabinetId } });
+    const letter = await db.letter.findFirstOrThrow({ where: { cabinetId: u.cabinetId } });
+    const withProfileKey = async () => u.client.withKeys(patch(), await keys(u.token), [profileKeyId, letter.keyId!]);
+    await db.cabinet.update({ where: { id: u.cabinetId }, data: { profile: letter.rawText } });
+    await (await withProfileKey()).req.expect(422).expect((r) => expect(r.body.code).toBe('INTEGRITY_FAILED'));
+    await db.cabinet.update({ where: { id: u.cabinetId }, data: { profile: { ...PERSON, numbers: [] } } });
+    await (await withProfileKey()).req.expect(422).expect((r) => expect(r.body.code).toBe('INTEGRITY_FAILED'));
+    await db.cabinet.update({ where: { id: u.cabinetId }, data: { profile: row.profile as string } });
+    await (await withProfileKey()).req.expect(200);
   });
 });
