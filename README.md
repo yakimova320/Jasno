@@ -149,15 +149,15 @@ pnpm build
 
 ## Postman
 
-Коллекция: `api/postman/jasno.postman_collection.json`, окружение: `api/postman/local.postman_environment.json`. В Postman: «Import», выбрать оба файла, вверху справа выбрать окружение «Ja!sno local», потом «Run collection».
-
-Папка «02 Письма и факты» загружает файлы из `fixtures/letters`. В Postman: Settings → General → Working directory = папка проекта `Gosorgan01`. Сервер должен работать в режиме `LLM_MODE=demo`, иначе фото уходят в настоящую модель.
-
-Из терминала (в папке проекта, сервер запущен):
+Одной командой (нужна запущенная база `pnpm db:up`):
 
 ```bash
-pnpm dlx newman run api/postman/jasno.postman_collection.json -e api/postman/local.postman_environment.json --working-dir .
+pnpm postman
 ```
+
+Скрипт `api/postman/run.mjs` поднимает свой API на порту 3300: своя схема базы, `LLM_MODE=demo` (без сети и расходов), без файлов `.env`, демо-кабинет и токен n8n только на время прогона. Шифрование писем (E01) в этом прогоне выключено (`ENCRYPTION_REQUIRED=false`): Postman не умеет шифрование, которое делает браузер. Потом запускается коллекция через newman, схема и файлы удаляются.
+
+Вручную в приложении Postman: «Import» — `api/postman/jasno.postman_collection.json` и `api/postman/local.postman_environment.json`, вверху справа окружение «Ja!sno local», Settings → General → Working directory = папка проекта `Gosorgan01`. Сервер должен работать с `LLM_MODE=demo` и `ENCRYPTION_REQUIRED=false` в `api/.env`, иначе загрузка писем отвечает `ENCRYPTION_SETUP_REQUIRED`, а фото уходят в настоящую модель. Папки «06 Демо-кабинет» и «17 n8n» пропускаются, если в окружении не заданы `demoPassword` и `n8nToken`.
 
 ## Демо-кабинет (B19)
 
@@ -169,7 +169,7 @@ pnpm dlx newman run api/postman/jasno.postman_collection.json -e api/postman/loc
 docker compose up -d --build
 ```
 
-Сайт и API на `http://localhost:8080` (один контейнер, база в соседнем). Модель по умолчанию `demo`, даже если в `api/.env` есть ключ; письма восстановления — файлы в томе. Данные в томах переживают перезапуск и `docker compose down` (без `-v`). Настройки, резервная копия и публикация: [docs/deploy.md](docs/deploy.md). Postman: окружение `api/postman/docker.postman_environment.json`, папка «09 Docker».
+Сайт и API на `http://localhost:8080` (один контейнер, база в соседнем). Модель по умолчанию `demo`, даже если в `api/.env` есть ключ; письма восстановления — файлы в томе. Данные в томах переживают перезапуск и `docker compose down` (без `-v`). Настройки, резервная копия и публикация: [docs/deploy.md](docs/deploy.md). Postman: окружение `api/postman/docker.postman_environment.json`, папка «09 Docker» (загрузка писем в Docker требует шифрования, поэтому всю коллекцию проверяет `pnpm postman`).
 
 ## Восстановление пароля: где письмо
 

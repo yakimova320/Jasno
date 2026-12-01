@@ -962,7 +962,7 @@
           ]
         },
         {
-          "name": "POST /letters/:id/explain?lang=de",
+          "name": "POST /letters/:id/explain?lang=xx: неизвестный язык",
           "request": {
             "method": "POST",
             "header": [
@@ -972,7 +972,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/letters/{{letterId}}/explain?lang=de",
+              "raw": "{{baseUrl}}/letters/{{letterId}}/explain?lang=xx",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -984,7 +984,7 @@
               "query": [
                 {
                   "key": "lang",
-                  "value": "de"
+                  "value": "xx"
                 }
               ]
             }
@@ -3164,6 +3164,15 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('demoToken')) pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -3196,6 +3205,15 @@
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('demoToken')) pm.execution.skipRequest();"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -4830,6 +4848,49 @@
       "description": "Поправка 7: машинный перевод письма (не официальный). Поправка 8: название письма, предлагает модель по цитате (extract.v3), человек может изменить. Запускать после загрузки письма (letterId).",
       "item": [
         {
+          "name": "POST /letters: письмо для перевода и названия (01)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{sessionToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/letters",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "letters"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": "fixtures/letters/01_jobcenter_request.pdf"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('letterId', pm.response.json().letter.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "POST /letters/:id/translate",
           "request": {
             "method": "POST",
@@ -6116,6 +6177,19 @@
           },
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.environment.get('n8nToken')) {",
+                  "  console.log('n8nToken не задан: сервер с REMINDER_DELIVERY=n8n и N8N_REMINDER_TOKEN, токен в окружение');",
+                  "  pm.collectionVariables.unset('attemptId');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -6692,6 +6766,10 @@
     }
   ],
   "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    },
     {
       "key": "testEmail",
       "value": ""

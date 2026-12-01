@@ -23,6 +23,7 @@
     "db:migrate": "pnpm --filter jasno-api db:migrate",
     "db:studio": "pnpm --filter jasno-api db:studio",
     "db:seed": "pnpm --filter jasno-api db:seed",
+    "postman": "node api/postman/run.mjs",
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose stop db"
   },
