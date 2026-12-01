@@ -200,7 +200,7 @@ export function StartPage() {
         </div>
       </section>
 
-      {/* UX 01.12 (#195): защита данных — оранжевый блок сразу после шагов, чтобы его заметили */}
+      {/* UX 01.12 (#195): защита данных сразу после шагов; акцент — цвет заголовка */}
       <section id="sicherheit" className="card security" aria-labelledby="security-title" data-testid="security">
         <div className="security__art">
           <Illustration name="Dataprotection" height={200} blob="#FBE3D6" />
@@ -217,7 +217,7 @@ export function StartPage() {
             {SECURITY.map((p) => (
               <li key={p.title} className="security__point">
                 <span className="security__icon" aria-hidden="true">
-                  <Icon name="check" size={16} color="var(--c-orange-dark)" width={2.6} />
+                  <Icon name="check" size={16} color="#b83c14" width={2.6} />
                 </span>
                 <span className="stack-s">
                   <strong>{p.title}</strong>
