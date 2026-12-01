@@ -8,7 +8,7 @@ import { lockActiveCabinet } from '../erasure/cabinet-lock.js';
 import { StorageService } from '../documents/storage.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { LlmService } from '../llm/llm.service.js';
-import { ExtractV5Schema } from '../llm/schemas/extract.schema.js';
+import { ExtractV6Schema } from '../llm/schemas/extract.schema.js';
 import { ArchiveRepository } from '../archive/archive.repository.js';
 import { checkSummary, summaryForEmbedding } from '../archive/summary-check.js';
 import { sealClaim } from '../crypto/claim-fields.js';
@@ -20,6 +20,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { assertAiConsent } from '../cabinet/ai-consent.js';
 import { cabinetLanguage, languageVariables } from '../common/language.js';
 import { buildClaims, checkUserValue, claimText } from './claims.builder.js';
+import { mixedSenders } from './sender-check.js';
 import type {
   ClaimView,
   AssignLetterInput,
@@ -98,12 +99,19 @@ export class LettersService {
 
     const { data: extracted } = await this.llm.callWithTrace({
       prompt: 'extract',
-      version: 5, // E01: extract.v5 — и обезличенное резюме для поиска по архиву
+      // E01: extract.v5 — и обезличенное резюме для поиска по архиву;
+      // BUG-0112 (#196): extract.v6 — и отправитель каждой страницы
+      version: 6,
       variables: { letterText: doc.text, ...languageVariables(await cabinetLanguage(this.db, cabinetId)) },
-      schema: ExtractV5Schema,
+      schema: ExtractV6Schema,
       context,
       operation,
     });
+    // BUG-0112 (#196): страницы разных ведомств — разные письма. Прерываем до сохранения:
+    // ни письма, ни файлов, ни дела. Обращения к модели уже были, поэтому операция в лимите остаётся.
+    const senders = mixedSenders(extracted.pageSenders, doc.pageTexts, doc.sourceType !== 'PDF_TEXT');
+    if (senders) throw new ApiError('MIXED_LETTERS', { senders });
+
     // Текст распознан моделью (фото, скан): цитаты сравниваются нестрого.
     const { claims, dropped } = buildClaims(
       extracted,

@@ -64,8 +64,9 @@ test('фото страниц: один PDF, по странице на фото
   const u = await createUser(request, 'download-photo', `Anna${letters()}`);
   await signedIn(page, u.token);
   await page.goto('/app/scan');
-  await page.getByTestId('file-input').setInputFiles([fixture('08_photo.jpg'), fixture('10_medium_scan.png')]);
-  await page.getByRole('button', { name: 'Готово, читать письмо' }).click();
+  // две страницы одного ведомства (Wohngeldstelle): разные ведомства не склеиваются (BUG-0112)
+  await page.getByTestId('file-input').setInputFiles([fixture('08_photo.jpg'), fixture('17_wohngeld_zwei_fristen_ocr.jpg')]);
+  await page.getByRole('button', { name: 'Да, это одно письмо — читать' }).click();
   await expect(page).toHaveURL(/\/app\/letters\/[^/]+\/check$/, { timeout: 30_000 });
 
   await expect(page.getByTestId('letter-originals')).toContainText('Фото страниц одним PDF');
