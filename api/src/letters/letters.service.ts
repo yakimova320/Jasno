@@ -13,6 +13,7 @@ import { ArchiveRepository } from '../archive/archive.repository.js';
 import { checkSummary, summaryForEmbedding } from '../archive/summary-check.js';
 import { sealClaim } from '../crypto/claim-fields.js';
 import { VaultService } from '../crypto/vault.service.js';
+import { openProfile } from '../crypto/profile-fields.js';
 import { cancelReminderAttempts } from '../calendar/reminder-cancel.js';
 import { addCaseEvent, recordCaseEvent } from '../cases/case-events.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -78,6 +79,15 @@ export class LettersService {
     // ошибка до обращения к модели. null: кабинет без шифрования (только NODE_ENV=test).
     const key = await this.vault.takeNewKey(cabinetId);
     const keyId = key?.keyId ?? null;
+    // E04: профиль нужен для проверки резюме; ключ профиля просится до обращения к модели
+    const profile = (await openProfile(
+      this.vault,
+      cabinetId,
+      await this.db.cabinet.findUniqueOrThrow({
+        where: { id: cabinetId },
+        select: { profile: true, profileKeyId: true },
+      }),
+    )) as { firstName?: string; lastName?: string; address?: string } | null;
     const inputs = this.documents.precheckAll(uploaded);
     const letterId = randomUUID();
     const context = { cabinetId, letterId };
@@ -103,9 +113,6 @@ export class LettersService {
 
     // E01: резюме для поиска — только обезличенное; вектор считается здесь, в памяти.
     // Не получилось (проверка, сбой векторов): письмо сохраняется без резюме и не попадает в поиск.
-    const profile = (
-      await this.db.cabinet.findUnique({ where: { id: cabinetId }, select: { profile: true } })
-    )?.profile as { firstName?: string; lastName?: string; address?: string } | null;
     const summary = checkSummary(extracted.summary, profile ?? null);
     let summaryVector: number[] | null = null;
     if (summary && operation.remaining > 0) {

@@ -103,8 +103,12 @@ model Cabinet {
   passwordHash        String
   passwordChangedAt   DateTime? // ТЗ v4: после смены пароля старые сессии недействительны
   language            String               @default("ru")
-  profile             Json? // { firstName, lastName, address, street?, postalCode?, city?, numbers: [{label, value}] }
+  // { firstName, lastName, address, street?, postalCode?, city?, numbers: [{label, value}] }.
+  // E04 (#190): с ключом архива — шифротекст jx1.j.<profileKeyId>… (строка JSON), ключ в DocumentKey.
+  profile             Json?
+  profileKeyId        String?
   // Поправка 9 (23.11): копия имени и фамилии из profile отдельными столбцами — их видно в таблице Supabase.
+  // E04: остаются открытыми (решение 01.12), адрес и номера — только в зашифрованном profile.
   // Источник правды — profile; столбцы обновляются при регистрации и изменении профиля.
   firstName           String?
   lastName            String?

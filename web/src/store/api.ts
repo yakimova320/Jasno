@@ -226,10 +226,14 @@ export const api = createApi({
     }),
 
     cabinet: b.query<Cabinet, void>({
-      queryFn: (_a, _api, _x, base) =>
-        isMock
-          ? ok(MOCK_CABINET)
-          : (base({ path: '/cabinet' }) as Promise<Result<Cabinet>>),
+      queryFn: async (_a, _api, _x, base) => {
+        if (isMock) return ok(MOCK_CABINET);
+        const res = (await base({ path: '/cabinet' })) as Result<Cabinet>;
+        // E04 (#190): архив ещё не открыт — профиль пришёл шифротекстом. Экраны ждут открытого профиля:
+        // после открытия архива кабинет запрашивается заново (VaultGate), и форма профиля получает данные.
+        if ('data' in res && typeof res.data.profile === 'string') return ok({ ...res.data, profile: null });
+        return res;
+      },
       providesTags: ['Cabinet'],
     }),
 
@@ -250,6 +254,7 @@ export const api = createApi({
           method: 'PATCH',
           path: '/cabinet',
           body: { profile },
+          profileKey: true,
         }) as Promise<Result<Cabinet>>;
       },
       invalidatesTags: ['Cabinet'],
@@ -381,6 +386,7 @@ export const api = createApi({
           method: 'POST',
           path: '/letters',
           form,
+          profileKey: true,
           timeoutMs: UPLOAD_TIMEOUT_MS,
         }) as Promise<Result<UploadResponse>>;
       },
@@ -799,6 +805,7 @@ export const api = createApi({
           method: 'POST',
           path: `/cases/${encodeURIComponent(caseId)}/draft`,
           body,
+          profileKey: true,
         }) as Promise<Result<ApiDraft>>;
       },
       invalidatesTags: (_r, _e, a) => [
@@ -817,6 +824,7 @@ export const api = createApi({
               method: 'PATCH',
               path: `/drafts/${encodeURIComponent(id)}`,
               body,
+              profileKey: true,
             }) as Promise<Result<ApiDraft>>),
       invalidatesTags: (_r, _e, a) => [{ type: 'Draft', id: a.id }],
     }),
@@ -895,7 +903,7 @@ export const api = createApi({
       queryFn: (body, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
-          : (base({ method: 'POST', path: '/outgoing', body }) as Promise<Result<OutgoingResult>>),
+          : (base({ method: 'POST', path: '/outgoing', body, profileKey: true }) as Promise<Result<OutgoingResult>>),
       invalidatesTags: [{ type: 'Case', id: 'LIST' }, 'Cabinet', 'History'],
     }),
 
@@ -908,6 +916,7 @@ export const api = createApi({
               method: 'POST',
               path: `/cases/${encodeURIComponent(caseId)}/draft`,
               body: { kind: 'TEMPLATE', draftId },
+              profileKey: true,
             }) as Promise<Result<ApiDraft>>),
       invalidatesTags: (_r, _e, { caseId }) => [
         { type: 'Case', id: caseId },

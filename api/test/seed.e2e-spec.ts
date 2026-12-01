@@ -89,7 +89,6 @@ describe('Seed демо-кабинета (e2e, B19)', () => {
 
     const cabinet = await db.cabinet.findUniqueOrThrow({ where: { email: EMAIL } });
     expect(cabinet.demo).toBe(true);
-    expect(cabinet.profile).toEqual(DEMO_PROFILE);
     const letters = await db.letter.findMany({ where: { cabinetId: cabinet.id }, include: { claims: true } });
     expect(letters).toHaveLength(3);
     for (const l of letters) {
@@ -115,6 +114,10 @@ describe('Seed демо-кабинета (e2e, B19)', () => {
     ).sort();
     expect(authorities).toEqual(['Bürgeramt Beispielhausen', 'Finanzamt Beispielhausen', 'Jobcenter Musterstadt']);
     for (const l of letters) expect(isEnvelope(l.rawText)).toBe(true);
+    // E04: профиль (адрес и номера) зашифрован своим ключом, имя и фамилия открыты
+    expect(cabinet.profileKeyId).not.toBeNull();
+    expect(await open(cabinet.profile as string)).toEqual(DEMO_PROFILE);
+    expect(cabinet.firstName).toBe(DEMO_PROFILE.firstName);
     expect(await db.case.count({ where: { cabinetId: cabinet.id, keyId: null } })).toBe(0);
     // нет настоящих людей: только синтетические имена из писем
     const texts = JSON.stringify(await db.cabinet.findMany({ where: { id: cabinet.id }, include: { letters: true } }));

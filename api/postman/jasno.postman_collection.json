@@ -3185,7 +3185,7 @@
           ]
         },
         {
-          "name": "GET /cabinet (демо: синтетические данные)",
+          "name": "GET /cabinet (демо: профиль зашифрован, E04)",
           "request": {
             "method": "GET",
             "header": [
@@ -3220,7 +3220,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('статус 200', () => pm.response.to.have.status(200));",
-                  "pm.test('имя Alex Beispiel', () => pm.expect(pm.response.json().profile.lastName).to.eql('Beispiel'));"
+                  "pm.test('профиль — шифротекст jx1.j (адрес и номера не видны серверу)', () => pm.expect(pm.response.json().profile).to.match(/^jx1\\.j\\./));"
                 ]
               }
             }
@@ -6011,7 +6011,8 @@
                   "pm.test('статус 200', () => pm.response.to.have.status(200));",
                   "const b = pm.response.json();",
                   "pm.test('keys — список записей jxk1', () => { pm.expect(b.keys).to.be.an('array'); b.keys.forEach((k) => pm.expect(k.wrapped).to.match(/^jxk1\\./)); });",
-                  "pm.test('legacy — число писем и дел до шифрования', () => pm.expect(b.legacy).to.be.a('number'));"
+                  "pm.test('legacy — число данных до шифрования: профиль, письма и дела', () => pm.expect(b.legacy).to.be.a('number'));",
+                  "pm.test('профиль без ключа архива ещё открытый: он в legacy (E04)', () => pm.expect(b.legacy).to.be.at.least(1));"
                 ]
               }
             }
