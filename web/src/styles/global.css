@@ -1548,3 +1548,69 @@ button.chip[aria-pressed='true'] {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* UX 01.12 (#195): оранжевый блок «Ваши данные под защитой» на главной.
+   Фон не светлее #CC4618: белый текст на нём с контрастом ≥ 4.5:1. */
+.security {
+  display: grid;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 28px;
+  background-color: #cc4618;
+  background-image: linear-gradient(150deg, #cc4618 0%, #b83c14 100%);
+  color: var(--c-white);
+  box-shadow: 0 14px 30px rgba(184, 60, 20, 0.28);
+}
+.security__art {
+  display: flex;
+  justify-content: center;
+}
+.security__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.security__title {
+  margin: 0;
+  color: var(--c-white);
+}
+.security__lead {
+  margin: 0;
+  font-size: 16px;
+}
+.security__points {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+.security__point {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.security__icon {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c-white);
+}
+@media (min-width: 768px) {
+  .security {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 28px 32px;
+  }
+  .security__points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

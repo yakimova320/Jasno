@@ -30,6 +30,22 @@ const STEPS = [
   },
 ] as const;
 
+/** UX 01.12 (#195): три пункта блока «Ваши данные под защитой». Обещания сверены с docs/encryption.md. */
+const SECURITY = [
+  {
+    title: t('Ключ только у вас'),
+    text: t('Ключ архива создаётся в вашем браузере. Сервер получает его только на время действия, например разбора письма, и не сохраняет.'),
+  },
+  {
+    title: t('ИИ — только по вашей просьбе'),
+    text: t('Текст письма уходит в ИИ, только когда вы сами просите его разобрать и дали на это согласие.'),
+  },
+  {
+    title: t('Удаление без следа'),
+    text: t('Удалите аккаунт, и письма, файлы, черновики и все записи о вас будут стёрты.'),
+  },
+];
+
 /** UX 26.11: карточки «А вы знали, что…?» (content/important/cards.*.json, внутренний id темы hot) */
 const FACTS = CARDS.filter((c) => c.topic === 'hot' && !c.draft);
 /** Сколько тем видно сразу, остальные по кнопке «Ещё актуальные темы». */
@@ -181,6 +197,35 @@ export function StartPage() {
               </div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* UX 01.12 (#195): защита данных — оранжевый блок сразу после шагов, чтобы его заметили */}
+      <section id="sicherheit" className="card security" aria-labelledby="security-title" data-testid="security">
+        <div className="security__art">
+          <Illustration name="Dataprotection" height={200} blob="#FBE3D6" />
+        </div>
+        <div className="stack security__text">
+          <span className="security__eyebrow">
+            <Icon name="lock" size={16} color="currentColor" width={2.4} /> {t('Безопасность')}
+          </span>
+          <h2 id="security-title" className="security__title">{t('Ваши письма видите только вы')}</h2>
+          <p className="security__lead">
+            {t('Ja!sno шифрует письма, факты, черновики и ваш профиль (AES-256). В базе данных лежит только шифротекст: при утечке там нечего прочитать, и даже мы не можем открыть ваш архив без вас.')}
+          </p>
+          <ul className="list-reset security__points">
+            {SECURITY.map((p) => (
+              <li key={p.title} className="security__point">
+                <span className="security__icon" aria-hidden="true">
+                  <Icon name="check" size={16} color="var(--c-orange-dark)" width={2.6} />
+                </span>
+                <span className="stack-s">
+                  <strong>{p.title}</strong>
+                  <span className="small">{p.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
