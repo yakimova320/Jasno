@@ -121,6 +121,11 @@ export const ERROR_CODES = {
     status: 415,
     message: 'Этот формат не подходит. Загрузите PDF, JPG или PNG',
   },
+  // BUG-0112 (#196): в одной загрузке страницы разных ведомств. details.senders: [{ authority, pages }]
+  MIXED_LETTERS: {
+    status: 422,
+    message: 'Похоже, это разные письма от разных ведомств. Загрузите каждое письмо отдельно',
+  },
   UNREADABLE: {
     status: 422,
     message:

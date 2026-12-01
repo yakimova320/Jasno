@@ -68,3 +68,22 @@ export const ExtractV5Schema = ExtractV3Schema.extend({
     .default(null),
 });
 export type ExtractV5Result = z.infer<typeof ExtractV5Schema>;
+
+/**
+ * Ответ extract.v6 (BUG-0112, #196): как v5 и отправитель каждой страницы (вид ведомства и цитата).
+ * Страницы разных ведомств — это разные письма: код (letters/sender-check.ts) прерывает загрузку.
+ * Модель пропустила поле: проверка не делается, письмо загружается как раньше.
+ */
+export const ExtractV6Schema = ExtractV5Schema.extend({
+  pageSenders: z
+    .array(
+      z.object({
+        page: z.number().int().positive(),
+        authority: z.string().trim().min(1).max(80).nullable(),
+        quote: z.string().min(1).nullable(),
+      }),
+    )
+    .max(20)
+    .default([]),
+});
+export type ExtractV6Result = z.infer<typeof ExtractV6Schema>;

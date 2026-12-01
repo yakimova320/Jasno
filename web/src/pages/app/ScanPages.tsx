@@ -230,8 +230,17 @@ export function ScanPagesPage() {
           {problem}
         </div>
       )}
+      {/* BUG-0112 (#196): несколько фото — человек подтверждает, что это страницы одного письма */}
+      {!pdf && pages.length > 1 && (
+        <div className="alert alert--info stack-s" data-testid="same-letter-note">
+          <strong>{t('Это страницы одного письма?')}</strong>
+          <span className="small">
+            {t('Ja!sno разберёт все страницы как одно письмо. Письма разных ведомств, например Jobcenter и Wohngeldstelle, загружайте по отдельности: каждое станет своим делом.')}
+          </span>
+        </div>
+      )}
       <button type="button" className="btn btn--primary" onClick={() => navigate('/app/scan/reading')}>
-        {t('Готово, читать письмо')}
+        {!pdf && pages.length > 1 ? t('Да, это одно письмо — читать') : t('Готово, читать письмо')}
       </button>
       <button
         type="button"
@@ -250,6 +259,7 @@ export function ScanPagesPage() {
 /** Ошибки файла: нужен другой файл. Остальные: занято, нет связи, результат неизвестен. */
 const FILE_PROBLEMS = new Set([
   'UNREADABLE',
+  'MIXED_LETTERS',
   'SCAN_PDF_NOT_SUPPORTED',
   'MIXED_FILES',
   'FILE_TOO_LARGE',
@@ -347,6 +357,11 @@ export function ScanReadingPage() {
   // B11: не читается одна из нескольких страниц — вернуться к снимкам и переснять только её
   const badPages = errorCode(error) === 'UNREADABLE' && isApiError(error) ? ((error.details as { pages?: number[] } | undefined)?.pages ?? []) : [];
   const several = pages.length > 1;
+  // BUG-0112 (#196): разные ведомства — какие страницы от какого
+  const senders =
+    errorCode(error) === 'MIXED_LETTERS' && isApiError(error)
+      ? ((error.details as { senders?: { authority: string; pages: number[] }[] } | undefined)?.senders ?? [])
+      : [];
 
   return (
     <>
@@ -371,6 +386,21 @@ export function ScanReadingPage() {
             <ErrorAlert error={error} />
             {several && badPages.length > 0 && (
               <p className="small text-2">{t('Письмо не сохранено. Уберите эту страницу и снимите её заново, остальные останутся.')}</p>
+            )}
+            {senders.length > 0 && (
+              <>
+                <ul className="list-reset stack-s small" data-testid="mixed-senders" style={{ textAlign: 'left' }}>
+                  {senders.map((s) => (
+                    <li key={s.authority}>
+                      <strong>{s.authority}</strong>:{' '}
+                      {tn('страница {list}|страницы {list}|страницы {list}', s.pages.length, { list: s.pages.join(', ') })}
+                    </li>
+                  ))}
+                </ul>
+                <p className="small text-2">
+                  {t('Письмо не сохранено. Вернитесь к снимкам, уберите страницы другого письма и загрузите его потом отдельно.')}
+                </p>
+              </>
             )}
             <div className="row wrap" style={{ justifyContent: 'center' }}>
               {several && (

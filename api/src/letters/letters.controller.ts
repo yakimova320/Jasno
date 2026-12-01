@@ -173,7 +173,7 @@ export class LettersController {
   })
   @ApiUnprocessableEntityResponse({
     description:
-      'UNREADABLE (фото или страница скана не читается: details.pages и код причины; письмо не сохраняется частично), FILE_DAMAGED, PDF_ENCRYPTED. При нескольких файлах в details.file номер файла',
+      'UNREADABLE (фото или страница скана не читается: details.pages и код причины; письмо не сохраняется частично), FILE_DAMAGED, PDF_ENCRYPTED. При нескольких файлах в details.file номер файла. MIXED_LETTERS (BUG-0112): страницы от разных ведомств — разные письма, ничего не сохраняется, details.senders: [{ authority, pages }]',
     ...err(
       'UNREADABLE',
       'Страница 2 не читается. Фото размыто. Сделайте новое фото: телефон неподвижно, письмо целиком в кадре',

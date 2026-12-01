@@ -245,10 +245,11 @@ describe('Приём письма POST /letters (e2e)', () => {
       });
 
   it('B11: 3 фото = одно письмо с 3 страницами по порядку; один transcribe.v2 + extract', async () => {
+    // BUG-0112 (#196): три фото одного ведомства (Wohngeldstelle): страницы разных ведомств не склеиваются
     const photos: [Buffer, string][] = [
       [fixture('08_photo.jpg'), 'a.jpg'],
-      [fixture('09_scan.png'), 'b.png'],
-      [fixture('10_medium_scan.png'), 'c.png'],
+      [fixture('17_wohngeld_zwei_fristen_ocr.jpg'), 'b.jpg'],
+      [fixture('26_wohngeld_verlaengerung_ocr.jpg'), 'c.jpg'],
     ];
     const res = await uploadMany(photos).expect(201);
     const { letter } = res.body;
@@ -256,18 +257,18 @@ describe('Приём письма POST /letters (e2e)', () => {
     expect(letter.pages.map((p: { n: number }) => p.n)).toEqual([1, 2, 3]);
     expect(letter.files).toEqual([
       { n: 1, mime: 'image/jpeg', bytes: photos[0][0].length },
-      { n: 2, mime: 'image/png', bytes: photos[1][0].length },
-      { n: 3, mime: 'image/png', bytes: photos[2][0].length },
+      { n: 2, mime: 'image/jpeg', bytes: photos[1][0].length },
+      { n: 3, mime: 'image/jpeg', bytes: photos[2][0].length },
     ]);
-    // порядок страниц в тексте: 08 → 09 → 10
+    // порядок страниц в тексте: 08 → 17 → 26
     const text = letter.text as string;
     expect(text.indexOf('--- Seite 1 ---')).toBeLessThan(
-      text.indexOf('SA-2026-8810'),
+      text.indexOf('WG-TEST-2102'),
     );
     expect(text.indexOf('--- Seite 2 ---')).toBeLessThan(
-      text.indexOf('SA-2026-8810'),
+      text.indexOf('WG-TEST-2102'),
     );
-    expect(text.indexOf('SA-2026-8810')).toBeLessThan(
+    expect(text.indexOf('WG-TEST-2102')).toBeLessThan(
       text.indexOf('--- Seite 3 ---'),
     );
     const calls = await db.llmCall.findMany({
@@ -276,22 +277,20 @@ describe('Приём письма POST /letters (e2e)', () => {
     });
     expect(calls.map((c) => [c.promptName, c.promptVersion])).toEqual([
       ['transcribe', 2],
-      ['extract', 5],
+      ['extract', 6],
     ]);
     expect(calls[0].input.match(/image, \d+ KB/g)).toHaveLength(3);
     // факты со страницы 2 ссылаются на страницу 2
     const caseNumber = res.body.claims.find(
       (c: { kind: string; value: string }) =>
-        c.kind === 'CASE_NUMBER' && c.value === 'SA-2026-8810',
+        c.kind === 'CASE_NUMBER' && c.value === 'WG-TEST-2102',
     );
     if (caseNumber) expect(caseNumber.page).toBe(2);
 
     // оригиналы: каждая страница отдельно, байт в байт, только владельцу
     for (const [i, [data]] of photos.entries()) {
       const file = await getFile(letter.id, i + 1).expect(200);
-      expect(file.headers['content-type']).toBe(
-        i === 0 ? 'image/jpeg' : 'image/png',
-      );
+      expect(file.headers['content-type']).toBe('image/jpeg');
       expect(file.headers['cache-control']).toBe('private, no-store');
       expect(file.headers['x-content-type-options']).toBe('nosniff');
       expect(Buffer.compare(file.body as Buffer, data)).toBe(0);
@@ -318,6 +317,34 @@ describe('Приём письма POST /letters (e2e)', () => {
       .set('Authorization', `Bearer ${other.body.sessionToken}`)
       .expect(404);
     expect(foreign.headers['content-type']).toMatch(/json/);
+  });
+
+  it('BUG-0112: фото писем разных ведомств — 422 MIXED_LETTERS, ничего не сохранено, ведомства по страницам', async () => {
+    const opsBefore = await db.llmOperation.count();
+    const casesBefore = await db.case.count();
+    const claimsBefore = await db.claim.count();
+    const res = await expectRejected(
+      uploadMany([
+        [fixture('08_photo.jpg'), 'a.jpg'],
+        [fixture('09_scan.png'), 'b.png'],
+        [fixture('10_medium_scan.png'), 'c.png'],
+      ]),
+      422,
+      'MIXED_LETTERS',
+      true,
+    );
+    expect(res.body.details).toEqual({
+      senders: [
+        { authority: 'Wohngeldstelle', pages: [1] },
+        { authority: 'Sozialamt', pages: [2] },
+        { authority: 'Jobcenter', pages: [3] },
+      ],
+    });
+    expect(res.body.message).toMatch(/разные письма/);
+    // ни дела, ни фактов; модель вызывалась (transcribe + extract), операция в лимите учтена
+    expect(await db.case.count()).toBe(casesBefore);
+    expect(await db.claim.count()).toBe(claimsBefore);
+    expect(await db.llmOperation.count()).toBe(opsBefore + 1);
   });
 
   it('B11: нечитаемая страница 2 из 2: 422 UNREADABLE с номером, письмо не сохраняется частично', async () => {
