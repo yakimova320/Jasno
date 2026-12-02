@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router';
 import { useSession } from '../../store';
 import { CARDS, HOME_FAQ, TOPICS, type FaqItem } from '../../content';
 import { t } from '../../i18n';
+import { BeforeAfter } from './Examples';
 
 const STEPS = [
   {
@@ -166,6 +167,8 @@ export function StartPage() {
 
       {/* KORR 02.12 (#200): тарифы сразу после бейджей, под ними вторая кнопка «Начать сейчас» */}
       <Prices start={start} />
+      {/* KORR 02.12 (#202): «после» — как выглядит разбор, три примера «Было → Стало» */}
+      <BeforeAfter />
 
       <section id="how" className="stack" style={{ paddingTop: 12, scrollMarginTop: 16 }} aria-labelledby="how-title">
         <h2 id="how-title">{t('Как это работает в 3 шага?')}</h2>

@@ -1690,3 +1690,67 @@ body:has(.storage-notice) .chat-launcher {
     bottom: calc(var(--nav-h) + 100px + env(safe-area-inset-bottom));
   }
 }
+
+/* KORR 02.12 (#202): «Было → Стало» — на телефоне друг под другом, от 900 px три в ряд */
+.examples {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .examples {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.example p {
+  margin: 0;
+}
+.example__before {
+  color: var(--c-text-2);
+}
+.example__lines {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  flex: 1 1 auto;
+}
+.example__deadline {
+  align-self: flex-start;
+}
+.example-dialog {
+  width: min(1040px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--c-paper);
+  color: var(--c-navy);
+  box-shadow: 0 16px 48px rgba(30, 42, 74, 0.25);
+}
+.example-dialog::backdrop {
+  background: rgba(30, 42, 74, 0.45);
+}
+.example-dialog__grid {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 768px) {
+  .example-dialog__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.example-dialog__paper {
+  margin: 0;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--c-line);
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
