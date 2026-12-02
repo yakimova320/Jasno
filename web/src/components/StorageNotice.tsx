@@ -14,25 +14,13 @@ export function StorageNotice() {
   const [seen, setSeen] = useState(false);
   if (seen) return null;
   const close = () => setSeen(true);
+  // KORR 02.12 (#200): одна строка на языке сайта и «Понятно» внизу экрана, без второго языка
   return (
     <div className="storage-notice" role="region" aria-label={t('Cookies и хранение в браузере')} data-testid="storage-notice">
-      <div className="storage-notice__text">
-        <p>
-          {t('Ja!sno не использует рекламу, аналитику и трекинг. В браузере хранится только то, что нужно для входа.')}
-        </p>
-        <p lang="de" className="small">
-          Wir verwenden keine Tracking- oder Werbe-Cookies, nur technisch notwendige Speicherung für die Anmeldung.
-        </p>
-        <p className="small">
-          <Link to="/datenschutz#cookies" className="link">
-            Datenschutz
-          </Link>
-          {' · '}
-          <Link to="/datenschutz#ki" className="link">
-            {t('Анализ писем ИИ')}
-          </Link>
-        </p>
-      </div>
+      <p>
+        {t('Без рекламы и трекинга: в браузере хранится только вход.')}{' '}
+        <Link to="/datenschutz#cookies">Datenschutz</Link>
+      </p>
       <button type="button" className="btn btn--secondary btn--small" onClick={close}>
         {t('Понятно')}
       </button>

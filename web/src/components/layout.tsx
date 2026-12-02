@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { DATA_MODE, IS_PRODUCTION } from '../api/config';
+import { DATA_MODE } from '../api/config';
 import { Link, NavLink } from 'react-router';
 import { useSession } from '../store';
 import { useCabinetQuery } from '../store/api';
@@ -10,12 +10,6 @@ import { LanguageSwitcher, useCabinetLanguageSync } from './LanguageSwitcher';
 import { ChatLauncher } from './ChatLauncher';
 import { setChatOpen, useDisclosure } from '../lib/disclosure';
 import { t } from '../i18n';
-
-/** Видно только в разработке: какой режим данных сейчас (mock или api). */
-export function ModeBadge() {
-  if (IS_PRODUCTION) return null;
-  return <div className="mode-badge">{DATA_MODE === 'mock' ? t('примерные данные') : t('сервер')}</div>;
-}
 
 /**
  * Правка 18-11: в режиме mock сайт работает на примерных данных и ничего не сохраняет
@@ -34,6 +28,14 @@ export function MockBanner() {
 const HOW = { pathname: '/', hash: '#how' } as const;
 /** UX 27.11: раздел тарифов на главной (/#preise). */
 const PRICES = { pathname: '/', hash: '#preise' } as const;
+
+/** KORR 02.12 (#200): на широком экране эти ссылки открыто в шапке. */
+const HEADER_LINKS = [
+  { to: HOW, label: t('Как это работает') },
+  { to: PRICES, label: t('Тарифы') },
+  { to: '/blog', label: t('Блог') },
+  { to: '/faq', label: 'FAQ' },
+] as const;
 
 function BurgerIcon({ open }: { open: boolean }) {
   return open ? <Icon name="x" size={22} /> : <Icon name="menu" size={22} />;
@@ -79,14 +81,24 @@ function PublicMenu() {
           >
             <Icon name="chat" size={20} /> {t('Задать вопрос')}
           </button>
+          {/* KORR 02.12 (#200): тарифы, глоссарий и консультация тоже в меню */}
+          <Link to={PRICES} onClick={() => d.close(false)}>
+            <Icon name="doc" size={20} /> {t('Тарифы')}
+          </Link>
           <Link to="/formulare" onClick={() => d.close(false)}>
             <Icon name="edit" size={20} /> {t('Формуляры')}
           </Link>
           <Link to="/blog" onClick={() => d.close(false)}>
             <Icon name="book" size={20} /> {t('Блог')}
           </Link>
+          <Link to="/glossary" onClick={() => d.close(false)}>
+            <Icon name="search" size={20} /> {t('Глоссарий')}
+          </Link>
           <Link to="/faq" onClick={() => d.close(false)}>
             <Icon name="info" size={20} /> FAQ
+          </Link>
+          <Link to="/beratung" onClick={() => d.close(false)}>
+            <Icon name="people" size={20} /> {t('Консультация')}
           </Link>
         </nav>
       )}
@@ -112,6 +124,13 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <Link to="/" aria-label={t('Ja!sno, на главную')}>
             <Logo />
           </Link>
+          <nav className="topbar__links" aria-label={t('Разделы сайта')} data-testid="header-links">
+            {HEADER_LINKS.map((l) => (
+              <Link key={l.label} to={l.to}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
           <div className="row topbar__actions">
             <LanguageSwitcher />
             <Link to={token ? '/app' : '/login'} className="btn btn--navy btn--small" style={{ minHeight: 44, borderRadius: 12 }}>

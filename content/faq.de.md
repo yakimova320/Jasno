@@ -75,7 +75,7 @@ Nein. Die Testversion arbeitet nur mit Beispielbriefen. Echte Dokumente gehen er
 
 ### Wer liest meinen Brief: ein Mensch oder ein Programm?
 
-Ein Programm. Ein Sprachmodell (zurzeit Google Gemini) liest den Text vom Foto ab, findet die Angaben und schreibt die Erklärung. Menschen aus dem Ja!sno-Team lesen Ihre Briefe nicht.
+Ein Programm. Ein Sprachmodell (zurzeit Claude von Anthropic) liest den Text vom Foto ab, findet die Angaben und schreibt die Erklärung. Menschen aus dem Ja!sno-Team lesen Ihre Briefe nicht.
 
 ### Was sind „Angaben mit Zitaten“?
 
@@ -151,7 +151,7 @@ Auf dem Server von Ja!sno: Text und Angaben in der Datenbank, das Originalfoto i
 
 ### Wer sieht meine Briefe?
 
-Nur Sie, nach der Anmeldung mit Passwort. Für die Auswertung geht der Text vom Brief an den Anbieter vom Sprachmodell (zurzeit Google).
+Nur Sie, nach der Anmeldung mit Passwort. Für die Auswertung geht der Text vom Brief an den Anbieter vom Sprachmodell (zurzeit Anthropic, USA).
 
 ### Was genau geht an den Anbieter?
 
@@ -206,7 +206,7 @@ Die bezahlten Angebote kommen später. Bezahlen auf der Seite geht noch nicht. A
 
 ### Gibt es eine Grenze für die Zahl der Briefe?
 
-In der Testversion gibt es keine Grenzen durch den Preis. Aber Ja!sno läuft mit einem kostenlosen Gemini-Schlüssel. Der hat eine Tagesgrenze für Anfragen. Nach dem Start gilt: Bei „Start“ bis zu 10 eingehende Briefe und 3 Erklärungen im Monat. Bei Ja!sno Plus bis zu 100 Briefe und Erklärungen ohne Limit. Bei Premium Pro bis zu 1000 Briefe.
+In der Testversion gibt es keine Grenzen durch den Preis. Aber jedes Konto hat eine Tagesgrenze für Anfragen an das KI-Modell. Nach dem Start gilt: Bei „Start“ bis zu 10 eingehende Briefe und 3 Erklärungen im Monat. Bei Ja!sno Plus bis zu 100 Briefe und Erklärungen ohne Limit. Bei Premium Pro bis zu 1000 Briefe.
 
 ### Gibt es Ja!sno auch in anderen Sprachen?
 

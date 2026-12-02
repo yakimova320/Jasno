@@ -43,7 +43,9 @@ test('тарифы: /#preise, три карточки, «в месяц» и «с
   await expect(plan('pro')).toContainText('9,99 € в месяц'); // UX 30.11: Premium Pro вместо «Семьи»
   for (const id of ['plus', 'pro']) await expect(plan(id).locator('.price__soon')).toHaveText('скоро');
   await expect(prices.getByRole('button')).toHaveCount(0);
-  await expect(prices.getByRole('link')).toHaveCount(0);
+  // KORR 02.12 (#200): единственная ссылка в блоке — «Начать сейчас», оплаты нет
+  await expect(prices.getByRole('link')).toHaveCount(1);
+  await expect(prices.getByRole('link', { name: 'Начать сейчас' })).toBeVisible();
   await expect(prices.getByText('Тестовая версия бесплатная.')).toBeVisible();
 
   // 1440: в ряд, средняя выше; 390: друг под другом

@@ -1,28 +1,4 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
-import { MOCK_CABINET, MOCK_CASES } from '../mocks/data';
-import {
-  mockCreateDraft,
-  mockDraftQuestions,
-  mockGetDraft,
-  mockCaseDetail,
-  mockCaseLetter,
-  mockDeleteCase,
-  mockExplanation,
-  mockHistory,
-  mockSetCaseStatus,
-} from '../mocks/cases';
-import {
-  mockAssign,
-  mockConfirm,
-  mockCorrect,
-  mockDelete,
-  mockLetter,
-  mockLetters,
-  mockRename,
-  mockTranslate,
-  mockUpload,
-} from '../mocks/letters';
-import { mockArchive, mockChat } from '../mocks/chat';
 import { DATA_MODE } from '../api/config';
 import { apiError, type ApiError } from '../api/errors';
 import type {
@@ -67,6 +43,8 @@ const wait = (ms = 350): Promise<void> =>
   new Promise<void>((r) => setTimeout(r, ms));
 const ok = <T>(data: T): Result<T> => ({ data });
 const isMock = DATA_MODE === 'mock';
+/** KORR 02.12 (#200): примерные данные грузятся только в режиме mock (отдельный файл сборки). */
+const mocks = () => import('../mocks/index');
 /** K12: настройки календаря в режиме mock (в памяти страницы). */
 let mockCalendar: CalendarSettings = { feedPath: null, reminderChannel: 'EMAIL' };
 /**
@@ -227,7 +205,7 @@ export const api = createApi({
 
     cabinet: b.query<Cabinet, void>({
       queryFn: async (_a, _api, _x, base) => {
-        if (isMock) return ok(MOCK_CABINET);
+        if (isMock) return ok((await mocks()).MOCK_CABINET);
         const res = (await base({ path: '/cabinet' })) as Result<Cabinet>;
         // E04 (#190): архив ещё не открыт — профиль пришёл шифротекстом. Экраны ждут открытого профиля:
         // после открытия архива кабинет запрашивается заново (VaultGate), и форма профиля получает данные.
@@ -246,8 +224,8 @@ export const api = createApi({
         if (isMock) {
           await wait();
           return ok({
-            ...MOCK_CABINET,
-            profile: { ...MOCK_CABINET.profile, ...profile },
+            ...(await mocks()).MOCK_CABINET,
+            profile: { ...(await mocks()).MOCK_CABINET.profile, ...profile },
           });
         }
         return base({
@@ -265,7 +243,7 @@ export const api = createApi({
       queryFn: async (language, _api, _x, base) => {
         if (isMock) {
           await wait();
-          return ok({ ...MOCK_CABINET, language });
+          return ok({ ...(await mocks()).MOCK_CABINET, language });
         }
         return base({ method: 'PATCH', path: '/cabinet', body: { language } }) as Promise<Result<Cabinet>>;
       },
@@ -278,8 +256,8 @@ export const api = createApi({
         if (isMock) {
           await wait();
           return ok({
-            ...MOCK_CABINET,
-            aiConsent: { ...MOCK_CABINET.aiConsent, given, at: given ? new Date().toISOString() : null },
+            ...(await mocks()).MOCK_CABINET,
+            aiConsent: { ...(await mocks()).MOCK_CABINET.aiConsent, given, at: given ? new Date().toISOString() : null },
           });
         }
         return base({
@@ -294,7 +272,7 @@ export const api = createApi({
     // ---------- Календарь и напоминания (K12) ----------
 
     calendarSettings: b.query<CalendarSettings, void>({
-      queryFn: (_a, _api, _x, base) =>
+      queryFn: async (_a, _api, _x, base) =>
         isMock
           ? ok(mockCalendar)
           : (base({ path: '/cabinet/calendar' }) as Promise<Result<CalendarSettings>>),
@@ -347,10 +325,10 @@ export const api = createApi({
 
     /** Входящие письма кабинета (без дела). В режиме mock: пусто, примерные письма лежат в делах. */
     letters: b.query<InboxLetter[], void>({
-      queryFn: (_a, _api, _x, base) =>
+      queryFn: async (_a, _api, _x, base) =>
         isMock
           ? ok<InboxLetter[]>(
-              mockLetters().map((l) => ({
+              (await mocks()).mockLetters().map((l) => ({
                 id: l.letter.id,
                 createdAt: l.letter.createdAt,
                 sourceType: l.letter.sourceType,
@@ -378,7 +356,7 @@ export const api = createApi({
         const files = takeUploadFiles(uploadKey);
         if (isMock) {
           await wait(1800);
-          return ok(mockUpload());
+          return ok((await mocks()).mockUpload());
         }
         const form = new FormData();
         for (const f of files) form.append('files', f, f.name);
@@ -398,7 +376,7 @@ export const api = createApi({
      * его освобождает экран (URL.revokeObjectURL). В mock оригиналов нет.
      */
     letterFile: b.mutation<string, { id: string; page: number }>({
-      queryFn: ({ id, page }, _api, _x, base) =>
+      queryFn: async ({ id, page }, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({
@@ -408,11 +386,11 @@ export const api = createApi({
     }),
 
     letter: b.query<LetterDetail, string>({
-      queryFn: (id, _api, _x, base) => {
+      queryFn: async (id, _api, _x, base) => {
         if (isMock) {
-          const fromCase = mockCaseLetter(id);
+          const fromCase = (await mocks()).mockCaseLetter(id);
           if (fromCase) return ok(fromCase);
-          const r = mockLetter(id);
+          const r = (await mocks()).mockLetter(id);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({ path: `/letters/${encodeURIComponent(id)}` }) as Promise<
@@ -427,9 +405,9 @@ export const api = createApi({
       LetterDetail,
       { id: string; confirm: string[]; reject: string[] }
     >({
-      queryFn: ({ id, confirm, reject }, _api, _x, base) => {
+      queryFn: async ({ id, confirm, reject }, _api, _x, base) => {
         if (isMock) {
-          const r = mockConfirm(id, confirm, reject);
+          const r = (await mocks()).mockConfirm(id, confirm, reject);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({
@@ -449,9 +427,9 @@ export const api = createApi({
       LetterDetail,
       { id: string; claimId: string; value: string }
     >({
-      queryFn: ({ id, claimId, value }, _api, _x, base) => {
+      queryFn: async ({ id, claimId, value }, _api, _x, base) => {
         if (isMock) {
-          const r = mockCorrect(id, claimId, value);
+          const r = (await mocks()).mockCorrect(id, claimId, value);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({
@@ -469,9 +447,9 @@ export const api = createApi({
 
     /** Чат-помощник (24.11): история разговора. */
     chat: b.query<ChatView, void>({
-      queryFn: (_a, _api, _x, base) =>
+      queryFn: async (_a, _api, _x, base) =>
         isMock
-          ? ok(mockChat.view())
+          ? ok((await mocks()).mockChat.view())
           : (base({ path: '/chat' }) as Promise<Result<ChatView>>),
       providesTags: ['Chat'],
     }),
@@ -481,7 +459,7 @@ export const api = createApi({
       queryFn: async (text, _api, _x, base) => {
         if (isMock) {
           await wait(700);
-          return ok(mockChat.ask(text));
+          return ok((await mocks()).mockChat.ask(text));
         }
         return base({
           method: 'POST',
@@ -512,7 +490,7 @@ export const api = createApi({
       queryFn: async (body, _api, _x, base) => {
         if (isMock) {
           await wait(700);
-          return ok(mockChat.askPublic());
+          return ok((await mocks()).mockChat.askPublic());
         }
         return base({
           method: 'POST',
@@ -531,7 +509,7 @@ export const api = createApi({
       queryFn: async (text, _api, _x, base) => {
         if (isMock) {
           await wait(700);
-          return ok(mockArchive());
+          return ok((await mocks()).mockArchive());
         }
         return base({
           method: 'POST',
@@ -544,9 +522,9 @@ export const api = createApi({
 
     /** «Очистить разговор». */
     clearChat: b.mutation<void, void>({
-      queryFn: (_a, _api, _x, base) => {
+      queryFn: async (_a, _api, _x, base) => {
         if (isMock) {
-          mockChat.clear();
+          (await mocks()).mockChat.clear();
           return ok(undefined);
         }
         return base({ method: 'DELETE', path: '/chat' }) as Promise<Result<void>>;
@@ -556,9 +534,9 @@ export const api = createApi({
 
     /** Поправка 8 (23.11): переименовать письмо. */
     renameLetter: b.mutation<LetterDetail, { id: string; title: string }>({
-      queryFn: ({ id, title }, _api, _x, base) => {
+      queryFn: async ({ id, title }, _api, _x, base) => {
         if (isMock) {
-          const r = mockRename(id, title);
+          const r = (await mocks()).mockRename(id, title);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({
@@ -582,7 +560,7 @@ export const api = createApi({
       queryFn: async ({ id, text }, _api, _x, base) => {
         if (isMock) {
           await wait(600);
-          return ok(mockTranslate(text));
+          return ok((await mocks()).mockTranslate(text));
         }
         return base({
           method: 'POST',
@@ -600,9 +578,9 @@ export const api = createApi({
         target: { caseId: string } | { newCase: { title?: string } };
       }
     >({
-      queryFn: ({ id, target }, _api, _x, base) => {
+      queryFn: async ({ id, target }, _api, _x, base) => {
         if (isMock) {
-          const r = mockAssign(
+          const r = (await mocks()).mockAssign(
             id,
             'caseId' in target ? target.caseId : 'case-jc',
           );
@@ -625,7 +603,7 @@ export const api = createApi({
     /** Полное удаление письма. «Оставить во входящих» запроса не требует: письмо уже во входящих. */
     deleteLetter: b.mutation<void, string>({
       queryFn: async (id, _api, _x, base) => {
-        if (isMock) return ok(mockDelete(id));
+        if (isMock) return ok((await mocks()).mockDelete(id));
         return base({
           method: 'DELETE',
           path: `/letters/${encodeURIComponent(id)}`,
@@ -644,9 +622,9 @@ export const api = createApi({
     // ---------- Дела (B07) ----------
 
     cases: b.query<CaseSummary[], void>({
-      queryFn: (_a, _api, _x, base) =>
+      queryFn: async (_a, _api, _x, base) =>
         isMock
-          ? ok(MOCK_CASES.map(summary))
+          ? ok((await mocks()).MOCK_CASES.map(summary))
           : (base({ path: '/cases?status=all' }) as Promise<
               Result<CaseSummary[]>
             >),
@@ -655,9 +633,9 @@ export const api = createApi({
 
     /** Дело (B07). Не храним после ухода с экрана: после удаления данных дела в кэше не остаётся. */
     caseDetail: b.query<ApiCaseDetail, string>({
-      queryFn: (id, _api, _x, base) => {
+      queryFn: async (id, _api, _x, base) => {
         if (isMock) {
-          const r = mockCaseDetail(id);
+          const r = (await mocks()).mockCaseDetail(id);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({ path: `/cases/${encodeURIComponent(id)}` }) as Promise<
@@ -672,9 +650,9 @@ export const api = createApi({
       ApiCaseDetail,
       { id: string; status?: 'OPEN' | 'CLOSED'; title?: string }
     >({
-      queryFn: ({ id, ...body }, _api, _x, base) => {
+      queryFn: async ({ id, ...body }, _api, _x, base) => {
         if (isMock) {
-          const r = mockSetCaseStatus(id, body.status ?? 'OPEN');
+          const r = (await mocks()).mockSetCaseStatus(id, body.status ?? 'OPEN');
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({
@@ -696,7 +674,7 @@ export const api = createApi({
      * исходное дело удаляется. Ключи обоих дел досылает baseQuery после 428 KEYS_REQUIRED.
      */
     mergeCase: b.mutation<{ caseId: string }, { id: string; targetCaseId: string }>({
-      queryFn: ({ id, targetCaseId }, _api, _x, base) =>
+      queryFn: async ({ id, targetCaseId }, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({
@@ -719,7 +697,7 @@ export const api = createApi({
     deleteCase: b.mutation<void, string>({
       queryFn: async (id, _api, _x, base) => {
         if (isMock) {
-          const r = mockDeleteCase(id);
+          const r = (await mocks()).mockDeleteCase(id);
           return r ? { error: r } : ok(undefined);
         }
         return base({
@@ -746,8 +724,8 @@ export const api = createApi({
       HistoryPageResult,
       { type?: HistoryGroup; cursor?: string }
     >({
-      queryFn: ({ type, cursor }, _api, _x, base) => {
-        if (isMock) return ok(mockHistory(type));
+      queryFn: async ({ type, cursor }, _api, _x, base) => {
+        if (isMock) return ok((await mocks()).mockHistory(type));
         const q = new URLSearchParams();
         if (type) q.set('type', type);
         if (cursor) q.set('cursor', cursor);
@@ -768,7 +746,7 @@ export const api = createApi({
       queryFn: async (letterId, _api, _x, base) => {
         if (isMock) {
           await wait(600);
-          const r = mockExplanation(letterId);
+          const r = (await mocks()).mockExplanation(letterId);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({
@@ -782,9 +760,9 @@ export const api = createApi({
 
     /** Доступные готовые вопросы для письма дела (B10). После ошибок экран запрашивает их заново. */
     draftQuestions: b.query<DraftQuestions, string>({
-      queryFn: (letterId, _api, _x, base) => {
+      queryFn: async (letterId, _api, _x, base) => {
         if (isMock) {
-          const r = mockDraftQuestions(letterId);
+          const r = (await mocks()).mockDraftQuestions(letterId);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({
@@ -796,9 +774,9 @@ export const api = createApi({
 
     /** Собрать черновик. Один запрос на нажатие, без автоматического повтора. */
     createDraft: b.mutation<ApiDraft, CreateDraftArgs>({
-      queryFn: ({ caseId, ...body }, _api, _x, base) => {
+      queryFn: async ({ caseId, ...body }, _api, _x, base) => {
         if (isMock) {
-          const r = mockCreateDraft(caseId, body);
+          const r = (await mocks()).mockCreateDraft(caseId, body);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({
@@ -817,7 +795,7 @@ export const api = createApi({
 
     /** B12: правка черновика. Сервер проверяет оба текста заново; без проверки ничего не сохраняется. */
     editDraft: b.mutation<ApiDraft, { id: string; germanText: string; russianText: string }>({
-      queryFn: ({ id, ...body }, _api, _x, base) =>
+      queryFn: async ({ id, ...body }, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({
@@ -834,7 +812,7 @@ export const api = createApi({
       { caseId: string; draftId: string | null; closedDeadlineId: string | null },
       { caseId: string; draftId?: string; via: SentVia; date: string; closeDeadlineId?: string }
     >({
-      queryFn: ({ caseId, ...body }, _api, _x, base) =>
+      queryFn: async ({ caseId, ...body }, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({
@@ -858,7 +836,7 @@ export const api = createApi({
       { id: string; caseId: string | null; date: string; done: boolean },
       { id: string; caseId: string; done: boolean }
     >({
-      queryFn: ({ id, done }, _api, _x, base) =>
+      queryFn: async ({ id, done }, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({
@@ -877,9 +855,9 @@ export const api = createApi({
 
     /** Черновик (текст, основания-снимок, stale). Перед копированием экран запрашивает его заново. */
     draft: b.query<ApiDraft, string>({
-      queryFn: (id, _api, _x, base) => {
+      queryFn: async (id, _api, _x, base) => {
         if (isMock) {
-          const r = mockGetDraft(id);
+          const r = (await mocks()).mockGetDraft(id);
           return 'code' in r ? { error: r } : ok(r);
         }
         return base({ path: `/drafts/${encodeURIComponent(id)}` }) as Promise<
@@ -892,7 +870,7 @@ export const api = createApi({
 
     /** B16: шаблоны своих писем. Каталог не меняется во время работы сайта. */
     templates: b.query<OutgoingTemplate[], void>({
-      queryFn: (_a, _api, _x, base) =>
+      queryFn: async (_a, _api, _x, base) =>
         isMock
           ? ok(OUTGOING_TEMPLATES)
           : (base({ path: '/templates' }) as Promise<Result<OutgoingTemplate[]>>),
@@ -900,7 +878,7 @@ export const api = createApi({
 
     /** B16: своё письмо по шаблону — дело OUTGOING и проверенный черновик. Один запрос на нажатие. */
     createOutgoing: b.mutation<OutgoingResult, OutgoingInput>({
-      queryFn: (body, _api, _x, base) =>
+      queryFn: async (body, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({ method: 'POST', path: '/outgoing', body, profileKey: true }) as Promise<Result<OutgoingResult>>),
@@ -909,7 +887,7 @@ export const api = createApi({
 
     /** B16: «Собрать заново» своего письма тем же шаблоном (KORR 30.11: по его черновику draftId). */
     rebuildOutgoing: b.mutation<ApiDraft, { caseId: string; draftId: string }>({
-      queryFn: ({ caseId, draftId }, _api, _x, base) =>
+      queryFn: async ({ caseId, draftId }, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({
@@ -927,7 +905,7 @@ export const api = createApi({
 
     /** B15: PDF письма для печати. Ответ — временный адрес blob:, его освобождает экран. */
     draftPdf: b.mutation<string, string>({
-      queryFn: (id, _api, _x, base) =>
+      queryFn: async (id, _api, _x, base) =>
         isMock
           ? { error: apiError('NOT_CONNECTED') }
           : (base({

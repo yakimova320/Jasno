@@ -148,7 +148,7 @@ const DATENSCHUTZ: Record<Lang, LegalSection[]> = {
         'Wortlaut der Einwilligung: „{consent}“',
         {
           list: [
-            'Empfänger: Google (Gemini API). Die Verarbeitung kann außerhalb der EU, auch in den USA, stattfinden. Grundlage der Übermittlung: [EU-US Data Privacy Framework / Standardvertragsklauseln — prüfen] bzw. Ihre Einwilligung (Art. 49 Abs. 1 lit. a DSGVO).',
+            'Empfänger: Anthropic PBC, San Francisco, USA (Claude API). Die Verarbeitung findet in den USA statt. Grundlage der Übermittlung: Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO) im Auftragsverarbeitungsvertrag von Anthropic bzw. das EU-US Data Privacy Framework, soweit Anthropic zertifiziert ist [prüfen], sowie Ihre Einwilligung (Art. 49 Abs. 1 lit. a DSGVO).',
             'Vor dem Senden ersetzen wir E-Mail, IBAN, BIC, Steuer- und Versicherungsnummern und Telefonnummern im Text durch Platzhalter. Auf Fotos bleiben sie sichtbar.',
             'Zweck: Brief lesen, erklären, Antwortentwurf prüfen. Nicht für Werbung, nicht zum Training eigener Modelle.',
             'Widerruf: jederzeit im Profil. Ohne Einwilligung funktioniert das Konto, neue Briefe können aber nicht ausgewertet werden.',
@@ -219,7 +219,7 @@ const DATENSCHUTZ: Record<Lang, LegalSection[]> = {
         'Текст согласия: «{consent}»',
         {
           list: [
-            'Получатель: Google (Gemini API). Обработка может идти за пределами ЕС, в том числе в США. Основание передачи: [EU-US Data Privacy Framework / стандартные договорные условия — проверить] или ваше согласие (Art. 49 Abs. 1 lit. a DSGVO).',
+            'Получатель: Anthropic PBC, Сан-Франциско, США (Claude API). Обработка идёт в США. Основание передачи: стандартные договорные условия ЕС (Art. 46 Abs. 2 lit. c DSGVO) в договоре Anthropic об обработке данных или EU-US Data Privacy Framework, если у Anthropic есть сертификация [проверить], а также ваше согласие (Art. 49 Abs. 1 lit. a DSGVO).',
             'Перед отправкой мы заменяем в тексте e-mail, IBAN, BIC, налоговые и страховые номера и телефоны метками. На фото они остаются видны.',
             'Зачем: прочитать письмо, объяснить его, проверить черновик ответа. Не для рекламы и не для обучения собственных моделей.',
             'Отзыв: в любой момент в профиле. Без согласия аккаунт работает, но новые письма разобрать нельзя.',
@@ -290,7 +290,7 @@ const DATENSCHUTZ: Record<Lang, LegalSection[]> = {
         'Текст згоди: «{consent}»',
         {
           list: [
-            'Отримувач: Google (Gemini API). Обробка може відбуватися за межами ЄС, зокрема в США. Підстава передачі: [EU-US Data Privacy Framework / стандартні договірні умови — перевірити] або ваша згода (Art. 49 Abs. 1 lit. a DSGVO).',
+            'Отримувач: Anthropic PBC, Сан-Франциско, США (Claude API). Обробка відбувається в США. Підстава передачі: стандартні договірні умови ЄС (Art. 46 Abs. 2 lit. c DSGVO) у договорі Anthropic про обробку даних або EU-US Data Privacy Framework, якщо Anthropic має сертифікацію [перевірити], а також ваша згода (Art. 49 Abs. 1 lit. a DSGVO).',
             'Перед надсиланням ми замінюємо в тексті e-mail, IBAN, BIC, податкові й страхові номери та телефони мітками. На фото вони залишаються видимими.',
             'Навіщо: прочитати лист, пояснити його, перевірити чернетку відповіді. Не для реклами й не для навчання власних моделей.',
             'Відкликання: будь-коли в профілі. Без згоди акаунт працює, але нові листи розібрати не можна.',

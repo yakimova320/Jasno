@@ -9,8 +9,9 @@ test('подсказка о хранении: видна при запуске, 
   await page.goto('/');
   const notice = page.getByTestId('storage-notice');
   await expect(notice).toBeVisible();
-  await expect(notice).toContainText('не использует рекламу, аналитику и трекинг');
-  await expect(notice.locator('[lang="de"]')).toContainText('technisch notwendige');
+  await expect(notice).toContainText('Без рекламы и трекинга');
+  // KORR 02.12 (#200): только язык сайта, без второй строки на немецком
+  await expect(notice.locator('[lang="de"]')).toHaveCount(0);
 
   await notice.getByRole('link', { name: 'Datenschutz' }).click();
   await expect(page).toHaveURL(/\/datenschutz#cookies$/);
@@ -27,11 +28,16 @@ test('подсказка о хранении: видна при запуске, 
   expect(await page.evaluate(() => Object.keys(localStorage))).not.toContain('jasno.storageNotice');
 });
 
-test('390 px: подсказка не перекрывает кнопки и не даёт горизонтальной прокрутки', async ({ page }) => {
+test('390 px: подсказка внизу, низкая, не сдвигает шапку и не даёт горизонтальной прокрутки', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   const notice = page.getByTestId('storage-notice');
   await expect(notice).toBeVisible();
+  // KORR 02.12 (#200): раньше ~220 px над шапкой; теперь узкая плашка у нижнего края
+  const nbox = (await notice.boundingBox())!;
+  expect(nbox.height).toBeLessThanOrEqual(80);
+  expect(nbox.y).toBeGreaterThan(844 / 2);
+  expect((await page.getByTestId('topbar').boundingBox())!.y).toBe(0);
   const button = notice.getByRole('button', { name: 'Понятно' });
   const box = await button.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
