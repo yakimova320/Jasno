@@ -35,7 +35,11 @@ test('главная 390 px: новый заголовок, одна кнопк�
   ];
   for (let i = 1; i < order.length; i++) expect(await y(order[i]), order[i]).toBeGreaterThan(await y(order[i - 1]));
   const startCta = page.getByTestId('start-cta');
-  await expect(startCta.getByRole('heading', { name: 'У большинства писем срок 14 дней или 1 месяц. Узнайте свой сейчас.' })).toBeVisible();
+  await expect(startCta.getByRole('heading', { name: 'У большинства писем срок 14 дней или 1 месяц.', exact: true })).toBeVisible();
+  // KORR 02.12-3: «Узнайте свой сейчас» — текст кнопки, у кнопки мягкое коралловое кольцо, у кнопки в первом экране — бегущая линия
+  await expect(startCta.getByRole('link', { name: 'Узнайте свой сейчас' })).toHaveClass(/btn--pulse/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.getByTestId('start-now').first()).toHaveClass(/btn--shine.*is-visible/);
   // кнопка посередине блока
   const box = (await startCta.boundingBox())!;
   const btn = (await startCta.getByTestId('start-now').boundingBox())!;

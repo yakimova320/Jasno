@@ -1908,3 +1908,59 @@ body:has(.storage-notice) .chat-launcher {
 .consult__soon .price__soon {
   margin-top: 0;
 }
+
+/* KORR 02.12-3: эффекты кнопок «Начать сейчас» */
+@property --shine-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.btn--shine {
+  position: relative;
+  isolation: isolate;
+}
+/* тонкая белая линия обегает кнопку по краю через все четыре угла, круг ~700 мс; текст на месте */
+.btn--shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(from var(--shine-angle), transparent 0deg, transparent 290deg, rgba(255, 255, 255, 0.95) 340deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  opacity: 0;
+}
+.btn--shine.is-visible::after {
+  opacity: 1;
+  animation: btn-shine 700ms linear infinite;
+}
+@keyframes btn-shine {
+  to {
+    --shine-angle: 360deg;
+  }
+}
+/* мягкое коралловое кольцо ~8 px расходится от края и исчезает; кнопка не двигается */
+.btn--pulse {
+  animation: btn-pulse 1.8s ease-out infinite;
+}
+@keyframes btn-pulse {
+  0% {
+    box-shadow: var(--shadow-cta), 0 0 0 0 rgba(236, 122, 92, 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: var(--shadow-cta), 0 0 0 8px rgba(236, 122, 92, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn--shine.is-visible::after,
+  .btn--pulse {
+    animation: none;
+  }
+  .btn--shine.is-visible::after {
+    opacity: 0;
+  }
+}

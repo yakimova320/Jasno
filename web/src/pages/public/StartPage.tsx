@@ -1,6 +1,6 @@
 import { Icon } from '../../components/Icon';
 import { Illustration, type IllustrationName } from '../../components/Watercolor';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useSession } from '../../store';
 import { CARDS, HOME_FAQ, TOPICS, type FaqItem } from '../../content';
@@ -108,7 +108,7 @@ export function StartPage() {
               {t('С помощью ИИ объясним, что в письме написано, что сделать и до какого числа. Поможем ответить на немецком. Бесплатно в тестовой версии.')}
             </p>
             <div className="stack" style={{ maxWidth: 420 }}>
-              <StartButton to={start} />
+              <StartButton to={start} effect="shine" />
               {!token && (
                 <span className="muted">
                   {t('Чтобы сохранить письма в своих делах, нужна регистрация: e-mail и пароль.')}
@@ -288,10 +288,26 @@ export function StartPage() {
 }
 
 /** KORR 02.12 (#200): одна главная кнопка вместо «Сфотографировать» и «Загрузить PDF». */
-function StartButton({ to }: { to: string }) {
+/**
+ * KORR 02.12-3: эффекты кнопки (при prefers-reduced-motion выключены в CSS).
+ * shine — тонкая белая линия обегает кнопку через четыре угла, пока кнопка видна; pulse — мягкое коралловое кольцо.
+ */
+function StartButton({ to, label, effect }: { to: string; label?: string; effect?: 'shine' | 'pulse' }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (effect !== 'shine' || !el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, [effect]);
+  const cls = ['btn btn--primary', effect === 'shine' && 'btn--shine', visible && 'is-visible', effect === 'pulse' && 'btn--pulse']
+    .filter(Boolean)
+    .join(' ');
   return (
-    <Link to={to} className="btn btn--primary" data-testid="start-now">
-      <Icon name="scan" size={20} color="#FFFFFF" width={2.2} /> {t('Начать сейчас')}
+    <Link ref={ref} to={to} className={cls} data-testid="start-now">
+      <Icon name="scan" size={20} color="#FFFFFF" width={2.2} /> {label ?? t('Начать сейчас')}
     </Link>
   );
 }
@@ -369,9 +385,9 @@ function StartCta({ start }: { start: string }) {
   return (
     <section className="card card--peach start-cta" aria-labelledby="start-cta-title" data-testid="start-cta">
       <h2 id="start-cta-title" className="start-cta__title">
-        {t('У большинства писем срок 14 дней или 1 месяц. Узнайте свой сейчас.')}
+        {t('У большинства писем срок 14 дней или 1 месяц.')}
       </h2>
-      <StartButton to={start} />
+      <StartButton to={start} label={t('Узнайте свой сейчас')} effect="pulse" />
     </section>
   );
 }

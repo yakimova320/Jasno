@@ -903,7 +903,6 @@
   "Проверка фактов": "Angaben prüfen",
   "С помощью ИИ объясним, что в письме написано, что сделать и до какого числа. Поможем ответить на немецком. Бесплатно в тестовой версии.": "Mit KI erklären wir, was im Brief steht, was zu tun ist und bis wann. Wir helfen beim Antworten auf Deutsch. Kostenlos in der Testversion.",
   "Сервер Ja!sno сейчас недоступен. Попробуйте через несколько минут": "Der Ja!sno-Server ist gerade nicht erreichbar. Versuchen Sie es in ein paar Minuten erneut",
-  "У большинства писем срок 14 дней или 1 месяц. Узнайте свой сейчас.": "Die meisten Briefe haben eine Frist von 14 Tagen oder 1 Monat. Finden Sie Ihre jetzt heraus.",
   "Человек спокойно держит готовый ответ": "Eine Person hält entspannt die fertige Antwort",
   "Человек фотографирует письмо телефоном": "Eine Person fotografiert den Brief mit dem Handy",
   "Черновик ответа готов, срок сохранён в календаре.": "Der Antwortentwurf ist fertig, die Frist steht im Kalender.",
@@ -957,5 +956,7 @@
   "Экспорт архива": "Archiv exportieren",
   "вторник, 09:30": "Dienstag, 9:30 Uhr",
   "после получения письма": "nach Erhalt des Briefs",
-  "с 01.12.2026 по 31.05.2027": "vom 01.12.2026 bis 31.05.2027"
+  "с 01.12.2026 по 31.05.2027": "vom 01.12.2026 bis 31.05.2027",
+  "У большинства писем срок 14 дней или 1 месяц.": "Die meisten Briefe haben eine Frist von 14 Tagen oder 1 Monat.",
+  "Узнайте свой сейчас": "Finden Sie Ihre heraus"
 }
