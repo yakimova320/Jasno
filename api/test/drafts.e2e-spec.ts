@@ -174,6 +174,37 @@ describe('Черновик «запрос уточнения» (e2e, B10)', () =
     ).toBe('QUESTION_NOT_AVAILABLE');
   });
 
+  it('KORR 02.12 (#202): регистрация без адреса; черновик — 409 ADDRESS_REQUIRED, после адреса в профиле — 201', async () => {
+    const reg = await http()
+      .post('/auth/register')
+      .send({
+        email: 'ohne-adresse@example.org',
+        password: 'mein-langes-Passwort',
+        consent: true,
+        aiConsent: true,
+        firstName: PERSON.firstName,
+        lastName: PERSON.lastName,
+      })
+      .expect(201);
+    const t = reg.body.sessionToken as string;
+    const cabinet = await http().get('/cabinet').set(auth(t)).expect(200);
+    expect(cabinet.body.profile).toEqual({ firstName: PERSON.firstName, lastName: PERSON.lastName });
+
+    const { caseId, letterId } = await letterInCase('01_jobcenter_request.pdf', true, t);
+    const body = { kind: 'CLARIFICATION', letterId, questionId: 'REASON' };
+    const noAddress = await draft(caseId, body, t).expect(409);
+    expect(noAddress.body.code).toBe('ADDRESS_REQUIRED');
+    expect(await db.draft.count({ where: { caseId } })).toBe(0);
+
+    await http()
+      .patch('/cabinet')
+      .set(auth(t))
+      .send({ profile: { street: 'Musterstr. 1', postalCode: '10115', city: 'Berlin' } })
+      .expect(200);
+    const ok = await draft(caseId, body, t).expect(201);
+    expect(ok.body.germanText).toContain('Musterstr. 1');
+  });
+
   it('WIDERSPRUCH: 422 LEGAL_REFERRAL со списком консультаций, ничего не сохраняется', async () => {
     const { caseId } = await letterInCase('04_buergeramt.pdf', true);
     const before = await db.draft.count();

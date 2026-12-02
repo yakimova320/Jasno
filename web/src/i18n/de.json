@@ -371,7 +371,6 @@
   "Нужно проверить": "Bitte prüfen",
   "Нужно сделать: {v0}.": "Zu tun: {v0}.",
   "Нужно согласие на обработку данных": "Wir brauchen Ihr Einverständnis zur Datenverarbeitung",
-  "Нужны e-mail, пароль, имя, фамилия и адрес проживания. Имя, фамилию и адрес можно изменить в профиле.": "Sie brauchen: E-Mail, Passwort, Vorname, Nachname und Wohnadresse. Name und Adresse können Sie später im Profil ändern.",
   "Нужны документы": "Unterlagen nötig",
   "Нужны подтверждённые факты письма": "Dafür braucht es bestätigte Fakten",
   "О какой сумме спросить": "Nach welchem Betrag fragen",
@@ -915,5 +914,10 @@
   "Человек спокойно держит готовый ответ": "Eine Person hält entspannt die fertige Antwort",
   "Человек фотографирует письмо телефоном": "Eine Person fotografiert den Brief mit dem Handy",
   "Черновик ответа готов, срок сохранён в календаре.": "Der Antwortentwurf ist fertig, die Frist steht im Kalender.",
-  "Читаем письмо": "Brief wird gelesen"
+  "Читаем письмо": "Brief wird gelesen",
+  "Для черновика нужен ваш адрес: он стоит в шапке письма": "Für den Entwurf brauchen wir Ihre Adresse: Sie steht im Briefkopf",
+  "Ваш адрес для письма": "Ihre Adresse für den Brief",
+  "Ведомству нужен адрес отправителя: он стоит в шапке письма. Сохраним его в профиле, второй раз спрашивать не будем.": "Die Behörde braucht die Absenderadresse: Sie steht im Briefkopf. Wir speichern sie im Profil und fragen nicht noch einmal.",
+  "Сохранить адрес": "Adresse speichern",
+  "Нужны e-mail, пароль, имя и фамилия. Адрес спросим позже, только когда он понадобится для ответа ведомству.": "Wir brauchen E-Mail, Passwort, Vor- und Nachname. Die Adresse fragen wir später, erst wenn sie für eine Antwort an die Behörde nötig ist."
 }

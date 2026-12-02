@@ -239,8 +239,8 @@ describe('Регистрация, вход, кабинет (e2e)', () => {
       aiConsent: true,
     };
     const missing = await http().post('/auth/register').send(base).expect(400);
+    // KORR 02.12 (#202): адрес при регистрации необязателен
     expect(Object.keys(missing.body.details.fields).sort()).toEqual([
-      'address',
       'firstName',
       'lastName',
     ]);

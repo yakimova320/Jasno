@@ -70,12 +70,22 @@ export const DeleteAccountFormSchema = DeleteAccountSchema;
  * Профиль на сайте: имя, фамилия, адрес и номера для черновика (F05).
  * На сервер уходят только изменённые поля; список номеров — целиком.
  */
-export const ProfileFormSchema = z.object({
-  firstName: FirstNameSchema,
-  lastName: LastNameSchema,
-  // поправка 6: адрес по частям, строку для писем собирает сервер
-  street: StreetSchema,
-  postalCode: PostalCodeSchema,
-  city: CitySchema,
-  numbers: z.array(ProfileNumberSchema).max(PROFILE_NUMBERS_MAX),
-});
+export const ProfileFormSchema = z
+  .object({
+    firstName: FirstNameSchema,
+    lastName: LastNameSchema,
+    // поправка 6: адрес по частям, строку для писем собирает сервер
+    street: z.string(),
+    postalCode: z.string(),
+    city: z.string(),
+    numbers: z.array(ProfileNumberSchema).max(PROFILE_NUMBERS_MAX),
+  })
+  // KORR 02.12 (#202): адреса может ещё не быть. Все три поля пустые — можно; начали заполнять — нужны все три.
+  .superRefine((v, ctx) => {
+    if (!v.street.trim() && !v.postalCode.trim() && !v.city.trim()) return;
+    const parts = { street: StreetSchema, postalCode: PostalCodeSchema, city: CitySchema } as const;
+    for (const key of Object.keys(parts) as (keyof typeof parts)[]) {
+      const r = parts[key].safeParse(v[key]);
+      if (!r.success) ctx.addIssue({ code: 'custom', path: [key], message: r.error.issues[0].message });
+    }
+  });

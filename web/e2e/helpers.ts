@@ -48,7 +48,6 @@ export async function fillRegistration(
     email: string;
     firstName?: string;
     lastName?: string;
-    address?: string;
     consent?: boolean;
     /** K11: отдельное согласие на анализ ИИ (по умолчанию не отмечено) */
     aiConsent?: boolean;
@@ -58,7 +57,6 @@ export async function fillRegistration(
   await page
     .getByLabel('Фамилия', { exact: true })
     .fill(data.lastName ?? 'Muster');
-  await page.getByLabel('Адрес проживания').fill(data.address ?? ADDRESS);
   await page.getByLabel('E-mail').fill(data.email);
   await page.getByLabel('Пароль', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Повторите пароль').fill(PASSWORD);

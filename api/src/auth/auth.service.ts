@@ -59,13 +59,13 @@ export class AuthService {
           ...(input.aiConsent === true
             ? { aiConsentAt: new Date(), aiConsentVersion: AI_CONSENT_VERSION }
             : {}),
-          // Регистрационные данные: только имя, фамилия и адрес. Писем, дел и демо-данных нет.
+          // Регистрационные данные: имя, фамилия и (необязательно, KORR 02.12) адрес. Писем, дел и демо-данных нет.
           firstName: input.firstName,
           lastName: input.lastName,
           profile: {
             firstName: input.firstName,
             lastName: input.lastName,
-            address: input.address,
+            ...(input.address ? { address: input.address } : {}),
           },
         },
       });

@@ -275,6 +275,8 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
     );
     // адрес уходит только целиком: сервер собирает из частей строку для писем
     if (ADDRESS_PARTS.some((k) => k in changed)) for (const k of ADDRESS_PARTS) changed[k] = values[k];
+    // KORR 02.12 (#202): адрес не заполнен — не отправляем пустые части
+    if (ADDRESS_PARTS.every((k) => !values[k].trim())) for (const k of ADDRESS_PARTS) delete changed[k];
     // Удалённая строка не отмечает список как изменённый: сравниваем с сохранённым
     if (JSON.stringify(values.numbers) !== JSON.stringify(profile.numbers ?? [])) changed.numbers = values.numbers;
     if (Object.keys(changed).length === 0) return setSaved(true);
