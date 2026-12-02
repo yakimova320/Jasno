@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { test } from './fixtures';
-import { API_URL, ADDRESS, PASSWORD, chooseLang, createUser, letters, uniqueEmail, openArchive } from './helpers';
+import { API_URL, PASSWORD, chooseLang, createUser, letters, uniqueEmail, openArchive } from './helpers';
 
 /*
  * L07 (#83): языки сайта RU / UA / DE. Настоящий API (demo).
@@ -50,7 +50,6 @@ test('регистрация на украинском: язык сохраня�
   const email = uniqueEmail('lang');
   await page.getByLabel("Ім'я").fill(`Anna${letters()}`);
   await page.getByLabel('Прізвище').fill('Muster');
-  await page.getByLabel('Адреса проживання').fill(ADDRESS);
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Пароль', { exact: true }).fill(PASSWORD);
   await page.getByLabel('Повторіть пароль').fill(PASSWORD);
