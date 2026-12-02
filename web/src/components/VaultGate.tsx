@@ -1,5 +1,7 @@
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { DATA_MODE } from '../api/config';
+import { Link } from 'react-router';
+import { messageFor } from '../api/errors';
 import {
   encryptLegacy,
   initKeyring,
@@ -69,10 +71,18 @@ function ApiVaultGate({ children }: { children: ReactNode }) {
     case 'error':
       return (
         <div className="card stack" role="alert" data-testid="vault-error">
-          <p>{t('Не получилось проверить ключ архива. Проверьте интернет и попробуйте ещё раз.')}</p>
-          <button type="button" className="btn btn--secondary" onClick={() => void initKeyring()}>
-            {t('Попробовать ещё раз')}
-          </button>
+          <p>
+            {t('Не получилось проверить ключ архива.')} {messageFor('NETWORK')}.
+          </p>
+          {/* KORR 02.12 (#200): при сбое API экран не тупик — есть повтор и путь на главную */}
+          <div className="row wrap">
+            <button type="button" className="btn btn--primary btn--small" onClick={() => void initKeyring()}>
+              {t('Попробовать ещё раз')}
+            </button>
+            <Link to="/" className="btn btn--secondary btn--small">
+              {t('На главную')}
+            </Link>
+          </div>
         </div>
       );
     default:

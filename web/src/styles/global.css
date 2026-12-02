@@ -313,21 +313,6 @@ textarea {
   border-radius: 3px;
 }
 
-/* UX 30.11 (#179): внизу по центру — не закрывает кнопки шапки, чат-кнопку и приветствие в боковом меню */
-.mode-badge {
-  position: fixed;
-  bottom: calc(8px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 50;
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(30, 42, 74, 0.85);
-  color: var(--c-white);
-  font-size: 11px;
-  font-weight: 600;
-  pointer-events: none;
-}
 
 /* ---------- Формы ---------- */
 
@@ -919,28 +904,42 @@ details.faq .faq-body {
   font-size: 13px;
 }
 
-/* K10: подсказка о хранении в браузере — в потоке страницы, ничего не перекрывает */
+/* K10 + KORR 02.12 (#200): подсказка о хранении — одна строка внизу экрана, шапку и первый экран не сдвигает */
 .storage-notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(720px, calc(100vw - 24px));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px 16px;
-  padding: 10px 16px;
-  background: var(--c-sand);
-  border-bottom: 1px solid var(--c-line-strong);
-  color: var(--c-navy);
-  font-size: 14px;
+  gap: 12px;
+  padding: 6px 6px 6px 16px;
+  background: var(--c-navy);
+  color: var(--c-white);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(30, 42, 74, 0.25);
+  font-size: 13px;
+  line-height: 1.35;
 }
-.storage-notice__text {
-  flex: 1 1 280px;
-  max-width: 720px;
+.storage-notice p {
+  flex: 1 1 auto;
+  margin: 0;
 }
-.storage-notice__text p {
-  margin: 0 0 2px;
+.storage-notice a {
+  color: inherit;
+  text-decoration: underline;
 }
 .storage-notice .btn {
+  flex: 0 0 auto;
   min-height: 44px;
+}
+/* в кабинете на телефоне над нижней панелью */
+@media (max-width: 1023px) {
+  body:has(.bottom-nav) .storage-notice {
+    bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
+  }
 }
 
 /* Поправка 6: индекс и город в одну строку */
@@ -1323,11 +1322,6 @@ fieldset.stack-s > legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 1023px) {
-  body:has(.bottom-nav) .mode-badge {
-    bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
-  }
-}
 /* UX 30.11 (#179): бургер на публичных страницах справа, меню открывается от правого края */
 .topbar .menu__panel {
   left: auto;
@@ -1643,5 +1637,56 @@ button.chip[aria-pressed='true'] {
   }
   .security__points {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* KORR 02.12 (#200): на телефоне рисунок первого экрана меньше, кнопка и бейджи остаются наверху */
+@media (max-width: 899px) {
+  .hero-art .illu,
+  .hero-art .illu > img {
+    height: 170px !important;
+  }
+  .hero-art .illu > svg {
+    width: 190px;
+    height: 128px;
+  }
+}
+.prices__cta {
+  gap: 8px 16px;
+  align-items: center;
+}
+.prices__cta .btn {
+  flex: 0 0 auto;
+}
+.prices__cta span {
+  flex: 1 1 220px;
+}
+
+/* KORR 02.12 (#200): разделы открыто в шапке только на широком экране */
+.topbar__links {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .topbar__links {
+    display: flex;
+    gap: 24px;
+    margin: 0 auto 0 40px;
+    font-weight: 600;
+  }
+  .topbar__links a {
+    color: var(--c-navy);
+    padding: 10px 0;
+  }
+  .topbar__links a:hover {
+    color: var(--c-orange);
+  }
+}
+/* KORR 02.12 (#200): пока видна подсказка о cookies, кнопка чата стоит над ней, а не под ней */
+body:has(.storage-notice) .chat-launcher {
+  bottom: calc(104px + env(safe-area-inset-bottom));
+}
+@media (max-width: 1023px) {
+  body:has(.storage-notice):has(.bottom-nav) .chat-launcher--cabinet {
+    bottom: calc(var(--nav-h) + 100px + env(safe-area-inset-bottom));
   }
 }

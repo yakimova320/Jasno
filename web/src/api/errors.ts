@@ -46,7 +46,9 @@ const MESSAGES: Record<string, string> = {
   KEYS_REQUIRED: t('Для этого действия нужен ключ письма. Откройте архив и повторите'),
   INTEGRITY_FAILED: t('Данные повреждены или подменены: проверка целостности не пройдена'),
   // Ошибки, которые возникают в браузере
-  NETWORK: t('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз'),
+  // KORR 02.12 (#200): «Проверьте интернет» только когда браузер сам видит, что сети нет
+  NETWORK: t('Сервер Ja!sno сейчас недоступен. Попробуйте через несколько минут'),
+  OFFLINE: t('Нет подключения к интернету. Проверьте сеть и попробуйте ещё раз'),
   TIMEOUT: t('Сервер долго не отвечает. Попробуйте ещё раз'),
   BAD_RESPONSE: t('Сервер ответил непонятно. Попробуйте ещё раз'),
   NOT_CONNECTED: t('Эта функция ещё не подключена к серверу'),
@@ -76,7 +78,13 @@ export function isApiError(value: unknown): value is ApiError {
   );
 }
 
+/** Браузер точно без сети (navigator.onLine === false). */
+export function isOffline(): boolean {
+  return typeof navigator !== 'undefined' && !navigator.onLine;
+}
+
 export function messageFor(code: string, fallback?: string): string {
+  if (code === 'NETWORK' && isOffline()) return MESSAGES.OFFLINE;
   return MESSAGES[code] ?? fallback ?? MESSAGES.INTERNAL_ERROR;
 }
 

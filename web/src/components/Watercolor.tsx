@@ -69,21 +69,28 @@ export function Illustration({
   blob,
   alt = '',
   flip = false,
+  eager = false,
+  className,
 }: {
   name: IllustrationName;
   height: number;
   blob: string;
   alt?: string;
   flip?: boolean;
+  /** KORR 02.12 (#200): картинки первого экрана грузятся сразу, остальные лениво. */
+  eager?: boolean;
+  className?: string;
 }) {
   const [missing, setMissing] = useState(false);
   return (
-    <div className="illu" style={{ height }}>
+    <div className={className ? `illu ${className}` : 'illu'} style={{ height }}>
       <WatercolorBlob color={blob} width={Math.round(height * 1.1)} height={Math.round(height * 0.75)} />
       {!missing && (
         <img
           src={`/illustrations/${name}.webp`}
           alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
           style={{ height, maxWidth: '100%', transform: flip ? 'scaleX(-1)' : undefined }}
           onError={() => setMissing(true)}
         />

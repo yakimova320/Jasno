@@ -12,20 +12,23 @@ const STEPS = [
     title: t('Сфотографируйте письмо'),
     text: t('Прямо в браузере, без приложения. Или загрузите PDF.'),
     illu: 'scan',
+    alt: t('Человек фотографирует письмо телефоном'),
     blob: '#FBE3D6',
   },
   {
     n: 2,
-    title: t('Проверьте и спросите'),
+    title: t('Прочитайте объяснение по-русски'),
     text: t('Ja!sno объяснит по-русски: о чём письмо, что сделать и до какого числа.'),
     illu: 'talk',
+    alt: t('Ja!sno объясняет человеку письмо по-русски'),
     blob: '#DDEFEC',
   },
   {
     n: 3,
-    title: t('Выдохните'),
-    text: t('Черновик ответа на немецком готов, срок виден в деле.'),
+    title: t('Получите готовый ответ на немецком'),
+    text: t('Черновик ответа готов, срок сохранён в календаре.'),
     illu: 'relief',
+    alt: t('Человек спокойно держит готовый ответ'),
     blob: '#FCEFC9',
   },
 ] as const;
@@ -34,7 +37,7 @@ const STEPS = [
 const SECURITY = [
   {
     title: t('Ключ только у вас'),
-    text: t('Ключ архива создаётся в вашем браузере. Сервер получает его только на время действия, например разбора письма, и не сохраняет.'),
+    text: t('Письма зашифрованы: без вашего ключа их никто не прочитает.'),
   },
   {
     title: t('ИИ — только по вашей просьбе'),
@@ -98,30 +101,26 @@ export function StartPage() {
             <h1 style={{ fontSize: 31 }}>
               {t('Письмо из ведомства?')}
               <br />
-              <span style={{ color: 'var(--c-orange)' }}>{t('Не переживайте.')}</span>
+              <span style={{ color: 'var(--c-orange)' }}>{t('Объясним по-русски за 1 минуту')}</span>
             </h1>
             <p className="text-2" style={{ fontSize: 15 }}>
-              {t('Объясним по-русски, что в нём написано, что сделать и до какого числа. Поможем ответить на немецком.')}
+              {t('С помощью ИИ объясним, что в письме написано, что сделать и до какого числа. Поможем ответить на немецком. Бесплатно в тестовой версии.')}
             </p>
             <div className="stack" style={{ maxWidth: 420 }}>
-              <Link to={start} className="btn btn--primary">
-                <Icon name="scan" size={20} color="#FFFFFF" width={2.2} />{' '}
-                {t('Сфотографировать письмо')}
-              </Link>
-              <Link to={start} className="btn btn--secondary">
-                {t('Загрузить PDF')}
-              </Link>
+              <StartButton to={start} />
               {!token && (
                 <span className="muted">
                   {t('Чтобы сохранить письма в своих делах, нужна регистрация: e-mail и пароль.')}
                 </span>
               )}
             </div>
+            <Badges />
           </div>
-          <div style={{ position: 'relative' }}>
+          <div style={{ position: 'relative' }} className="hero-art">
             <Illustration
               name="worried"
               height={300}
+              eager
               blob="#F6C9B2"
               alt={t('Молодой человек растерянно читает письмо из ведомства')}
             />
@@ -165,18 +164,8 @@ export function StartPage() {
         </div>
       </section>
 
-      <div className="row wrap" style={{ gap: 8 }}>
-        {[
-          t('Без установки'),
-          t('Тестовая версия бесплатная'),
-          t('Можно удалить всё'),
-        ].map((t) => (
-          <span key={t} className="chip">
-            <Icon name="check" size={15} color="var(--c-teal)" width={2.4} />
-            {t}
-          </span>
-        ))}
-      </div>
+      {/* KORR 02.12 (#200): тарифы сразу после бейджей, под ними вторая кнопка «Начать сейчас» */}
+      <Prices start={start} />
 
       <section id="how" className="stack" style={{ paddingTop: 12, scrollMarginTop: 16 }} aria-labelledby="how-title">
         <h2 id="how-title">{t('Как это работает в 3 шага?')}</h2>
@@ -188,7 +177,7 @@ export function StartPage() {
               style={{ padding: '10px 14px 10px 8px' }}
             >
               <div style={{ width: 104, flex: '0 0 104px' }}>
-                <Illustration name={s.illu} height={112} blob={s.blob} />
+                <Illustration name={s.illu} height={112} blob={s.blob} alt={s.alt} />
               </div>
               <div className="stack-s">
                 <span className="eyebrow">{t('Шаг')}{' '}{s.n}</span>
@@ -286,8 +275,30 @@ export function StartPage() {
       </section>
 
       <GoodToKnow />
-      <Prices />
     </>
+  );
+}
+
+/** KORR 02.12 (#200): одна главная кнопка вместо «Сфотографировать» и «Загрузить PDF». */
+function StartButton({ to }: { to: string }) {
+  return (
+    <Link to={to} className="btn btn--primary" data-testid="start-now">
+      <Icon name="scan" size={20} color="#FFFFFF" width={2.2} /> {t('Начать сейчас')}
+    </Link>
+  );
+}
+
+/** KORR 02.12 (#200): бейджи в первом экране, сразу под кнопкой. */
+function Badges() {
+  return (
+    <div className="row wrap" style={{ gap: 8 }} data-testid="hero-badges">
+      {[t('Без установки'), t('Тестовая версия бесплатная'), t('Можно удалить всё')].map((label) => (
+        <span key={label} className="chip">
+          <Icon name="check" size={15} color="var(--c-teal)" width={2.4} />
+          {label}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -302,7 +313,7 @@ const PLANS = [
   { id: 'pro', name: 'Premium Pro', price: '9,99 €', text: t('Всё из Plus, до 1000 писем и обезличенная копия письма для консультанта.'), paid: true },
 ] as const;
 
-function Prices() {
+function Prices({ start }: { start: string }) {
   return (
     <section id="preise" className="stack" style={{ paddingTop: 12, scrollMarginTop: 16 }} aria-labelledby="preise-title" data-testid="prices">
       <h2 id="preise-title">{t('Тарифы')}</h2>
@@ -322,6 +333,10 @@ function Prices() {
       <p className="small text-2" style={{ margin: 0 }}>
         {t('Тестовая версия бесплатная')}.
       </p>
+      <div className="row wrap prices__cta">
+        <StartButton to={start} />
+        <span className="small text-2">{t('У большинства писем срок 14 дней или 1 месяц. Узнайте свой сейчас.')}</span>
+      </div>
     </section>
   );
 }

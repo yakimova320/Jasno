@@ -75,12 +75,6 @@ test('шапка: логотип слева; язык, «Войти», бург�
     expect(burger.width).toBeGreaterThanOrEqual(44);
     expect(burger.height).toBeGreaterThanOrEqual(44);
 
-    // плашка режима разработки не закрывает кнопки шапки
-    const badge = await page.locator('.mode-badge').boundingBox();
-    if (badge)
-      for (const b of [lang, login, burger])
-        expect(badge.y > b.y + b.height || badge.x > b.x + b.width || badge.x + badge.width < b.x).toBe(true);
-
     await page.getByTestId('public-menu-button').click();
     const panel = (await page.getByTestId('public-menu').boundingBox())!;
     expect(panel.x).toBeGreaterThanOrEqual(0);

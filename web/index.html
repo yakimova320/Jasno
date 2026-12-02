@@ -4,17 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#FBF6EE" />
-    <!-- A03: адрес страницы (в том числе /reset?token=…) не уходит внешним ресурсам (шрифты) -->
+    <!-- A03: адрес страницы (в том числе /reset?token=…) не уходит внешним ресурсам -->
     <meta name="referrer" content="no-referrer" />
     <meta name="description" content="Ja!sno объясняет по-русски письма немецких ведомств и помогает ответить." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rubik:wght@500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <title>Ja!sno: письмо из ведомства без паники</title>
+    <!-- KORR 02.12 (#200): превью ссылки в Telegram и WhatsApp. Адрес картинки абсолютный: SITE_URL при сборке (vite.config.ts) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ja!sno" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="Ja!sno: письмо из ведомства? Объясним по-русски за 1 минуту" />
+    <meta property="og:description" content="С помощью ИИ объясним письмо немецкого ведомства: что написано, что сделать и до какого числа. Поможем ответить на немецком." />
+    <meta property="og:image" content="%SITE_URL%/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ja!sno: письмо из ведомства по-русски" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Ja!sno: письмо из ведомства по-русски</title>
   </head>
   <body>
     <div id="root"></div>

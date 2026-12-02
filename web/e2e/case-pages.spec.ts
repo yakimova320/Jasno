@@ -61,8 +61,12 @@ test('06: дело с двумя действующими сроками, пис
 
   await page.goto(`/app/cases/${caseId}`);
   await expect(page.getByTestId('deadline')).toHaveCount(2);
-  for (const d of await page.getByTestId('deadline').all())
-    await expect(d).toHaveAttribute('data-state', 'active');
+  // Сроки письма 06 — 01.12.2026 и 10.12.2026: после даты срок «просрочен», до неё «действует»
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  for (const d of await page.getByTestId('deadline').all()) {
+    const [dd, mm, yyyy] = (await d.innerText()).match(/(\d{2})\.(\d{2})\.(\d{4})/)!.slice(1);
+    await expect(d).toHaveAttribute('data-state', `${yyyy}-${mm}-${dd}` < today ? 'overdue' : 'active');
+  }
   await expect(page.getByTestId('case-letter')).toHaveCount(1);
 
   await page.getByRole('link', { name: 'Объяснение' }).click();

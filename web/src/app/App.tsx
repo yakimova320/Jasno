@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import {
   createBrowserRouter,
@@ -10,7 +10,7 @@ import {
   type RouteObject,
 } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
-import { AppShell, MockBanner, ModeBadge, PublicLayout } from '../components/layout';
+import { AppShell, MockBanner, PublicLayout } from '../components/layout';
 import { StorageNotice } from '../components/StorageNotice';
 import { VaultGate } from '../components/VaultGate';
 import {
@@ -49,6 +49,7 @@ import { AgbPage, ImpressumPage, PrivacyPage } from '../pages/public/PrivacyPage
 import { FormularePage } from '../pages/public/FormularePage';
 import { StartPage } from '../pages/public/StartPage';
 import { FlowProvider } from './flow';
+import { t } from '../i18n';
 import { createStore, useSession } from '../store';
 import { readStoredToken } from '../store/session';
 
@@ -58,6 +59,8 @@ interface Route {
   path: string;
   /** cabinet: нужен вход, экран внутри кабинета */
   area: 'public' | 'cabinet';
+  /** KORR 02.12 (#200): заголовок вкладки «<title> · Ja!sno»; null — главная */
+  title: string | null;
   render: (params: Params) => ReactNode;
 }
 
@@ -66,83 +69,74 @@ interface Route {
  * Готовность каждого экрана: docs/readiness.md.
  */
 export const ROUTES: Route[] = [
-  { path: '/', area: 'public', render: () => <StartPage /> },
-  { path: '/login', area: 'public', render: () => <LoginPage /> },
-  { path: '/register', area: 'public', render: () => <RegisterPage /> },
-  { path: '/forgot', area: 'public', render: () => <ForgotPage /> },
-  { path: '/reset', area: 'public', render: () => <ResetPage /> },
-  { path: '/faq', area: 'public', render: () => <FaqPage /> },
+  { path: '/', title: null, area: 'public', render: () => <StartPage /> },
+  { path: '/login', title: t('Вход'), area: 'public', render: () => <LoginPage /> },
+  { path: '/register', title: t('Регистрация'), area: 'public', render: () => <RegisterPage /> },
+  { path: '/forgot', title: t('Забыли пароль'), area: 'public', render: () => <ForgotPage /> },
+  { path: '/reset', title: t('Новый пароль'), area: 'public', render: () => <ResetPage /> },
+  { path: '/faq', title: 'FAQ', area: 'public', render: () => <FaqPage /> },
   // L05 (#81): справочник терминов ведомств
-  { path: '/glossary', area: 'public', render: () => <GlossaryPage /> },
-  { path: '/blog', area: 'public', render: () => <WissenPage /> },
+  { path: '/glossary', title: t('Глоссарий'), area: 'public', render: () => <GlossaryPage /> },
+  { path: '/blog', title: t('Блог'), area: 'public', render: () => <WissenPage /> },
   // старый адрес раздела «Важно знать» продолжает работать (поправка 4, 23.11)
-  { path: '/wissen', area: 'public', render: () => <WissenPage /> },
-  { path: '/beratung', area: 'public', render: () => <BeratungPage /> },
-  { path: '/datenschutz', area: 'public', render: () => <PrivacyPage /> },
-  { path: '/impressum', area: 'public', render: () => <ImpressumPage /> },
+  { path: '/wissen', title: t('Блог'), area: 'public', render: () => <WissenPage /> },
+  { path: '/beratung', title: t('Консультации'), area: 'public', render: () => <BeratungPage /> },
+  { path: '/datenschutz', title: 'Datenschutz', area: 'public', render: () => <PrivacyPage /> },
+  { path: '/impressum', title: 'Impressum', area: 'public', render: () => <ImpressumPage /> },
   // UX 26.11 (#168): условия использования
-  { path: '/agb', area: 'public', render: () => <AgbPage /> },
+  { path: '/agb', title: 'AGB', area: 'public', render: () => <AgbPage /> },
   // UX 27.11 (#172): «Формуляры», пока пометка «скоро»
-  { path: '/formulare', area: 'public', render: () => <FormularePage /> },
+  { path: '/formulare', title: t('Формуляры'), area: 'public', render: () => <FormularePage /> },
 
-  { path: '/app', area: 'cabinet', render: () => <CabinetPage /> },
-  { path: '/app/cases', area: 'cabinet', render: () => <CasesPage /> },
+  { path: '/app', title: t('Кабинет'), area: 'cabinet', render: () => <CabinetPage /> },
+  { path: '/app/cases', title: t('Мои дела'), area: 'cabinet', render: () => <CasesPage /> },
   {
-    path: '/app/cases/:id',
-    area: 'cabinet',
+    path: '/app/cases/:id', title: t('Дело'), area: 'cabinet',
     render: (p) => <CasePage key={p.id} id={p.id} />,
   },
   {
-    path: '/app/cases/:id/answer',
-    area: 'cabinet',
+    path: '/app/cases/:id/answer', title: t('Ответ'), area: 'cabinet',
     render: (p) => <AnswerGoalPage caseId={p.id} />,
   },
   {
-    path: '/app/cases/:id/answer/details',
-    area: 'cabinet',
+    path: '/app/cases/:id/answer/details', title: t('Ответ'), area: 'cabinet',
     render: (p) => <AnswerDetailsPage caseId={p.id} />,
   },
   {
-    path: '/app/cases/:id/answer/draft',
-    area: 'cabinet',
+    path: '/app/cases/:id/answer/draft', title: t('Черновик ответа'), area: 'cabinet',
     render: (p) => <AnswerDraftPage caseId={p.id} />,
   },
   {
-    path: '/app/cases/:id/answer/send',
-    area: 'cabinet',
+    path: '/app/cases/:id/answer/send', title: t('Отправка ответа'), area: 'cabinet',
     render: (p) => <AnswerSendPage caseId={p.id} />,
   },
   {
-    path: '/app/letters/:id/check',
-    area: 'cabinet',
+    path: '/app/letters/:id/check', title: t('Проверка фактов'), area: 'cabinet',
     render: (p) => <LetterCheckPage key={p.id} id={p.id} />,
   },
   {
-    path: '/app/letters/:id',
-    area: 'cabinet',
+    path: '/app/letters/:id', title: t('Письмо'), area: 'cabinet',
     render: (p) => <LetterPage key={p.id} id={p.id} />,
   },
-  { path: '/app/scan', area: 'cabinet', render: () => <ScanStartPage /> },
-  { path: '/app/scan/pages', area: 'cabinet', render: () => <ScanPagesPage /> },
+  { path: '/app/scan', title: t('Новое письмо'), area: 'cabinet', render: () => <ScanStartPage /> },
+  { path: '/app/scan/pages', title: t('Новое письмо'), area: 'cabinet', render: () => <ScanPagesPage /> },
   {
-    path: '/app/scan/reading',
-    area: 'cabinet',
+    path: '/app/scan/reading', title: t('Читаем письмо'), area: 'cabinet',
     render: () => <ScanReadingPage />,
   },
-  { path: '/app/history', area: 'cabinet', render: () => <HistoryPage /> },
-  { path: '/app/ask', area: 'cabinet', render: () => <AskPage /> },
+  { path: '/app/history', title: t('История'), area: 'cabinet', render: () => <HistoryPage /> },
+  { path: '/app/ask', title: t('Спросить Ja!sno'), area: 'cabinet', render: () => <AskPage /> },
   // L05 (#81): вопросы к своим письмам
-  { path: '/app/ask/letters', area: 'cabinet', render: () => <AskLettersPage /> },
-  { path: '/app/write', area: 'cabinet', render: () => <WritePage /> },
+  { path: '/app/ask/letters', title: t('Вопрос к письмам'), area: 'cabinet', render: () => <AskLettersPage /> },
+  { path: '/app/write', title: t('Написать письмо'), area: 'cabinet', render: () => <WritePage /> },
   {
-    path: '/app/write/:id',
-    area: 'cabinet',
+    path: '/app/write/:id', title: t('Написать письмо'), area: 'cabinet',
     render: (p) => <WriteTemplatePage key={p.id} templateId={p.id} />,
   },
-  { path: '/app/profile', area: 'cabinet', render: () => <ProfilePage /> },
+  { path: '/app/profile', title: t('Профиль'), area: 'cabinet', render: () => <ProfilePage /> },
   // UX 30.11 (#179): золотые правила, кнопка из карточки «Крайне важно!»
-  { path: '/app/rules', area: 'cabinet', render: () => <RulesPage /> },
-  { path: '/app/done', area: 'cabinet', render: () => <DonePage /> },
+  { path: '/app/rules', title: t('Золотые правила'), area: 'cabinet', render: () => <RulesPage /> },
+  { path: '/app/done', title: t('Готово'), area: 'cabinet', render: () => <DonePage /> },
 ];
 
 /** Адрес после «#»: сайт открыт как файл (офлайн-показ) или демо-сборка с window.__JASNO_HASH__ = true. */
@@ -152,9 +146,14 @@ const HASH_MODE =
     (window as unknown as { __JASNO_HASH__?: boolean }).__JASNO_HASH__ ===
       true);
 
+const HOME_TITLE = t('Ja!sno: письмо из ведомства по-русски');
+
 function RouteScreen({ route }: { route: Route }) {
   const params = useParams() as Params;
   const { token } = useSession();
+  useEffect(() => {
+    document.title = route.title ? `${route.title} · Ja!sno` : HOME_TITLE;
+  }, [route.title]);
   if (route.area === 'cabinet') {
     if (!token) return <Navigate to="/login" replace />;
     return (
@@ -172,7 +171,6 @@ function RouteScreen({ route }: { route: Route }) {
 function Root() {
   return (
     <FlowProvider>
-      <ModeBadge />
       <MockBanner />
       <StorageNotice />
       <Outlet />

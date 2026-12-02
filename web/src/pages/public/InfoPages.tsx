@@ -6,6 +6,29 @@ import { PageHeader } from '../../components/ui';
 import { CARDS, FAQ, FAQ_CONSULTATIONS, TOPICS, glossaryTerms, type Card, type Consultation } from '../../content';
 import { formatDate } from '../../lib/dates';
 import { t } from '../../i18n';
+import { useSession } from '../../store';
+
+/** Решение 16.3: письма разбираются после регистрации. */
+function useStartPath() {
+  const { token } = useSession();
+  return token ? '/app/scan' : '/register';
+}
+
+/** KORR 02.12 (#200): из статей блога обратно к продукту. */
+function BlogCta() {
+  const start = useStartPath();
+  return (
+    <section className="card card--peach stack" aria-labelledby="blog-cta-title" data-testid="blog-cta">
+      <h2 id="blog-cta-title">{t('Пришло письмо из ведомства?')}</h2>
+      <p className="text-2" style={{ margin: 0 }}>
+        {t('Ja!sno объяснит его по-русски: что написано, что сделать и до какого числа. Бесплатно в тестовой версии.')}
+      </p>
+      <Link to={start} className="btn btn--primary" style={{ alignSelf: 'flex-start' }}>
+        <Icon name="scan" size={20} color="#FFFFFF" width={2.2} /> {t('Начать сейчас')}
+      </Link>
+    </section>
+  );
+}
 
 export function FaqPage() {
   return (
@@ -45,6 +68,7 @@ export function FaqPage() {
 }
 
 function CardView({ card }: { card: Card }) {
+  const start = useStartPath();
   if (card.draft) {
     return (
       <article className="card stack-s" style={{ gap: 8 }} data-testid="card-draft">
@@ -84,6 +108,9 @@ function CardView({ card }: { card: Card }) {
         {/* KORR 30.11 (#182): после последней ссылки точка, потом пометка */}
         {card.note && <>{card.sources.length > 0 ? '. ' : ''}{card.note}</>}{' '}{t('· проверено')}{' '}{formatDate(card.checkedAt)}
       </p>
+      <Link to={start} className="link small" data-testid="card-cta">
+        {t('Пришло письмо по этой теме? Разберём его по-русски')} →
+      </Link>
     </article>
   );
 }
@@ -133,6 +160,7 @@ export function WissenPage() {
         ))}
         {shown.length === 0 && <p className="muted">{t('Ничего не нашлось. Попробуйте другое слово.')}</p>}
       </div>
+      <BlogCta />
       <p className="muted">
         {t('Нужен разбор конкретного договора или решения?')}{' '}
         <Link to="/beratung" className="link">
