@@ -1882,18 +1882,18 @@ body:has(.storage-notice) .chat-launcher {
   }
 }
 .start-cta .btn {
-  min-width: 300px;
-  min-height: 64px;
-  padding: 0 32px;
-  font-size: 20px;
+  min-width: min(330px, 100%);
+  min-height: 70px;
+  padding: 0 35px;
+  font-size: 22px;
   border-radius: 20px;
   justify-content: center;
 }
 @media (min-width: 768px) {
   .start-cta .btn {
-    min-width: 340px;
-    min-height: 72px;
-    font-size: 22px;
+    min-width: 374px;
+    min-height: 79px;
+    font-size: 24px;
   }
 }
 .consult__soon {
@@ -1948,11 +1948,13 @@ body:has(.storage-notice) .chat-launcher {
 }
 @keyframes btn-pulse {
   0% {
-    box-shadow: var(--shadow-cta), 0 0 0 0 rgba(236, 122, 92, 0.55);
+    box-shadow: var(--shadow-cta), 0 0 0 0 rgba(236, 122, 92, 0.85);
   }
-  70%,
+  70% {
+    box-shadow: var(--shadow-cta), 0 0 0 9px rgba(236, 122, 92, 0.15);
+  }
   100% {
-    box-shadow: var(--shadow-cta), 0 0 0 8px rgba(236, 122, 92, 0);
+    box-shadow: var(--shadow-cta), 0 0 0 9px rgba(236, 122, 92, 0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
