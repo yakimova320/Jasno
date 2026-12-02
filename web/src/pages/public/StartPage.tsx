@@ -84,7 +84,7 @@ export function StartPage() {
   }, [location.hash, location.key]);
 
   return (
-    <>
+    <div className="landing">
       {deleted && (
         <div
           className="alert alert--info"
@@ -283,7 +283,7 @@ export function StartPage() {
       </section>
 
       <GoodToKnow />
-    </>
+    </div>
   );
 }
 

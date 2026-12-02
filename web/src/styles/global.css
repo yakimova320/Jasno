@@ -91,6 +91,18 @@ textarea {
   padding-bottom: 32px;
 }
 
+/* KORR 02.12-3: на главной между блоками вдвое больше воздуха (было 16–20 px + 12 px) */
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+@media (min-width: 768px) {
+  .landing {
+    gap: 52px;
+  }
+}
+
 .stack {
   display: flex;
   flex-direction: column;
