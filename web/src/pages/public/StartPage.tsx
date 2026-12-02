@@ -381,9 +381,9 @@ function FactsBlock() {
   const [all, setAll] = useState(false);
   const shown = all ? FACTS : FACTS.slice(0, FACTS_SHOWN);
   return (
-    <section className="card card--green stack" style={{ borderRadius: 28 }} aria-labelledby="facts-title" data-testid="hot-topics">
+    <section className="card card--teal stack" style={{ borderRadius: 28 }} aria-labelledby="facts-title" data-testid="hot-topics">
       <div className="row" style={{ gap: 10 }}>
-        <Icon name="info" color="var(--c-green)" />
+        <Icon name="info" color="var(--c-teal)" />
         <h3 id="facts-title" style={{ fontSize: 20 }}>
           {t('А вы знали, что…?')}
         </h3>
@@ -401,7 +401,7 @@ function FactsBlock() {
       {FACTS.length > FACTS_SHOWN && (
         <button
           type="button"
-          className="btn btn--green btn--small"
+          className="btn btn--teal btn--small"
           style={{ alignSelf: 'flex-start' }}
           aria-expanded={all}
           aria-controls="facts-list"

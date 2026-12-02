@@ -154,19 +154,8 @@ textarea {
   background: var(--c-teal-light);
   box-shadow: none;
 }
-.card--green {
-  background: var(--c-green-light);
-  box-shadow: none;
-}
-.btn--green {
-  background: var(--c-green);
-  color: var(--c-white);
-}
-.btn--green:hover {
-  background: var(--c-green-dark);
-}
 .hot-list a {
-  color: var(--c-green-dark);
+  color: var(--c-teal-dark);
   font-weight: 600;
 }
 .card--peach {
@@ -229,6 +218,9 @@ textarea {
 .btn--teal {
   background: var(--c-teal);
   color: var(--c-white);
+}
+.btn--teal:hover {
+  background: var(--c-teal-dark);
 }
 .btn--navy {
   background: var(--c-navy);
@@ -1310,7 +1302,7 @@ fieldset.stack-s > legend {
   padding: 12px 14px;
   border-radius: 16px;
   background: var(--c-white);
-  color: var(--c-green-dark);
+  color: var(--c-teal-dark);
   font-weight: 600;
   line-height: 1.35;
 }
