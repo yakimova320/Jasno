@@ -3,12 +3,12 @@ import { test } from './fixtures';
 import { API_URL, fillRegistration, openArchive, uniqueEmail } from './helpers';
 
 /*
- * KORR 02.12 (#202): примеры «Было → Стало» на главной и регистрация без адреса.
+ * KORR 02.12 (#202): примеры разбора на главной и регистрация без адреса.
  */
 
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test('«Было → Стало»: три карточки, объяснение до 4 строк, срок; пример — оригинал рядом с разбором', async ({ page }) => {
+test('примеры: три карточки с главной цифрой и тремя вопросами; пример — оригинал рядом с разбором', async ({ page }) => {
   await page.goto('/');
   const block = page.getByTestId('examples');
   await expect(block.getByRole('heading', { name: 'Сложное письмо — понятный следующий шаг' })).toBeVisible();
@@ -16,20 +16,23 @@ test('«Было → Стало»: три карточки, объяснение
   await expect(cards).toHaveCount(3);
   for (const id of ['jobcenter', 'familienkasse', 'termin']) {
     const card = block.locator(`[data-example="${id}"]`);
-    await expect(card).toContainText('Было:');
-    await expect(card).toContainText('Стало:');
-    expect(await card.getByTestId('example-lines').locator('li').count()).toBeLessThanOrEqual(4);
-    await expect(card.locator('.example__deadline')).not.toBeEmpty();
+    await expect(card).toContainText('Пример письма');
+    await expect(card.locator('.example__big')).not.toBeEmpty();
+    await expect(card.getByTestId('example-rows').locator('dt')).toHaveCount(3);
+    await expect(card.locator('.example__icon svg')).toHaveCount(3);
   }
-  // блок «после» стоит выше «Как это работает»
-  expect((await block.boundingBox())!.y).toBeLessThan((await page.locator('#how').boundingBox())!.y);
+  await expect(block.locator('[data-example="jobcenter"] .example__big')).toContainText('412 €');
+  // примеры стоят после «Как это работает» и перед тарифами
+  const top = (await block.boundingBox())!.y;
+  expect(top).toBeGreaterThan((await page.locator('#how').boundingBox())!.y);
+  expect(top).toBeLessThan((await page.getByTestId('prices').boundingBox())!.y);
 
   // 1440: три в ряд; оригинал и разбор рядом
   const [a, b, c] = await Promise.all([0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!));
   expect(Math.abs(a.y - b.y)).toBeLessThan(2);
   expect(Math.abs(b.y - c.y)).toBeLessThan(2);
 
-  await block.locator('[data-example="familienkasse"]').getByRole('button', { name: 'Посмотреть пример' }).click();
+  await block.locator('[data-example="familienkasse"]').getByRole('button', { name: 'Посмотреть пример письма' }).click();
   const dialog = page.getByTestId('example-dialog');
   await expect(dialog).toBeVisible();
   const original = dialog.getByTestId('example-original');
@@ -37,8 +40,8 @@ test('«Было → Стало»: три карточки, объяснение
   await expect(original).toContainText('Schulbescheinigung');
   await expect(original).toContainText('Alex Beispiel'); // синтетическое имя, не настоящий человек
   const analysis = dialog.getByTestId('example-analysis');
-  await expect(analysis).toContainText('Что сделать');
-  await expect(analysis).toContainText('14 дней после получения');
+  await expect(analysis).toContainText('Что подготовить?');
+  await expect(analysis).toContainText('14 дней');
   const o = (await original.boundingBox())!;
   const r = (await analysis.boundingBox())!;
   expect(r.x).toBeGreaterThan(o.x + o.width - 1);
@@ -49,7 +52,7 @@ test('«Было → Стало»: три карточки, объяснение
   await page.setViewportSize({ width: 390, height: 844 });
   const [m1, m2] = await Promise.all([0, 1].map(async (i) => (await cards.nth(i).boundingBox())!));
   expect(m2.y).toBeGreaterThan(m1.y + m1.height - 1);
-  await block.locator('[data-example="termin"]').getByRole('button', { name: 'Посмотреть пример' }).click();
+  await block.locator('[data-example="termin"]').getByRole('button', { name: 'Посмотреть пример письма' }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('example-original')).toContainText('Wohnungsgeberbestätigung');
   const mo = (await dialog.getByTestId('example-original').boundingBox())!;

@@ -18,8 +18,8 @@ const STEPS = [
   },
   {
     n: 2,
-    title: t('Прочитайте объяснение по-русски'),
-    text: t('Ja!sno объяснит по-русски: о чём письмо, что сделать и до какого числа.'),
+    title: t('Прочитайте объяснение на русском'),
+    text: t('Ja!sno объяснит, о чём письмо, что сделать и до какого числа.'),
     illu: 'talk',
     alt: t('Ja!sno объясняет человеку письмо по-русски'),
     blob: '#DDEFEC',
@@ -41,7 +41,7 @@ const SECURITY = [
     text: t('Письма зашифрованы: без вашего ключа их никто не прочитает.'),
   },
   {
-    title: t('ИИ — только по вашей просьбе'),
+    title: t('ИИ — только с вашего согласия'),
     text: t('Текст письма уходит в ИИ, только когда вы сами просите его разобрать и дали на это согласие.'),
   },
   {
@@ -165,11 +165,6 @@ export function StartPage() {
         </div>
       </section>
 
-      {/* KORR 02.12 (#200): тарифы сразу после бейджей, под ними вторая кнопка «Начать сейчас» */}
-      <Prices start={start} />
-      {/* KORR 02.12 (#202): «после» — как выглядит разбор, три примера «Было → Стало» */}
-      <BeforeAfter />
-
       <section id="how" className="stack" style={{ paddingTop: 12, scrollMarginTop: 16 }} aria-labelledby="how-title">
         <h2 id="how-title">{t('Как это работает в 3 шага?')}</h2>
         <div className="steps-grid stack">
@@ -221,6 +216,11 @@ export function StartPage() {
         </div>
       </section>
 
+      {/* KORR 02.12-2 (#202): порядок — 3 шага, безопасность, примеры разбора, тарифы, «Начать сейчас», блог */}
+      <BeforeAfter />
+      <Prices />
+      <StartCta start={start} />
+
       {/* UX 26.11: блог, первым «А вы знали, что…?», потом категории */}
       <section className="stack" style={{ paddingTop: 12 }} aria-labelledby="blog-title">
         <div className="row-between">
@@ -271,6 +271,10 @@ export function StartPage() {
           <Link to="/beratung" className="btn btn--teal" style={{ alignSelf: 'flex-start' }}>
             {t('Найти консультацию')}
           </Link>
+          {/* KORR 02.12-2 (#202) */}
+          <p className="consult__soon" data-testid="consult-soon">
+            <span className="price__soon">{t('скоро')}</span> {t('Помощь адвоката на вашем языке')}
+          </p>
         </div>
         <div className="consult__art">
           <Illustration name="consult" height={280} blob="#BFE0DB" alt={t('Двое разбирают письмо за столом')} />
@@ -307,16 +311,34 @@ function Badges() {
 
 /**
  * UX 27.11 (#172): тарифы. Оплаты на сайте нет: у платных пометка «скоро», кнопок покупки нет,
- * лимит разборов в коде не вводится. Тексты подтвердила Настя 27.11.
+ * лимит разборов в коде не вводится.
+ * KORR 02.12-2 (#202): названия Start, Plus, Premium; описание пунктами; у Premium без копии для консультанта.
  */
 const PLANS = [
-  { id: 'start', name: t('Старт'), price: '0 €', text: t('Хранение до 10 входящих писем, 3 разбора в месяц, календарь и напоминания.'), paid: false },
-  { id: 'plus', name: 'Ja!sno Plus', price: '4,99 €', text: t('До 100 писем (входящие и ваши), разборы без лимита, экспорт.'), paid: true },
-  // UX 30.11 (#179): «Семья» заменена на Premium Pro. Лимиты и обезличенная копия — только текст тарифа.
-  { id: 'pro', name: 'Premium Pro', price: '9,99 €', text: t('Всё из Plus, до 1000 писем и обезличенная копия письма для консультанта.'), paid: true },
+  {
+    id: 'start',
+    name: 'Start',
+    price: '0 €',
+    points: [t('Хранение до 10 входящих писем'), t('3 разбора в месяц'), t('Календарь и напоминания')],
+    paid: false,
+  },
+  {
+    id: 'plus',
+    name: 'Plus',
+    price: '4,99 €',
+    points: [t('Архив до 100 писем: входящие и ваши'), t('Разборы без лимита'), t('Экспорт архива')],
+    paid: true,
+  },
+  {
+    id: 'pro',
+    name: 'Premium',
+    price: '9,99 €',
+    points: [t('Всё из Plus'), t('Архив до 1000 писем')],
+    paid: true,
+  },
 ] as const;
 
-function Prices({ start }: { start: string }) {
+function Prices() {
   return (
     <section id="preise" className="stack" style={{ paddingTop: 12, scrollMarginTop: 16 }} aria-labelledby="preise-title" data-testid="prices">
       <h2 id="preise-title">{t('Тарифы')}</h2>
@@ -328,18 +350,27 @@ function Prices({ start }: { start: string }) {
               <span className="price__amount">{p.price}</span>
               {p.paid && <span className="price__per"> {t('в месяц')}</span>}
             </p>
-            <p className="price__text">{p.text}</p>
+            <ul className="price__points">
+              {p.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
             {p.paid && <span className="price__soon">{t('скоро')}</span>}
           </li>
         ))}
       </ul>
-      <p className="small text-2" style={{ margin: 0 }}>
-        {t('Тестовая версия бесплатная')}.
-      </p>
-      <div className="row wrap prices__cta">
-        <StartButton to={start} />
-        <span className="small text-2">{t('У большинства писем срок 14 дней или 1 месяц. Узнайте свой сейчас.')}</span>
-      </div>
+    </section>
+  );
+}
+
+/** KORR 02.12-2 (#202): отдельный блок после тарифов — крупный заголовок и кнопка по центру. */
+function StartCta({ start }: { start: string }) {
+  return (
+    <section className="card card--peach start-cta" aria-labelledby="start-cta-title" data-testid="start-cta">
+      <h2 id="start-cta-title" className="start-cta__title">
+        {t('У большинства писем срок 14 дней или 1 месяц. Узнайте свой сейчас.')}
+      </h2>
+      <StartButton to={start} />
     </section>
   );
 }

@@ -1651,16 +1651,6 @@ button.chip[aria-pressed='true'] {
     height: 128px;
   }
 }
-.prices__cta {
-  gap: 8px 16px;
-  align-items: center;
-}
-.prices__cta .btn {
-  flex: 0 0 auto;
-}
-.prices__cta span {
-  flex: 1 1 220px;
-}
 
 /* KORR 02.12 (#200): разделы открыто в шапке только на широком экране */
 .topbar__links {
@@ -1701,23 +1691,100 @@ body:has(.storage-notice) .chat-launcher {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-.example p {
+/* Макет 02.12: белая карточка, бирюзовая шапка с главной цифрой, вопросы с цветной полосой слева */
+.example {
+  display: flex;
+  flex-direction: column;
+  background: var(--c-white);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(30, 42, 74, 0.06);
+}
+.example p,
+.example dl,
+.example dd {
   margin: 0;
 }
-.example__before {
-  color: var(--c-text-2);
-}
-.example__lines {
-  margin: 0;
-  padding-left: 18px;
+.example__head {
+  background: var(--c-teal-light);
+  padding: 18px 20px 16px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.example__eyebrow {
+  color: var(--c-teal-dark);
+  font-weight: 600;
   font-size: 14px;
+}
+.example__title {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.example__big {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--c-navy);
+  overflow-wrap: anywhere;
+}
+.example__unit {
+  font-size: 22px;
+}
+.example__sub {
+  font-size: 16px;
+  color: var(--c-text-2);
+}
+.example__rows {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 18px 0;
   flex: 1 1 auto;
 }
-.example__deadline {
-  align-self: flex-start;
+/* как в макете: иконка в персиковом квадрате, строки разделены тонкой линией */
+.example__row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 12px 4px;
+}
+.example__row + .example__row {
+  border-top: 1px solid var(--c-line);
+}
+.example__icon {
+  flex: 0 0 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--c-orange-soft);
+  color: var(--c-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.example__row dt {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--c-navy);
+}
+.example__row dd {
+  font-size: 14px;
+  color: var(--c-text-2);
+  margin-top: 2px;
+}
+.example__button {
+  margin: 12px 16px 16px;
+  justify-content: center;
+}
+.example--plain {
+  box-shadow: none;
+  border: 1px solid var(--c-line);
+}
+.example--plain .example__rows {
+  padding-bottom: 16px;
 }
 .example-dialog {
   width: min(1040px, calc(100vw - 24px));
@@ -1753,4 +1820,54 @@ body:has(.storage-notice) .chat-launcher {
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* KORR 02.12-2 (#202): тарифы пунктами, блок «Начать сейчас» по центру, «скоро» у консультации */
+.price__points {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--c-text-2);
+}
+.price--featured .price__points {
+  color: #d5dae6;
+}
+.start-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 28px 20px;
+  text-align: center;
+  border-radius: 28px;
+}
+.start-cta__title {
+  max-width: 720px;
+  font-size: 24px;
+  line-height: 1.3;
+}
+@media (min-width: 768px) {
+  .start-cta__title {
+    font-size: 30px;
+  }
+}
+.start-cta .btn {
+  min-width: 260px;
+  justify-content: center;
+}
+.consult__soon {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #2f4a52;
+}
+.consult__soon .price__soon {
+  margin-top: 0;
 }

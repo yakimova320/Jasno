@@ -35,18 +35,21 @@ test('тарифы: /#preise, три карточки, «в месяц» и «с
   await expect(prices).toBeInViewport();
   await expect(prices.getByRole('heading', { name: 'Тарифы' })).toBeVisible();
   const plan = (id: string) => prices.locator(`[data-plan="${id}"]`);
-  await expect(plan('start')).toContainText('Старт');
+  // KORR 02.12 (#202): Start, Plus, Premium, описание пунктами
+  await expect(plan('start')).toContainText('Start');
   await expect(plan('start')).toContainText('0 €');
-  await expect(plan('start')).toContainText('Хранение до 10 входящих писем, 3 разбора в месяц, календарь и напоминания.');
+  await expect(plan('start').locator('.price__points li')).toHaveText(['Хранение до 10 входящих писем', '3 разбора в месяц', 'Календарь и напоминания']);
+  await expect(plan('plus').locator('.price__points li')).toHaveText(['Архив до 100 писем: входящие и ваши', 'Разборы без лимита', 'Экспорт архива']);
+  await expect(plan('pro').locator('.price__points li')).toHaveText(['Всё из Plus', 'Архив до 1000 писем']);
+  await expect(plan('pro')).not.toContainText('консультант');
   await expect(plan('start').locator('.price__per, .price__soon')).toHaveCount(0);
   await expect(plan('plus')).toContainText('4,99 € в месяц');
-  await expect(plan('pro')).toContainText('9,99 € в месяц'); // UX 30.11: Premium Pro вместо «Семьи»
+  await expect(plan('pro')).toContainText('9,99 € в месяц');
   for (const id of ['plus', 'pro']) await expect(plan(id).locator('.price__soon')).toHaveText('скоро');
   await expect(prices.getByRole('button')).toHaveCount(0);
-  // KORR 02.12 (#200): единственная ссылка в блоке — «Начать сейчас», оплаты нет
-  await expect(prices.getByRole('link')).toHaveCount(1);
-  await expect(prices.getByRole('link', { name: 'Начать сейчас' })).toBeVisible();
-  await expect(prices.getByText('Тестовая версия бесплатная.')).toBeVisible();
+  // KORR 02.12 (#202): ссылок и строки «Тестовая версия бесплатная» в блоке нет
+  await expect(prices.getByRole('link')).toHaveCount(0);
+  await expect(prices).not.toContainText('Тестовая версия бесплатная');
 
   // 1440: в ряд, средняя выше; 390: друг под другом
   const box = async (id: string) => (await plan(id).boundingBox())!;
@@ -61,7 +64,8 @@ test('тарифы: /#preise, три карточки, «в месяц» и «с
   await chooseLang(page, 'de');
   await expect(prices.getByRole('heading', { name: 'Preise' })).toBeVisible();
   await expect(plan('plus')).toContainText('4,99 € im Monat');
-  await expect(plan('pro')).toContainText('Premium Pro');
+  await expect(plan('pro')).toContainText('Premium');
+  await expect(plan('plus')).toContainText('Archiv exportieren');
   await expect(plan('pro').locator('.price__soon')).toHaveText('bald');
 });
 
@@ -169,11 +173,11 @@ test('без горизонтальной прокрутки на 390, 768, 1280
 test('FAQ: цена и лимит совпадают с тарифами на главной (RU и DE)', async ({ page }) => {
   await page.goto('/faq');
   await page.getByText('Сколько стоит Ja!sno?').click();
-  await expect(page.getByText('Ja!sno Plus: 4,99 € в месяц. До 100 писем (входящие и ваши), разборы без лимита, экспорт.')).toBeVisible();
+  await expect(page.getByText('Plus: 4,99 € в месяц. Архив до 100 писем (входящие и ваши), разборы без лимита, экспорт архива.')).toBeVisible();
   await expect(page.getByText('Цена после запуска: не решено')).toHaveCount(0);
   await page.getByText('Есть ли ограничение на число писем?').click();
-  await expect(page.getByText(/в тарифе «Старт» хранение до 10 входящих писем и 3 разбора в месяц/)).toBeVisible();
+  await expect(page.getByText(/в тарифе Start хранение до 10 входящих писем и 3 разбора в месяц/)).toBeVisible();
   await chooseLang(page, 'de');
   await page.getByText('Was kostet Ja!sno?').click();
-  await expect(page.getByText('Premium Pro: 9,99 € im Monat. Alles aus Plus, bis zu 1000 Briefe und eine anonymisierte Briefkopie für die Beratung.')).toBeVisible();
+  await expect(page.getByText('Premium: 9,99 € im Monat. Alles aus Plus und Archiv bis 1000 Briefe.')).toBeVisible();
 });
