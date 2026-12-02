@@ -165,6 +165,8 @@ export function StartPage() {
         </div>
       </section>
 
+      <BeforeAfter />
+
       <section id="how" className="stack" style={{ paddingTop: 12, scrollMarginTop: 16 }} aria-labelledby="how-title">
         <h2 id="how-title">{t('Как это работает в 3 шага?')}</h2>
         <div className="steps-grid stack">
@@ -217,7 +219,6 @@ export function StartPage() {
       </section>
 
       {/* KORR 02.12-2 (#202): порядок — 3 шага, безопасность, примеры разбора, тарифы, «Начать сейчас», блог */}
-      <BeforeAfter />
       <Prices />
       <StartCta start={start} />
 

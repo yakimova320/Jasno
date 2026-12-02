@@ -22,10 +22,8 @@ test('примеры: три карточки с главной цифрой и 
     await expect(card.locator('.example__icon svg')).toHaveCount(3);
   }
   await expect(block.locator('[data-example="jobcenter"] .example__big')).toContainText('412 €');
-  // примеры стоят после «Как это работает» и перед тарифами
-  const top = (await block.boundingBox())!.y;
-  expect(top).toBeGreaterThan((await page.locator('#how').boundingBox())!.y);
-  expect(top).toBeLessThan((await page.getByTestId('prices').boundingBox())!.y);
+  // примеры стоят сразу после первого экрана, до «Как это работает»
+  expect((await block.boundingBox())!.y).toBeLessThan((await page.locator('#how').boundingBox())!.y);
 
   // 1440: три в ряд; оригинал и разбор рядом
   const [a, b, c] = await Promise.all([0, 1, 2].map(async (i) => (await cards.nth(i).boundingBox())!));
@@ -86,4 +84,14 @@ test('регистрация без адреса: поля нет, в профи
   await page.getByLabel('Улица и номер дома').fill('Musterstr. 1');
   await page.getByRole('button', { name: 'Сохранить', exact: true }).click();
   await expect(page.locator('#p-zip-error')).toBeVisible();
+});
+
+test('блог с главной открывается сверху, а не в конце страницы', async ({ page }) => {
+  await page.goto('/');
+  const link = page.getByTestId('home-topics').getByRole('link').first();
+  await link.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  await link.click();
+  await expect(page).toHaveURL(/\/blog\?topic=/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50);
 });

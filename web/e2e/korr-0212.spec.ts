@@ -23,12 +23,12 @@ test('главная 390 px: новый заголовок, одна кнопк�
   await page.getByRole('button', { name: 'Понятно' }).click();
   await expect(page.getByTestId('hero-badges')).toBeInViewport();
 
-  // KORR 02.12 (#202): первый экран → 3 шага → безопасность → примеры → тарифы → «Начать сейчас» → блог → сложный случай
+  // KORR 02.12 (#202): первый экран → примеры → 3 шага → безопасность → тарифы → «Начать сейчас» → блог → сложный случай
   const y = async (sel: string) => (await page.locator(sel).boundingBox())!.y;
   const order = [
+    '[data-testid="examples"]',
     '#how',
     '[data-testid="security"]',
-    '[data-testid="examples"]',
     '[data-testid="prices"]',
     '[data-testid="start-cta"]',
     '[data-testid="consult"]',
@@ -40,6 +40,7 @@ test('главная 390 px: новый заголовок, одна кнопк�
   const box = (await startCta.boundingBox())!;
   const btn = (await startCta.getByTestId('start-now').boundingBox())!;
   expect(Math.abs(btn.x + btn.width / 2 - (box.x + box.width / 2))).toBeLessThan(3);
+  expect(btn.height).toBeGreaterThanOrEqual(64); // крупнее обычной кнопки (52 px)
   await expect(page.getByTestId('start-now')).toHaveCount(2);
 
   await expect(page.getByRole('heading', { name: 'Прочитайте объяснение на русском' })).toBeVisible();

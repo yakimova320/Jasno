@@ -123,8 +123,8 @@ export function BeforeAfter() {
         {EXAMPLES.map((e) => (
           <li key={e.id} className="example" data-example={e.id}>
             <ExampleSummary e={e} headingLevel="h3" />
-            <button type="button" className="btn btn--primary example__button" onClick={() => show(e)}>
-              {t('Посмотреть пример письма')} <Icon name="arrowRight" size={18} color="#FFFFFF" width={2.4} />
+            <button type="button" className="btn example__button" onClick={() => show(e)}>
+              {t('Посмотреть пример письма')} <Icon name="arrowRight" size={18} width={2.4} />
             </button>
           </li>
         ))}
