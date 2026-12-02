@@ -97,24 +97,24 @@ export function RegisterPage() {
   const form = useForm<z.input<typeof RegisterFormSchema>, unknown, z.output<typeof RegisterFormSchema>>({
     resolver: zodResolver(RegisterFormSchema),
     mode: 'onTouched',
-    defaultValues: { email: '', password: '', passwordRepeat: '', firstName: '', lastName: '', address: '', aiConsent: false },
+    defaultValues: { email: '', password: '', passwordRepeat: '', firstName: '', lastName: '', aiConsent: false },
   });
   const { errors, isSubmitting } = form.formState;
 
-  const submit = form.handleSubmit(async ({ email, password, consent, aiConsent, firstName, lastName, address }) => {
+  const submit = form.handleSubmit(async ({ email, password, consent, aiConsent, firstName, lastName }) => {
     setFormError(null);
     try {
-      const { sessionToken } = await register({ email, password, consent, aiConsent, firstName, lastName, address, language: getLang() }).unwrap();
+      const { sessionToken } = await register({ email, password, consent, aiConsent, firstName, lastName, language: getLang() }).unwrap();
       dispatch(signedIn(sessionToken));
       navigate('/app', { replace: true });
     } catch (err) {
-      setFormError(applyServerError(err, form.setError, ['email', 'password', 'consent', 'firstName', 'lastName', 'address']));
+      setFormError(applyServerError(err, form.setError, ['email', 'password', 'consent', 'firstName', 'lastName']));
     }
   });
 
   return (
     <AuthCard title={t('Регистрация')}>
-      <p className="small text-2">{t('Нужны e-mail, пароль, имя, фамилия и адрес проживания. Имя, фамилию и адрес можно изменить в профиле.')}</p>
+      <p className="small text-2">{t('Нужны e-mail, пароль, имя и фамилия. Адрес спросим позже, только когда он понадобится для ответа ведомству.')}</p>
       <form className="stack" onSubmit={submit} noValidate>
         <TextField
           id="r-first"
@@ -131,14 +131,6 @@ export function RegisterPage() {
           registration={form.register('lastName')}
           error={errors.lastName}
           hint={t('Латинскими буквами, например Müller')}
-        />
-        <TextField
-          id="r-address"
-          label={t('Адрес проживания')}
-          autoComplete="street-address"
-          registration={form.register('address')}
-          error={errors.address}
-          hint={t('Улица, дом, индекс, город')}
         />
         <EmailField id="r-email" label="E-mail" registration={form.register('email')} error={errors.email} />
         <PasswordField

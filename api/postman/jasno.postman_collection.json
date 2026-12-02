@@ -6819,6 +6819,133 @@
           ]
         }
       ]
+    },
+    {
+      "name": "19 Регистрация без адреса (KORR 02.12)",
+      "item": [
+        {
+          "name": "POST /auth/register: без адреса",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{noAddressEmail}}\",\n  \"password\": \"postman-Passwort-123\",\n  \"consent\": true,\n  \"aiConsent\": true,\n  \"firstName\": \"Anna\",\n  \"lastName\": \"Muster\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('noAddressEmail', `postman-noaddr-${Date.now()}@example.org`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 201: адрес при регистрации не нужен', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('noAddressToken', pm.response.json().sessionToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /cabinet: в профиле нет адреса",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{noAddressToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cabinet",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cabinet"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 200', () => pm.response.to.have.status(200));",
+                  "pm.test('адреса нет', () => pm.expect(pm.response.json().profile).to.not.have.property('address'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /cabinet: адрес по частям перед первым черновиком",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{noAddressToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cabinet",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cabinet"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"profile\": { \"street\": \"Musterstr. 1\", \"postalCode\": \"10115\", \"city\": \"Berlin\" }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('статус 200', () => pm.response.to.have.status(200));",
+                  "pm.test('строка адреса собрана', () => pm.expect(pm.response.json().profile.address).to.eql('Musterstr. 1, 10115 Berlin'));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "Адрес при регистрации необязателен; без адреса POST /cases/:id/draft отвечает 409 ADDRESS_REQUIRED (проверяет api/test/drafts.e2e-spec.ts)."
     }
   ],
   "variable": [

@@ -18,6 +18,7 @@ const MESSAGES: Record<string, string> = {
   INVALID_CREDENTIALS: t('Неверный e-mail или пароль'),
   NOT_FOUND: t('Не найдено'),
   EMAIL_TAKEN: t('Этот e-mail уже зарегистрирован'),
+  ADDRESS_REQUIRED: t('Для черновика нужен ваш адрес: он стоит в шапке письма'),
   NO_CONFIRMED_CLAIMS: t('Сначала подтвердите факты письма'),
   FILE_TOO_LARGE: t('Файл слишком большой'),
   NO_FILE: t('Выберите файл письма: PDF, JPG или PNG'),

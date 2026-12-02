@@ -8,7 +8,7 @@ import { createUser, letters } from './helpers';
 
 const noHScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test('главная 390 px: новый заголовок, одна кнопка и бейджи в первом экране, тарифы сразу после', async ({ page }) => {
+test('главная 390 px: новый заголовок, одна кнопка и бейджи в первом экране, порядок блоков', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 812 });
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Объясним по-русски за 1 минуту');
@@ -23,15 +23,34 @@ test('главная 390 px: новый заголовок, одна кнопк�
   await page.getByRole('button', { name: 'Понятно' }).click();
   await expect(page.getByTestId('hero-badges')).toBeInViewport();
 
-  // порядок: первый экран → тарифы → 3 шага; вторая кнопка и подсказка о сроке в блоке тарифов
-  const prices = (await page.getByTestId('prices').boundingBox())!;
-  const how = (await page.locator('#how').boundingBox())!;
-  expect(prices.y).toBeLessThan(how.y);
-  await expect(page.getByTestId('prices').getByTestId('start-now')).toBeVisible();
-  await expect(page.getByTestId('prices')).toContainText('У большинства писем срок 14 дней или 1 месяц');
+  // KORR 02.12 (#202): первый экран → примеры → 3 шага → безопасность → тарифы → «Начать сейчас» → блог → сложный случай
+  const y = async (sel: string) => (await page.locator(sel).boundingBox())!.y;
+  const order = [
+    '[data-testid="examples"]',
+    '#how',
+    '[data-testid="security"]',
+    '[data-testid="prices"]',
+    '[data-testid="start-cta"]',
+    '[data-testid="consult"]',
+  ];
+  for (let i = 1; i < order.length; i++) expect(await y(order[i]), order[i]).toBeGreaterThan(await y(order[i - 1]));
+  const startCta = page.getByTestId('start-cta');
+  await expect(startCta.getByRole('heading', { name: 'У большинства писем срок 14 дней или 1 месяц.', exact: true })).toBeVisible();
+  // KORR 02.12-3: «Узнайте свой сейчас» — текст кнопки, у кнопки мягкое коралловое кольцо, у кнопки в первом экране — бегущая линия
+  await expect(startCta.getByRole('link', { name: 'Узнайте свой сейчас' })).toHaveClass(/btn--pulse/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.getByTestId('start-now').first()).toHaveClass(/btn--shine.*is-visible/);
+  // кнопка посередине блока
+  const box = (await startCta.boundingBox())!;
+  const btn = (await startCta.getByTestId('start-now').boundingBox())!;
+  expect(Math.abs(btn.x + btn.width / 2 - (box.x + box.width / 2))).toBeLessThan(3);
+  expect(btn.height).toBeGreaterThanOrEqual(64); // крупнее обычной кнопки (52 px)
   await expect(page.getByTestId('start-now')).toHaveCount(2);
 
-  await expect(page.getByRole('heading', { name: 'Прочитайте объяснение по-русски' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Прочитайте объяснение на русском' })).toBeVisible();
+  await expect(page.getByText('Ja!sno объяснит, о чём письмо, что сделать и до какого числа.')).toBeVisible();
+  await expect(page.getByTestId('security')).toContainText('ИИ — только с вашего согласия');
+  await expect(page.getByTestId('consult-soon')).toContainText('Помощь адвоката на вашем языке');
   await expect(page.getByRole('heading', { name: 'Получите готовый ответ на немецком' })).toBeVisible();
   await expect(page.getByText('Черновик ответа готов, срок сохранён в календаре.')).toBeVisible();
   await expect(page.getByTestId('security')).toContainText('Письма зашифрованы: без вашего ключа их никто не прочитает.');

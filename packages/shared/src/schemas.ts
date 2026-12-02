@@ -106,7 +106,8 @@ export const RegisterSchema = z.object({
   password: NewPasswordSchema,
   firstName: FirstNameSchema,
   lastName: LastNameSchema,
-  address: AddressSchema,
+  /** KORR 02.12 (#202): адрес при регистрации не спрашиваем — он нужен только для черновика ответа. */
+  address: AddressSchema.optional(),
   consent: z.literal(true, {
     error: 'Нужно согласие на обработку данных',
   }),
@@ -182,12 +183,15 @@ export const ProfileNumberSchema = z
   })
   .strict();
 
-/** Профиль целиком: имя, фамилия и адрес обязательны всегда. */
+/**
+ * Профиль целиком: имя и фамилия обязательны всегда.
+ * KORR 02.12 (#202): адреса может не быть до первого черновика; черновик без адреса — 409 ADDRESS_REQUIRED.
+ */
 export const ProfileSchema = z
   .object({
     firstName: FirstNameSchema,
     lastName: LastNameSchema,
-    address: AddressSchema,
+    address: AddressSchema.optional(),
     street: StreetSchema.optional(),
     postalCode: PostalCodeSchema.optional(),
     city: CitySchema.optional(),

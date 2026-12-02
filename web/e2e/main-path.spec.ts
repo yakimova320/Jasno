@@ -104,9 +104,19 @@ test('основной путь: от регистрации до скопиро
   await page.getByRole('link', { name: /Подготовить ответ/ }).click();
   await page.getByRole('button', { name: /Задать вопрос ведомству/ }).click();
   await page.getByTestId('question').first().locator('input').check();
+  // KORR 02.12 (#202): адреса при регистрации не было — его спрашивают здесь, кнопка до этого недоступна
+  const addressCard = page.getByTestId('sender-address');
+  await expect(addressCard).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Собрать черновик' })).toBeDisabled();
+  await addressCard.getByLabel('Улица и номер дома').fill('Musterstr. 1');
+  await addressCard.getByLabel('Индекс').fill('10115');
+  await addressCard.getByLabel('Город').fill('Berlin');
+  await addressCard.getByRole('button', { name: 'Сохранить адрес' }).click();
+  await expect(addressCard).toHaveCount(0);
   await page.getByRole('button', { name: 'Собрать черновик' }).click();
   await expect(page).toHaveURL(/\/answer\/draft\?/, { timeout: 30_000 });
   const german = (await page.getByTestId('german-text').textContent())!;
+  expect(german).toContain('Musterstr. 1');
   expect(german).toContain('Sehr geehrte Damen und Herren');
   expect(german).toContain('Mit freundlichen Grüßen');
 

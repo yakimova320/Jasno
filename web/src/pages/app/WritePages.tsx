@@ -11,6 +11,7 @@ import { applyServerError } from '../../forms/serverErrors';
 import { formatDate } from '../../lib/dates';
 import { useCabinetQuery, useCreateOutgoingMutation, useTemplatesQuery } from '../../store/api';
 import { DraftError } from './AnswerPages';
+import { SenderAddressCard } from '../../components/SenderAddress';
 import { t, tMsg } from '../../i18n';
 
 /*
@@ -126,7 +127,7 @@ function WriteForm({ tpl }: { tpl: OutgoingTemplate }) {
       const fieldErrors = Object.keys((err as { details?: { fields?: object } })?.details?.fields ?? {});
       if (fieldErrors.some((k) => k.startsWith('recipient.'))) await go('recipient');
       else if (fieldErrors.length) await go('details');
-      if (errorCode(err) === 'DRAFT_VERIFICATION_FAILED' || errorCode(err) === 'PROFILE_INCOMPLETE') setError(err);
+      if (['DRAFT_VERIFICATION_FAILED', 'PROFILE_INCOMPLETE', 'ADDRESS_REQUIRED'].includes(errorCode(err) ?? '')) setError(err);
       else setFormError(message);
     } finally {
       sending.current = false;
@@ -238,11 +239,15 @@ function WriteForm({ tpl }: { tpl: OutgoingTemplate }) {
           </div>
           <FormError message={formError} />
           {error ? <DraftError error={error} caseId="" /> : null}
-          <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-            <SubmitButton submitting={creating.isLoading} busyText={t('Собираем письмо…')}>
-              {t('Всё верно, собрать письмо')}
-            </SubmitButton>
-          </form>
+          {/* KORR 02.12 (#202): без адреса отправителя письмо не собрать — сначала адрес */}
+          <SenderAddressCard />
+          {profile?.address && (
+            <form noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+              <SubmitButton submitting={creating.isLoading} busyText={t('Собираем письмо…')}>
+                {t('Всё верно, собрать письмо')}
+              </SubmitButton>
+            </form>
+          )}
         </>
       )}
     </>

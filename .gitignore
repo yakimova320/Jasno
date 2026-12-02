@@ -89,3 +89,6 @@ backup/
 
 # DB01-S: сертификаты внешней базы (Supabase), не в git
 api/certs/
+
+# Local reports and exports, not part of the repo
+output/

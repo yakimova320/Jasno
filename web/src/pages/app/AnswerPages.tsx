@@ -20,6 +20,7 @@ import {
   useTemplatesQuery,
 } from '../../store/api';
 import { getLang, t, tMsg } from '../../i18n';
+import { SenderAddressCard, useHasSenderAddress } from '../../components/SenderAddress';
 
 /*
  * Ответ ведомству (F04, B12): вид ответа → детали → черновик (копировать, править с проверкой) → «Я отправил(а)».
@@ -152,7 +153,7 @@ export function DraftError({ error, caseId, letterId }: { error: unknown; caseId
   const link =
     code === 'NO_CONFIRMED_CLAIMS' && letterId
       ? { to: `/app/letters/${letterId}/check`, text: t('Проверить факты') }
-      : code === 'PROFILE_INCOMPLETE'
+      : code === 'PROFILE_INCOMPLETE' || code === 'ADDRESS_REQUIRED'
         ? { to: '/app/profile', text: t('Открыть профиль') }
         : code === 'NOT_FOUND'
           ? { to: `/app/cases/${caseId}`, text: t('К делу') }
@@ -198,6 +199,8 @@ export function AnswerDetailsPage({ caseId }: { caseId: string }) {
   const [reason, setReason] = useState<ExtensionReason | null>(params.reason);
   const [deadline, setDeadline] = useState<string | null>(params.deadlineClaimId);
   const [error, setError] = useState<unknown>(null);
+  // KORR 02.12 (#202): адрес отправителя спрашиваем здесь, перед первым черновиком
+  const hasAddress = useHasSenderAddress();
 
   if (!letterId) return <Navigate to={`/app/cases/${caseId}/answer`} replace />;
   if (q.isLoading) return <Loading />;
@@ -311,8 +314,9 @@ export function AnswerDetailsPage({ caseId }: { caseId: string }) {
       {kind === 'STATUS_REQUEST' && kindAvailable && (
         <div className="alert alert--info">{t('Подходит, если вы уже ответили или отправили документы, а ведомство долго молчит.')}</div>
       )}
+      <SenderAddressCard />
       {error ? <DraftError error={error} caseId={caseId} letterId={letterId} /> : null}
-      <button type="button" className="btn btn--primary" disabled={!ready || creating.isLoading} onClick={() => void submit()}>
+      <button type="button" className="btn btn--primary" disabled={!ready || hasAddress === false || creating.isLoading} onClick={() => void submit()}>
         {creating.isLoading ? t('Собираем черновик…') : t('Собрать черновик')}
       </button>
     </>

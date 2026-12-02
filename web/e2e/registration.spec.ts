@@ -26,7 +26,6 @@ async function register(page: Page, firstName: string, lastName: string) {
     email,
     firstName,
     lastName,
-    address: `${lastName}weg 5, 10115 Berlin`,
     aiConsent: true,
   });
   await page.getByRole('button', { name: 'Зарегистрироваться' }).click();
@@ -65,8 +64,7 @@ test('новый аккаунт: данные сохранены серверо�
   expect((await cabinet.json()).profile).toEqual({
     firstName: a.firstName,
     lastName: 'O’Neill',
-    address: 'O’Neillweg 5, 10115 Berlin',
-  });
+  }); // KORR 02.12 (#202): адрес при регистрации не спрашивается
   const inbox = await request.get(`${API_URL}/letters`, {
     headers: { Authorization: `Bearer ${a.token}` },
   });

@@ -6,6 +6,8 @@ import {
   createMemoryRouter,
   Navigate,
   Outlet,
+  useLocation,
+  useNavigationType,
   useParams,
   type RouteObject,
 } from 'react-router';
@@ -167,12 +169,26 @@ function RouteScreen({ route }: { route: Route }) {
   );
 }
 
+/**
+ * KORR 02.12-3: новая страница открывается сверху. Якорь (#…) страницы прокручивают сами,
+ * «назад» (POP) оставляем браузеру.
+ */
+function ScrollToTop() {
+  const { pathname, search, hash } = useLocation();
+  const type = useNavigationType();
+  useEffect(() => {
+    if (!hash && type !== 'POP') window.scrollTo(0, 0);
+  }, [pathname, search, hash, type]);
+  return null;
+}
+
 /** Общая оболочка всех маршрутов: остаётся на месте при переходах, поэтому состояние сценария не теряется. */
 function Root() {
   return (
     <FlowProvider>
       <MockBanner />
       <StorageNotice />
+      <ScrollToTop />
       <Outlet />
     </FlowProvider>
   );

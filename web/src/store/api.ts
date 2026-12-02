@@ -96,7 +96,7 @@ export const api = createApi({
         language?: 'ru' | 'uk' | 'de';
         firstName: string;
         lastName: string;
-        address: string;
+        address?: string;
       }
     >({
       queryFn: async (body, _api, _x, base) => {

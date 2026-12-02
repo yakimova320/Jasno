@@ -118,7 +118,12 @@ export class DraftsService {
       }),
     );
     const parsed = ProfileSchema.safeParse(await openProfile(this.vault, cabinetId, nowProfile));
-    if (!parsed.success || sourcesVersion(nowClaims as ConfirmedClaim[], parsed.data) !== version)
+    // адрес убрали из профиля во время сборки — это тоже изменение источников
+    if (
+      !parsed.success ||
+      !parsed.data.address ||
+      sourcesVersion(nowClaims as ConfirmedClaim[], { ...parsed.data, address: parsed.data.address }) !== version
+    )
       throw new ApiError('DRAFT_SOURCES_CHANGED');
   }
 
@@ -745,7 +750,9 @@ export class DraftsService {
     });
     const parsed = ProfileSchema.safeParse(await openProfile(this.vault, cabinetId, cabinet));
     if (!parsed.success) throw new ApiError('PROFILE_INCOMPLETE');
-    return parsed.data;
+    const { address } = parsed.data;
+    if (!address) throw new ApiError('ADDRESS_REQUIRED');
+    return { ...parsed.data, address };
   }
 }
 
