@@ -40,7 +40,7 @@
 | Дело | Письмо | Что показать |
 |---|---|---|
 | Jobcenter Musterstadt, JC-2026-1001 | `01_jobcenter_request.pdf` | просьба прислать выписки, срок 30.11.2026 |
-| Bürgeramt Beispielhausen | `04_buergeramt.pdf` | требование и срок 02.12.2026 |
+| Bürgeramt Beispielhausen | `04_buergeramt.pdf` | требование и срок 02.01.2027 |
 | Finanzamt Beispielhausen | `12_past_deadline.pdf` | срок 01.10.2026 — **просрочен** |
 
 Все факты подтверждены, у каждого письма готово объяснение.

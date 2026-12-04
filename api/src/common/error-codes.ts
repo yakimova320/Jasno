@@ -42,6 +42,10 @@ export const ERROR_CODES = {
     status: 409,
     message: 'Письмо уже в деле. Выберите дело из списка, чтобы перенести его',
   },
+  DUPLICATE_LETTER: {
+    status: 409,
+    message: 'Такое письмо уже в деле',
+  },
   CLAIMS_CHANGED: {
     status: 409,
     message:

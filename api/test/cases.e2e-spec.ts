@@ -142,7 +142,7 @@ describe('Дела (e2e, B07)', () => {
     await http()
       .post(`/letters/${second.letter.id}/assign`)
       .set(auth())
-      .send({ caseId })
+      .send({ caseId, force: true }) // тот же файл дважды: проверка дубликата здесь не предмет теста
       .expect(200);
     const row = await db.letter.findUniqueOrThrow({
       where: { id: second.letter.id },
