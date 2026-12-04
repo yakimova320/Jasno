@@ -958,5 +958,10 @@
   "после получения письма": "nach Erhalt des Briefs",
   "с 01.12.2026 по 31.05.2027": "vom 01.12.2026 bis 31.05.2027",
   "У большинства писем срок 14 дней или 1 месяц.": "Die meisten Briefe haben eine Frist von 14 Tagen oder 1 Monat.",
-  "Узнайте свой сейчас": "Finden Sie Ihre heraus"
+  "Узнайте свой сейчас": "Finden Sie Ihre heraus",
+  "Такое письмо уже в деле": "Dieser Brief liegt schon im Vorgang",
+  "Ничего не сохранено. Добавить его ещё раз или оставить как есть?": "Nichts wurde gespeichert. Noch einmal hinzufügen oder so lassen?",
+  "Строка из письма": "Zeile aus dem Brief",
+  "Не добавлять": "Nicht hinzufügen",
+  "Всё равно добавить": "Trotzdem hinzufügen"
 }

@@ -1,0 +1,141 @@
+{
+  "at": "2026-12-04T18:28:36.886Z",
+  "label": "after",
+  "provider": "demo",
+  "model": "demo",
+  "modelCalls": 14,
+  "passed": 5,
+  "total": 5,
+  "chains": [
+    {
+      "id": "01_same_file_twice",
+      "title": "Письмо 01 и тот же файл второй раз",
+      "expectedDecision": "DUPLICATE",
+      "expectedState": {
+        "cases": 1,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "DUPLICATE",
+      "by": "HASH",
+      "quote": "Aktenzeichen: JC-2026-1001",
+      "reason": "Текст этого письма совпадает с письмом, которое уже лежит в деле.",
+      "state": {
+        "cases": 1,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    },
+    {
+      "id": "02_same_letter_reflowed",
+      "title": "Письмо 01 и то же письмо с другими переносами и пробелами (другой скан)",
+      "expectedDecision": "DUPLICATE",
+      "expectedState": {
+        "cases": 1,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "DUPLICATE",
+      "by": "HASH",
+      "quote": "Aktenzeichen: JC-2026-1001",
+      "reason": "Текст этого письма совпадает с письмом, которое уже лежит в деле.",
+      "state": {
+        "cases": 1,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    },
+    {
+      "id": "03_repeat_new_deadline",
+      "title": "Письмо 01, затем повтор 02 с новым сроком",
+      "expectedDecision": "CONTINUATION",
+      "expectedState": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-12-07"
+        ]
+      },
+      "decision": "CONTINUATION",
+      "by": "MODEL",
+      "quote": "Aktenzeichen: JC-2026-1001",
+      "reason": "В письме есть новая дата 26.11.2026, оно продолжает дело.",
+      "state": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-12-07"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    },
+    {
+      "id": "04_receipt_confirmation",
+      "title": "Письмо 01, затем подтверждение получения 03",
+      "expectedDecision": "CONTINUATION",
+      "expectedState": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "CONTINUATION",
+      "by": "MODEL",
+      "quote": "Aktenzeichen: JC-2026-1001",
+      "reason": "В письме есть новая дата 10.11.2026, оно продолжает дело.",
+      "state": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    },
+    {
+      "id": "05_other_case_number",
+      "title": "Письмо 01, затем письмо 13 с другим номером дела",
+      "expectedDecision": "NEW_CASE",
+      "expectedState": {
+        "cases": 2,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "NEW_CASE",
+      "by": "CASE_NUMBER",
+      "quote": "Aktenzeichen: JC-2026-9000",
+      "reason": "Номер дела в письме другой, это другое дело.",
+      "state": {
+        "cases": 2,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    }
+  ]
+}

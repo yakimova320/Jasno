@@ -30,7 +30,7 @@ Ihre Sachbearbeitung`;
 const LETTER_04 = LETTER_01.replace('Jobcenter Musterstadt', 'Bürgeramt Beispielhausen')
   .replace('JC-2026-1001', 'BA-2026-2042')
   .replace('Bitte reichen Sie die Kontoauszüge für September ein.', 'Bitte legen Sie den Mietvertrag vor.')
-  .replace('30.11.2026', '02.12.2026');
+  .replace('30.11.2026', '02.01.2027');
 
 const LETTER_06 = LETTER_01.replace('Jobcenter Musterstadt', 'Finanzamt Beispielhausen')
   .replace('JC-2026-1001', 'FA-2026-5010')
@@ -55,7 +55,7 @@ const claims04: Claim[] = [
   claim('c04-auth', 'AUTHORITY', 'Bürgeramt Beispielhausen', 'Письмо от Bürgeramt Beispielhausen', 'Bürgeramt Beispielhausen'),
   claim('c04-num', 'CASE_NUMBER', 'BA-2026-2042', 'Номер дела BA-2026-2042', 'Aktenzeichen: BA-2026-2042'),
   claim('c04-req', 'REQUIREMENT', 'Mietvertrag', 'Показать договор аренды', 'Bitte legen Sie den Mietvertrag vor.'),
-  claim('c04-dl', 'DEADLINE', '2026-12-02', 'Ответить до 02.12.2026', 'Bitte antworten Sie bis zum 02.12.2026.'),
+  claim('c04-dl', 'DEADLINE', '2027-01-02', 'Ответить до 02.01.2027', 'Bitte antworten Sie bis zum 02.01.2027.'),
 ];
 
 const claims06: Claim[] = [
@@ -99,7 +99,7 @@ const letter = (id: string, caseId: string | null, rawText: string, claims: Clai
 });
 
 const letter01 = letter('l-01', 'case-jc', LETTER_01, claims01, [deadline('d-01', 'c01-dl', '2026-11-30', 'DOCUMENTS')], explanation01);
-const letter04 = letter('l-04', 'case-ba', LETTER_04, claims04, [deadline('d-04', 'c04-dl', '2026-12-02', 'DOCUMENTS')], null);
+const letter04 = letter('l-04', 'case-ba', LETTER_04, claims04, [deadline('d-04', 'c04-dl', '2027-01-02', 'DOCUMENTS')], null);
 const letter06 = letter('l-06', 'case-fa', LETTER_06, claims06, [], null);
 
 export const DRAFT_01: Draft = {

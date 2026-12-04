@@ -866,13 +866,20 @@ function AssignBlock({
   const [choice, setChoice] = useState<string>(suggestions[0]?.caseId ?? 'new');
   const [title, setTitle] = useState(suggestedTitle ?? '');
   const [askPending, setAskPending] = useState(false);
+  // «Такое письмо уже в деле»: ничего не сохранено, человек выбирает «Не добавлять» (по умолчанию) или «Всё равно добавить»
+  const [duplicate, setDuplicate] = useState<{ quote: string | null } | null>(null);
 
-  async function assign() {
+  async function assign(force = false) {
     try {
-      const target = choice === 'new' ? { newCase: title.trim() ? { title: title.trim() } : {} } : { caseId: choice };
+      const target = choice === 'new' ? { newCase: title.trim() ? { title: title.trim() } : {} } : { caseId: choice, ...(force ? { force: true } : {}) };
       await assignLetter({ id: letterId, target }).unwrap();
       await navigate('/app', { replace: true, flushSync: true });
     } catch (err) {
+      if (isApiError(err) && err.code === 'DUPLICATE_LETTER') {
+        const quote = (err.details as { quote?: string | null } | undefined)?.quote ?? null;
+        setDuplicate({ quote });
+        return;
+      }
       onError(errorText(err));
     }
   }
@@ -911,7 +918,25 @@ function AssignBlock({
           />
         </div>
       )}
-      {askPending && pending > 0 ? (
+      {duplicate ? (
+        <div className="alert alert--warn stack-s" role="alertdialog" aria-label={t('Такое письмо уже в деле')}>
+          <strong>{t('Такое письмо уже в деле')}</strong>
+          <span>{t('Ничего не сохранено. Добавить его ещё раз или оставить как есть?')}</span>
+          {duplicate.quote ? (
+            <span className="small text-2">
+              {t('Строка из письма')}: «{duplicate.quote}»
+            </span>
+          ) : null}
+          <div className="row wrap">
+            <button type="button" className="btn btn--primary btn--small" autoFocus onClick={() => setDuplicate(null)}>
+              {t('Не добавлять')}
+            </button>
+            <button type="button" className="btn btn--secondary btn--small" disabled={assigning.isLoading} onClick={() => void assign(true)}>
+              {t('Всё равно добавить')}
+            </button>
+          </div>
+        </div>
+      ) : askPending && pending > 0 ? (
         <div className="alert alert--warn stack-s" role="alertdialog" aria-label={t('Несохранённые решения перед делом')}>
           <span>{t('Есть несохранённые решения (')}{pending}{t('). Сохранить их перед тем, как положить письмо в дело?')}</span>
           <div className="row wrap">

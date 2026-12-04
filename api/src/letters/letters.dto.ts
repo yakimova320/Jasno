@@ -121,7 +121,13 @@ export type LetterFileQuery = z.infer<typeof LetterFileQuerySchema>;
 
 /** В дело: существующее дело или новое (название необязательно). */
 export const AssignLetterSchema = z.union([
-  z.object({ caseId: z.string().min(1).max(64) }).strict(),
+  z
+    .object({
+      caseId: z.string().min(1).max(64),
+      /** «Всё равно добавить»: пропустить проверку «такое письмо уже в деле» */
+      force: z.boolean().optional(),
+    })
+    .strict(),
   z
     .object({
       newCase: z
@@ -131,6 +137,12 @@ export const AssignLetterSchema = z.union([
     .strict(),
 ]);
 export type AssignLetterInput = z.infer<typeof AssignLetterSchema>;
+
+/** Хакатон 04.12: проверка «письмо уже в деле» до добавления, без сохранения. */
+export const CheckLetterSchema = z
+  .object({ caseId: z.string().min(1).max(64) })
+  .strict();
+export type CheckLetterInput = z.infer<typeof CheckLetterSchema>;
 
 /** Поправка 8 (23.11): новое название письма. */
 export const RenameLetterSchema = z

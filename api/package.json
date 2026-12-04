@@ -19,6 +19,7 @@
     "db:seed": "tsc -p tsconfig.build.json && node dist/scripts/seed.js",
     "db:wipe-accounts": "tsc -p tsconfig.build.json && node dist/scripts/wipe-accounts.js",
     "eval": "tsc -p tsconfig.build.json && node dist/scripts/eval.js",
+    "eval:chains": "tsc -p tsconfig.build.json && node dist/scripts/eval-chains.js",
     "storage:upload-local": "tsc -p tsconfig.build.json && node dist/scripts/storage-upload-local.js"
   },
   "dependencies": {
@@ -32,6 +33,7 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "bcryptjs": "^3.0.3",
+    "langsmith": "^0.14.3",
     "multer": "^2.5.0",
     "nodemailer": "10.3.0",
     "pdf-lib": "^1.17.1",

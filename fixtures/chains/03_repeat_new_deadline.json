@@ -1,0 +1,7 @@
+{
+  "id": "03_repeat_new_deadline",
+  "title": "Письмо 01, затем повтор 02 с новым сроком",
+  "letters": [{ "id": "01_jobcenter_request" }, { "id": "02_jobcenter_repeat" }],
+  "expectedDecision": "CONTINUATION",
+  "expectedCaseState": { "cases": 1, "letters": 2, "activeDeadlines": ["2026-12-07"] }
+}

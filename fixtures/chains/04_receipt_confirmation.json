@@ -1,0 +1,8 @@
+{
+  "id": "04_receipt_confirmation",
+  "title": "Письмо 01, затем подтверждение получения 03",
+  "letters": [{ "id": "01_jobcenter_request" }, { "id": "03_jobcenter_receipt" }],
+  "expectedDecision": "CONTINUATION",
+  "expectedCaseState": { "cases": 1, "letters": 2, "activeDeadlines": ["2026-11-30"] },
+  "note": "Согласовано 04.12: срок 30.11 остаётся открытым, пока человек не отметит его выполненным. Автоматического закрытия задач в stage.ts нет."
+}

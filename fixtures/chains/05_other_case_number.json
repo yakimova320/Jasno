@@ -1,0 +1,7 @@
+{
+  "id": "05_other_case_number",
+  "title": "Письмо 01, затем письмо 13 с другим номером дела",
+  "letters": [{ "id": "01_jobcenter_request" }, { "id": "13_other_case" }],
+  "expectedDecision": "NEW_CASE",
+  "expectedCaseState": { "cases": 2, "letters": 1, "activeDeadlines": ["2026-11-30"] }
+}
