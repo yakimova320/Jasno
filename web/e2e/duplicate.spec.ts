@@ -13,7 +13,8 @@ const dir = (name: string) => resolve(import.meta.dirname, '..', '..', 'fixtures
 
 /** Загрузить письмо через сайт, подтвердить все факты и сохранить: страница проверки со списком дел. */
 async function readLetter(page: Page, file: string) {
-  await page.getByRole('link', { name: 'Сфотографировать письмо' }).click();
+  // в кабинете с делами ссылка называется «Новое письмо» (в пустом — «Сфотографировать письмо»): ищем по адресу
+  await page.locator('a[href="/app/scan"]:visible').first().click();
   await page.getByTestId('file-input').setInputFiles(dir(file));
   await page.getByRole('button', { name: 'Готово, читать письмо' }).click();
   await expect(page).toHaveURL(/\/check$/, { timeout: 30_000 });
