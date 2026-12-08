@@ -1,0 +1,7 @@
+{
+  "id": "02_same_letter_reflowed",
+  "title": "Письмо 01 и то же письмо с другими переносами и пробелами (другой скан)",
+  "letters": [{ "id": "01_jobcenter_request" }, { "id": "01_jobcenter_request", "edit": "reflow" }],
+  "expectedDecision": "DUPLICATE",
+  "expectedCaseState": { "cases": 1, "letters": 1, "activeDeadlines": ["2026-11-30"] }
+}

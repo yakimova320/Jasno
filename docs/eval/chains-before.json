@@ -1,0 +1,141 @@
+{
+  "at": "2026-12-04T17:52:06.536Z",
+  "label": "before",
+  "provider": "demo",
+  "model": "demo",
+  "modelCalls": 10,
+  "passed": 3,
+  "total": 5,
+  "chains": [
+    {
+      "id": "01_same_file_twice",
+      "title": "Письмо 01 и тот же файл второй раз",
+      "expectedDecision": "DUPLICATE",
+      "expectedState": {
+        "cases": 1,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "CONTINUATION",
+      "by": "LEGACY",
+      "quote": null,
+      "reason": "Проверки дубликатов нет: решение по подсказке дела (совпал номер дела).",
+      "state": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": false,
+      "stateOk": false,
+      "ok": false
+    },
+    {
+      "id": "02_same_letter_reflowed",
+      "title": "Письмо 01 и то же письмо с другими переносами и пробелами (другой скан)",
+      "expectedDecision": "DUPLICATE",
+      "expectedState": {
+        "cases": 1,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "CONTINUATION",
+      "by": "LEGACY",
+      "quote": null,
+      "reason": "Проверки дубликатов нет: решение по подсказке дела (совпал номер дела).",
+      "state": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": false,
+      "stateOk": false,
+      "ok": false
+    },
+    {
+      "id": "03_repeat_new_deadline",
+      "title": "Письмо 01, затем повтор 02 с новым сроком",
+      "expectedDecision": "CONTINUATION",
+      "expectedState": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-12-07"
+        ]
+      },
+      "decision": "CONTINUATION",
+      "by": "LEGACY",
+      "quote": null,
+      "reason": "Проверки дубликатов нет: решение по подсказке дела (совпал номер дела).",
+      "state": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-12-07"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    },
+    {
+      "id": "04_receipt_confirmation",
+      "title": "Письмо 01, затем подтверждение получения 03",
+      "expectedDecision": "CONTINUATION",
+      "expectedState": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "CONTINUATION",
+      "by": "LEGACY",
+      "quote": null,
+      "reason": "Проверки дубликатов нет: решение по подсказке дела (совпал номер дела).",
+      "state": {
+        "cases": 1,
+        "letters": 2,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    },
+    {
+      "id": "05_other_case_number",
+      "title": "Письмо 01, затем письмо 13 с другим номером дела",
+      "expectedDecision": "NEW_CASE",
+      "expectedState": {
+        "cases": 2,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decision": "NEW_CASE",
+      "by": "LEGACY",
+      "quote": null,
+      "reason": "Проверки дубликатов нет: решение по подсказке дела (совпал номер дела).",
+      "state": {
+        "cases": 2,
+        "letters": 1,
+        "activeDeadlines": [
+          "2026-11-30"
+        ]
+      },
+      "decisionOk": true,
+      "stateOk": true,
+      "ok": true
+    }
+  ]
+}

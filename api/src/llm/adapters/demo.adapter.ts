@@ -10,6 +10,7 @@ import {
 } from '../llm.types.js';
 import { demoArchive, demoArchiveQuery } from './demo-archive.js';
 import { FIXTURES_DIR, expectedRequest, extractFromExpected, findExpectedLetter } from './demo-expected.js';
+import { demoCompare } from './demo-compare.js';
 
 /**
  * Режим без настоящей модели: простые правила, без сети.
@@ -41,6 +42,7 @@ export class DemoAdapter implements LlmAdapter {
         ? { ...base, title, summary, pageSenders: demoPageSenders(v.letterText ?? '') }
         : { ...base, title, summary };
     },
+    compare: (v) => demoCompare(v.newLetter ?? '', v.caseLetters ?? ''),
     translate: (v) => demoTranslate(v.letterText ?? '', demoLang(v.lang)),
     chat: (v) => demoChat(v.question ?? '', v.faq ?? '', demoLang(v.lang)),
     archive: (v) => demoArchive(v.question ?? '', v.fragments ?? '', demoLang(v.lang)),

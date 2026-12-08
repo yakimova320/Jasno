@@ -575,7 +575,8 @@ export const api = createApi({
       { caseId: string; changed: boolean },
       {
         id: string;
-        target: { caseId: string } | { newCase: { title?: string } };
+        // force: «Всё равно добавить» после предупреждения «Такое письмо уже в деле»
+        target: { caseId: string; force?: boolean } | { newCase: { title?: string } };
       }
     >({
       queryFn: async ({ id, target }, _api, _x, base) => {

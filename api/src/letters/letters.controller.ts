@@ -40,6 +40,8 @@ import { IpLimit } from '../common/ip-limits.js';
 import { ZodPipe } from '../common/zod.pipe.js';
 import {
   AssignLetterSchema,
+  CheckLetterSchema,
+  type CheckLetterInput,
   type AssignLetterInput,
   ConfirmClaimsSchema,
   CorrectClaimSchema,
@@ -59,6 +61,7 @@ import {
 import { ExplainService, type ExplainResponse } from './explain.service.js';
 import { LettersService } from './letters.service.js';
 import { TranslateService } from './translate.service.js';
+import type { LetterCheck } from './duplicate-check.js';
 import { z } from 'zod';
 import { LanguageSchema } from '@jasno/shared';
 import type { Language } from '../common/language.js';
@@ -373,21 +376,62 @@ export class LettersController {
     schema: {
       examples: {
         existing: { value: { caseId: 'cm0case1' } },
+        forced: { value: { caseId: 'cm0case1', force: true } },
         fresh: { value: { newCase: {} } },
       },
     },
   })
   @ApiOkResponse({ schema: { example: { caseId: 'cm0case1', changed: true } } })
   @ApiNotFoundResponse(NOT_FOUND)
-  @ApiConflictResponse(
-    err('CASE_CLOSED', 'Дело завершено. Откройте его снова или создайте новое'),
-  )
+  @ApiConflictResponse({
+    description:
+      'CASE_CLOSED (дело завершено) или DUPLICATE_LETTER: такое письмо уже в деле, ничего не сохранено; details: { duplicateLetterId, quote, reason, by }. ' +
+      'Повтор с { caseId, force: true } добавляет письмо всё равно',
+    ...err('DUPLICATE_LETTER', 'Такое письмо уже в деле', {
+      duplicateLetterId: 'cm0letter1',
+      quote: 'Aktenzeichen: JC-2026-1001',
+      reason: 'Текст этого письма совпадает с письмом, которое уже лежит в деле.',
+      by: 'HASH',
+    }),
+  })
   assign(
     @CurrentAuth() auth: AuthContext,
     @Param('id') id: string,
     @Body(new ZodPipe(AssignLetterSchema)) body: AssignLetterInput,
-  ): Promise<{ caseId: string; changed: boolean }> {
+  ): Promise<{ caseId: string; changed: boolean; check?: LetterCheck }> {
     return this.letters.assign(auth.cabinetId, id, body);
+  }
+
+  @Post(':id/check')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Проверить письмо перед добавлением в дело: дубликат, продолжение или другое дело',
+    description:
+      'Ничего не сохраняет. DUPLICATE: хэш нормализованного текста совпал с письмом дела, модель не вызывается. ' +
+      'Другой номер дела: NEW_CASE без модели. Тот же номер: один вызов модели (compare.v1), цитата из нового письма. ' +
+      'check: null — проверить нечего (дело пустое, нет номеров, нет согласия на ИИ или сбой модели).',
+  })
+  @ApiBody({ schema: { example: { caseId: 'cm0case1' } } })
+  @ApiOkResponse({
+    schema: {
+      example: {
+        check: {
+          decision: 'DUPLICATE',
+          quote: 'Aktenzeichen: JC-2026-1001',
+          reason: 'Текст этого письма совпадает с письмом, которое уже лежит в деле.',
+          duplicateOfLetterId: 'cm0letter1',
+          by: 'HASH',
+        },
+      },
+    },
+  })
+  @ApiNotFoundResponse(NOT_FOUND)
+  async check(
+    @CurrentAuth() auth: AuthContext,
+    @Param('id') id: string,
+    @Body(new ZodPipe(CheckLetterSchema)) body: CheckLetterInput,
+  ): Promise<{ check: LetterCheck | null }> {
+    return { check: await this.letters.checkAgainstCase(auth.cabinetId, id, body.caseId) };
   }
 
   @Post(':id/explain')

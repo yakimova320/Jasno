@@ -20,6 +20,15 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { assertAiConsent } from '../cabinet/ai-consent.js';
 import { cabinetLanguage, languageVariables } from '../common/language.js';
 import { buildClaims, checkUserValue, claimText } from './claims.builder.js';
+import {
+  findDuplicate,
+  normCaseNumber,
+  pickQuote,
+  quoteInText,
+  sameCaseNumber,
+  type LetterCheck,
+} from './duplicate-check.js';
+import { CompareSchema } from '../llm/schemas/compare.schema.js';
 import { mixedSenders } from './sender-check.js';
 import type {
   ClaimView,
@@ -555,6 +564,117 @@ export class LettersService {
    * Новое дело: ведомство и номер только из подтверждённых фактов, иначе null и «Новое дело».
    */
   async assign(
+    cabinetId: string,
+    letterId: string,
+    input: AssignLetterInput,
+  ): Promise<{ caseId: string; changed: boolean; check?: LetterCheck }> {
+    // Хакатон 04.12: «такое письмо уже в деле». До транзакции: расшифровка и модель не должны держать блокировку.
+    // DUPLICATE без «Всё равно добавить»: ничего не сохраняется, 409 с письмом дела и цитатой.
+    let check: LetterCheck | null = null;
+    if ('caseId' in input) {
+      check = await this.checkAgainstCase(cabinetId, letterId, input.caseId);
+      if (check?.decision === 'DUPLICATE' && !input.force)
+        throw new ApiError('DUPLICATE_LETTER', {
+          duplicateLetterId: check.duplicateOfLetterId,
+          quote: check.quote,
+          reason: check.reason,
+          by: check.by,
+        });
+    }
+    const res = await this.assignInTx(cabinetId, letterId, input);
+    return check ? { ...res, check } : res;
+  }
+
+  /**
+   * Сравнение нового письма с письмами дела. Порядок: 1) хэш нормализованного текста в коде (модель не вызывается);
+   * 2) другой номер дела: NEW_CASE без модели; 3) тот же номер: один вызов compare.v1, цитата обязана быть в тексте нового письма.
+   * Нет писем в деле, нет номеров или нет согласия на ИИ: проверки нет (null), письмо добавляется как раньше.
+   * Сбой модели не блокирует добавление: человек решает сам.
+   * E01: тексты писем открываются ключами из запроса, иначе 428 KEYS_REQUIRED со всеми недостающими keyId.
+   */
+  async checkAgainstCase(
+    cabinetId: string,
+    letterId: string,
+    caseId: string,
+  ): Promise<LetterCheck | null> {
+    const letter = await this.db.letter.findFirst({
+      where: { id: letterId, cabinetId },
+      select: {
+        id: true,
+        caseId: true,
+        rawText: true,
+        claims: { where: { kind: 'CASE_NUMBER', status: { notIn: ['SUPERSEDED', 'REJECTED'] } }, select: { value: true } },
+      },
+    });
+    if (!letter) throw new ApiError('NOT_FOUND');
+    const target = await this.db.case.findFirst({ where: { id: caseId, cabinetId }, select: { id: true } });
+    if (!target) throw new ApiError('NOT_FOUND');
+    if (letter.caseId === caseId) return null;
+    const others = await this.db.letter.findMany({
+      where: { cabinetId, caseId },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        rawText: true,
+        claims: { where: { kind: 'CASE_NUMBER', status: { notIn: ['SUPERSEDED', 'REJECTED'] } }, select: { value: true } },
+      },
+    });
+    if (!others.length) return null;
+    const open = await this.vault.open(cabinetId, { letter, others });
+
+    const dup = findDuplicate(open.letter.rawText, open.others.map((o) => ({ id: o.id, text: o.rawText })));
+    if (dup)
+      return {
+        decision: 'DUPLICATE',
+        quote: pickQuote(open.letter.rawText),
+        reason: 'Текст этого письма совпадает с письмом, которое уже лежит в деле.',
+        duplicateOfLetterId: dup,
+        by: 'HASH',
+      };
+
+    const mine = open.letter.claims.map((c) => normCaseNumber(c.value)).filter(Boolean);
+    const theirs = open.others.flatMap((o) => o.claims.map((c) => normCaseNumber(c.value))).filter(Boolean);
+    if (!mine.length || !theirs.length) return null;
+    if (!sameCaseNumber(mine, theirs))
+      return {
+        decision: 'NEW_CASE',
+        quote: pickQuote(open.letter.rawText),
+        reason: 'Номер дела в письме другой, это другое дело.',
+        by: 'CASE_NUMBER',
+      };
+
+    try {
+      await assertAiConsent(this.db, cabinetId);
+      const text = open.letter.rawText;
+      const r = await this.llm.call({
+        prompt: 'compare',
+        version: 1,
+        variables: {
+          newLetter: text,
+          caseLetters: open.others.map((o, i) => `--- Письмо ${i + 1} ---\n${o.rawText}`).join('\n\n'),
+        },
+        schema: CompareSchema,
+        // цитата обязана быть в тексте нового письма, иначе повтор, а после трёх попыток решение отбрасывается
+        check: (res) => (quoteInText(res.quote, text) ? null : 'quote: цитаты нет в тексте нового письма'),
+        context: { cabinetId, letterId, caseId },
+        operation: this.llm.operation(cabinetId, 'OTHER'),
+      });
+      return {
+        decision: r.decision,
+        quote: r.quote,
+        reason: r.reason,
+        ...(r.decision === 'DUPLICATE'
+          ? { duplicateOfLetterId: open.others[open.others.length - 1].id }
+          : {}),
+        by: 'MODEL',
+      };
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'KEYS_REQUIRED') throw e;
+      return null; // нет согласия или сбой модели: проверка пропущена
+    }
+  }
+
+  private async assignInTx(
     cabinetId: string,
     letterId: string,
     input: AssignLetterInput,

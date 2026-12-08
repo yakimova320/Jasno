@@ -1,0 +1,7 @@
+{
+  "id": "01_same_file_twice",
+  "title": "Письмо 01 и тот же файл второй раз",
+  "letters": [{ "id": "01_jobcenter_request" }, { "id": "01_jobcenter_request" }],
+  "expectedDecision": "DUPLICATE",
+  "expectedCaseState": { "cases": 1, "letters": 1, "activeDeadlines": ["2026-11-30"] }
+}
